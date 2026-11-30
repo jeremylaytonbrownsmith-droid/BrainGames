@@ -48,6 +48,18 @@ header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
 .btn.big{ width:100%; padding:16px; font-size:17px; margin:10px 0 20px; }
 .grow{ flex:1; }
 .focus{ margin-top:12px; border-top:1px solid #3a3320; padding-top:10px; } .focus summary{ color:var(--muted); font-size:13.5px; font-weight:600; cursor:pointer; } .focus .row{ margin-top:8px; } .focus select{ flex:1; }
+.blk{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:12px; }
+.blk.warm{ background:linear-gradient(160deg,#2a2410,#1d2026 60%); border-color:#4a3d12; } .blk.cool{ background:linear-gradient(160deg,#12242a,#1d2026 60%); border-color:#1f4450; }
+.blk.done{ opacity:.75; }
+.blk-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; } .blk-head h4{ font-size:18px; margin-top:4px; } .blk-head .btn{ padding:9px 12px; white-space:nowrap; }
+.tag.warm{ background:#3a3214; color:#ffd666; } .tag.cool{ background:#15323b; color:#8fd8ee; }
+.blk-row{ display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid rgba(255,255,255,.06); }
+.blk-row .thumb{ width:58px; height:52px; flex:none; border-radius:10px; border:0; padding:0; background:radial-gradient(ellipse at 50% 85%, #262b33, #15171b 70%); }
+.blk-row .txt{ flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; } .blk-row .txt b{ display:block; font-size:15px; } .blk-row .txt span{ font-size:12.5px; color:var(--muted); }
+.blk-row .chk{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); background:var(--panel2); font-weight:700; flex:none; }
+.blk-row.on .chk{ background:var(--green); border-color:var(--green); color:#062010; } .blk-row.on .txt b{ color:var(--muted); text-decoration:line-through; }
+.main-k{ margin:8px 2px 0; }
+.g-t{ font:700 56px Oswald, sans-serif; text-align:center; line-height:1; margin:10px 0 4px; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -597,6 +609,119 @@ const EXERCISES = [
   A:{ hip:[112,80], t:18, an1:[128,F], an2:[66,F], ua1:76, fa1:82, ua2:74, fa2:80 },
   B:{ hip:[120,84], t:24, an1:[128,F], an2:[66,F], ua1:70, fa1:74, ua2:68, fa2:72 },
   props:[{type:'wall',x:170}] },
+/* ---------------- WARM-UP ---------------- */
+{ id:'easywalk', n:'Easy Treadmill Walk', a:['warmup'], sub:'Warm-up', m:['heart','calves','glutes'], eq:['tread'], time:180,
+  sets:1, reps:'3 min', load:'Flat or 1 to 2 percent incline, 2.5 to 3.0 mph. Easy enough to chat.',
+  cues:['Start slow and flat.','Every 30 seconds bump the speed a little.','Relaxed shoulders, natural arm swing.','Finish at a brisk but easy pace.'],
+  A:{ hip:[96,74], th1:18, sh1:12, ft1:96, th2:-16, sh2:-20, ft2:72, ua1:-16, fa1:16, ua2:18, fa2:60 },
+  B:{ hip:[96,74], th1:-16, sh1:-20, ft1:72, th2:18, sh2:12, ft2:96, ua1:18, fa1:60, ua2:-16, fa2:16 },
+  props:[{type:'treadmill'}] },
+{ id:'march', n:'March in Place', a:['warmup'], sub:'Warm-up', m:['heart','hipflex','calves'], eq:[], time:120,
+  sets:1, reps:'2 min', load:'Bodyweight.',
+  cues:['Stand tall and march, knees to hip height.','Swing the opposite arm.','Land softly on the balls of the feet.','Speed up a little each 30 seconds.'],
+  A:{ hip:[100,76.5], th1:70, sh1:-6, ft1:100, ua1:-30, fa1:20, ua2:40, fa2:100 },
+  B:{ hip:[100,76.5], th2:70, sh2:-6, ft2:100, ua2:-30, fa2:20, ua1:40, fa1:100 } },
+{ id:'latwalk', n:'Booty Band Lateral Walk', a:['warmup'], sub:'Glute activation', m:['glutes','adduct'], eq:['loop'], time:60, side:true,
+  sets:1, reps:'10 steps each way', load:'Booty band just above the knees.',
+  cues:['Band above the knees, half squat, chest up.','Step sideways, keep tension on the band the whole time.','Do not let the knees cave in.','10 steps one way, 10 back.'],
+  A:{ hip:[94,96], t:20, an1:[104,F], an2:[100,F], ua1:30, fa1:80, ua2:30, fa2:80 },
+  B:{ hip:[96,96], t:20, an1:[106,F-9], an2:[100,F], ft1:96, ua1:30, fa1:80, ua2:30, fa2:80 },
+  props:[{type:'loop'}] },
+{ id:'monsterwalk', n:'Booty Band Monster Walk', a:['warmup'], sub:'Glute activation', m:['glutes','quads'], eq:['loop'], time:60,
+  sets:1, reps:'10 steps forward, 10 back', load:'Booty band just above the knees or around the ankles.',
+  cues:['Half squat, band tight.','Step forward and out on a diagonal, then the other foot.','Stay low and keep the band stretched.','Walk back the same way.'],
+  A:{ hip:[100,86], t:18, th1:40, sh1:-10, th2:-10, sh2:-24, ft2:80, ua1:30, fa1:80, ua2:30, fa2:80 },
+  B:{ hip:[100,86], t:18, th1:-10, sh1:-24, ft1:80, th2:40, sh2:-10, ua1:30, fa1:80, ua2:30, fa2:80 },
+  props:[{type:'loop'}] },
+{ id:'bandbridge', n:'Booty Band Glute Bridge', a:['warmup'], sub:'Glute activation', m:['glutes','hams'], eq:['loop'], time:60,
+  sets:1, reps:'15 with a 2 sec squeeze', load:'Booty band just above the knees.',
+  cues:['Lie on your back, feet flat, band above the knees.','Push the knees out against the band.','Lift the hips and squeeze for 2 seconds.','Lower slowly.'],
+  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
+  B:{ hip:[97,131], t:-112, an1:[140,F], an2:[137,F], ua1:98, fa1:98, ua2:98, fa2:98 },
+  props:[{type:'loop'}] },
+{ id:'legswing', n:'Leg Swings', a:['warmup'], sub:'Hip mobility', m:['hipflex','hams','glutes'], eq:['wall'], time:60, side:true,
+  sets:1, reps:'12 each leg', load:'Bodyweight. Hand on the wall for balance.',
+  cues:['Hand on the wall, stand tall on one leg.','Swing the other leg forward and back like a pendulum.','Start small and get bigger each swing.','Stay tall, do not lean.'],
+  A:{ hip:[100,77], an2:[100,F], th1:-32, sh1:-36, ft1:70, ua2:72, fa2:84, ua1:70, fa1:84 },
+  B:{ hip:[100,77], an2:[100,F], th1:62, sh1:52, ft1:120, ua2:72, fa2:84, ua1:70, fa1:84 },
+  props:[{type:'wall',x:156}] },
+{ id:'airsquat', n:'Squat to Reach', a:['warmup'], sub:'Full body', m:['quads','glutes','fdelt'], eq:[], time:60,
+  sets:1, reps:'10 slow', load:'Bodyweight.',
+  cues:['Feet shoulder width.','Sit down slowly as the arms reach forward.','Stand up and reach both arms overhead.','Breathe out on the way up.'],
+  K:[ { hip:[100,76.5], an1:[100,F], an2:[97,F] },
+      { hip:[82,118], t:30, an1:[100,F], an2:[97,F], ua1:88, fa1:88, ua2:88, fa2:88 },
+      { hip:[100,76.5], an1:[100,F], an2:[97,F], ua1:176, fa1:176, ua2:176, fa2:176 } ] },
+{ id:'anklecircle', n:'Ankle Circles', a:['warmup'], sub:'Feet & ankles', m:['feet','tib','calves'], eq:[], time:60, side:true,
+  sets:1, reps:'10 each way, each foot', load:'Bodyweight. Great before the treadmill.',
+  cues:['Sit on the bench and lift one foot.','Draw big slow circles with the toes.','10 one way, 10 the other.','Switch feet.'],
+  A:{ ...SEAT, an1:undefined, th1:96, sh1:24, ft1:56 }, B:{ ...SEAT, an1:undefined, th1:96, sh1:24, ft1:130 },
+  props:[BENCH] },
+{ id:'armcircle', n:'Arm Circles', a:['warmup'], sub:'Shoulders', m:['fdelt','sdelt','rdelt'], eq:[], time:45, spin:true,
+  sets:1, reps:'10 forward, 10 back', load:'Bodyweight.',
+  cues:['Arms out, stand tall.','Small circles first, then bigger.','10 forward, then 10 backward.','Keep the ribs down.'],
+  A:{ hip:[100,76.5] }, B:{ hip:[100,76.5] } },
+{ id:'inchworm', n:'Inchworm', a:['warmup'], sub:'Full body', m:['hams','abs','fdelt','chest'], eq:[], time:60,
+  sets:1, reps:'5 slow', load:'Bodyweight. Bend the knees as much as you need.',
+  cues:['Stand tall, fold forward and put your hands on the floor.','Walk the hands out to a high plank.','Hold one second.','Walk the hands back and stand up.'],
+  K:[ { hip:[40,76.5], an1:[40,F], an2:[38,F] },
+      { hip:[36,80], t:122, an1:[40,F], an2:[38,F] },
+      { hip:[112,121], t:72, an1:[38,147], an2:[38,147], ft1:8, ft2:8 },
+      { hip:[36,80], t:122, an1:[40,F], an2:[38,F] } ] },
+{ id:'catcow', n:'Cat-Cow', a:['warmup','cooldown'], sub:'Spine mobility', m:['lowback','abs','upback'], eq:[], time:60,
+  sets:1, reps:'8 slow breaths', load:'Bodyweight.',
+  cues:['Hands under shoulders, knees under hips.','Breathe in, drop the belly and lift the chest (cow).','Breathe out, round the back toward the ceiling (cat).','Move slowly with your breath.'],
+  A:{ hip:[92,108], t:84, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-120, ft2:-120, ha1:[142,156], ha2:[140,156] },
+  B:{ hip:[92,103], t:97, th1:-4, sh1:-88, th2:-4, sh2:-88, ft1:-120, ft2:-120, ha1:[142,156], ha2:[140,156] } },
+{ id:'wpullapart', n:'Band Pull-Apart', a:['warmup'], sub:'Shoulders', m:['rdelt','upback'], eq:['band'], time:45,
+  sets:1, reps:'15 easy', load:'Lightest band.',
+  cues:['Arms straight out at shoulder height.','Pull the band apart to your chest.','Squeeze the shoulder blades.','Easy pace, just waking up the shoulders.'],
+  A:{ hip:[100,76.5], ua1:90, fa1:90, ua2:90, fa2:90 }, B:{ hip:[100,76.5], ua1:-80, fa1:-80, ua2:-80, fa2:-80 },
+  props:[{type:'bandh'}] },
+
+/* ---------------- COOL-DOWN ---------------- */
+{ id:'quadstretch', n:'Standing Quad Stretch', a:['cooldown'], sub:'Quads', m:['quads','hipflex'], eq:['wall'], time:60, side:true, hold:true,
+  sets:1, reps:'30 sec each leg', load:'Bodyweight. Hand on the wall.',
+  cues:['Hand on the wall, grab your ankle behind you.','Pull the heel toward your glute, knees together.','Tuck the hips slightly to feel it in the front of the thigh.','Hold and breathe, then switch.'],
+  A:{ hip:[100,77], an1:[100,F], th2:-4, sh2:-168, ft2:-95, ha2:[90,82], ua1:72, fa1:86 },
+  B:{ hip:[100,77], an1:[100,F], th2:-12, sh2:-172, ft2:-95, ha2:[86,84], ua1:72, fa1:86 },
+  props:[{type:'wall',x:156}] },
+{ id:'hamstretch', n:'Bench Hamstring Stretch', a:['cooldown'], sub:'Hamstrings', m:['hams','calves'], eq:['bench'], time:60, side:true, hold:true,
+  sets:1, reps:'30 sec each leg', load:'Heel on the bench.',
+  cues:['Heel on the bench, leg straight, toes up.','Hinge forward from the hips with a flat back.','Stop at a gentle stretch behind the thigh.','Hold and breathe, then switch.'],
+  A:{ hip:[76,77], t:18, an1:[140,124], ft1:160, an2:[80,F], ua1:50, fa1:56, ua2:50, fa2:56 },
+  B:{ hip:[76,77], t:46, an1:[140,124], ft1:160, an2:[80,F], ua1:66, fa1:70, ua2:66, fa2:70 },
+  props:[{type:'bench',x1:118,x2:180,y:128}] },
+{ id:'hipflexor', n:'Kneeling Hip Flexor Stretch', a:['cooldown'], sub:'Hip flexors', m:['hipflex','quads'], eq:[], time:60, side:true, hold:true,
+  sets:1, reps:'30 sec each side', load:'Bodyweight. Put a folded towel under the knee.',
+  cues:['Kneel in a lunge, back knee on the floor.','Tuck the hips under and squeeze the back glute.','Shift forward slightly until you feel the front of the hip.','Hold and breathe, then switch.'],
+  A:{ hip:[96,118], an1:[138,F], th2:-20, sh2:-95, ft2:-100, ua1:30, fa1:60, ua2:30, fa2:60 },
+  B:{ hip:[104,122], t:-4, an1:[138,F], th2:-30, sh2:-95, ft2:-100, ua1:24, fa1:56, ua2:24, fa2:56 },
+  props:[{type:'towel',x:70,w:24}] },
+{ id:'figure4', n:'Figure-4 Glute Stretch', a:['cooldown'], sub:'Glutes', m:['glutes'], eq:[], time:60, side:true, hold:true,
+  sets:1, reps:'30 sec each side', load:'Bodyweight.',
+  cues:['Lie on your back, cross one ankle over the other knee.','Pull the bottom thigh toward your chest.','Keep the head and shoulders relaxed on the floor.','Hold and breathe, then switch.'],
+  A:{ hip:[100,153], t:-90, th2:145, sh2:40, ft2:130, th1:105, sh1:-147, ft1:-70, ha1:[114,126], ha2:[114,126] },
+  B:{ hip:[100,153], t:-90, th2:165, sh2:60, ft2:150, th1:120, sh1:-128, ft1:-70, ha1:[108,120], ha2:[108,120] } },
+{ id:'childpose', n:"Child's Pose", a:['cooldown'], sub:'Back & hips', m:['lats','lowback','glutes'], eq:[], time:60, hold:true,
+  sets:1, reps:'60 sec', load:'Bodyweight. Knees wide if that is more comfortable.',
+  cues:['Kneel and sit your hips back toward your heels.','Walk the hands forward and rest the forehead down.','Breathe slowly into your back.','Let the shoulders relax.'],
+  A:{ hip:[76,140], t:104, th1:62, sh1:-90, ft1:-96, th2:62, sh2:-90, ft2:-96, ua1:96, fa1:92, ua2:96, fa2:92 },
+  B:{ hip:[76,138], t:101, th1:62, sh1:-90, ft1:-96, th2:62, sh2:-90, ft2:-96, ua1:94, fa1:91, ua2:94, fa2:91 } },
+{ id:'downdog', n:'Downward Dog', a:['cooldown'], sub:'Calves & hamstrings', m:['calves','hams','lats'], eq:[], time:60, hold:true,
+  sets:1, reps:'45 to 60 sec', load:'Bodyweight. Bend the knees a little if the hamstrings are tight.',
+  cues:['From hands and knees, lift the hips up and back.','Press the chest toward the thighs.','Pedal the heels toward the floor one at a time.','Breathe and hold.'],
+  A:{ hip:[100,80], t:133, an1:[72,F], an2:[72,F], ft1:66, ft2:80, ha1:[160,157], ha2:[160,157] },
+  B:{ hip:[102,78], t:133, an1:[72,F], an2:[72,F], ft1:84, ft2:62, ha1:[160,157], ha2:[160,157] } },
+{ id:'cobra', n:'Cobra', a:['cooldown'], sub:'Abs & spine', m:['abs','hipflex','chest'], eq:[], time:45, hold:true,
+  sets:1, reps:'5 slow breaths', load:'Bodyweight. Keep the hips down.',
+  cues:['Lie face down, hands under the shoulders.','Press up gently and lift the chest.','Keep the hips on the floor and shoulders away from the ears.','Breathe and lower slowly.'],
+  A:{ hip:[96,153], t:86, th1:-90, sh1:-90, th2:-90, sh2:-90, ft1:-95, ft2:-95, ha1:[140,157], ha2:[140,157] },
+  B:{ hip:[96,153], t:50, th1:-90, sh1:-90, th2:-90, sh2:-90, ft1:-95, ft2:-95, ha1:[140,157], ha2:[140,157] } },
+{ id:'chestwall', n:'Wall Chest Stretch', a:['cooldown'], sub:'Chest & shoulders', m:['chest','fdelt'], eq:['wall'], time:60, side:true, hold:true,
+  sets:1, reps:'30 sec each side', load:'Bodyweight.',
+  cues:['Arm straight out behind you, palm on the wall at shoulder height.','Slowly turn your chest away from the wall.','Stop at a gentle stretch across the chest.','Hold and breathe, then switch.'],
+  A:{ hip:[100,77], an1:[104,F], an2:[96,F], ua1:-88, fa1:-90 }, B:{ hip:[102,77], t:6, an1:[104,F], an2:[96,F], ua1:-92, fa1:-94 },
+  props:[{type:'wall',x:48,side:'left'}] },
 ];
 
 const AREAS = [
@@ -617,7 +742,7 @@ const MUSCLE_AREA = { feet:'feet', tib:'feet', calves:'legs', quads:'legs', hams
 const EQUIPMENT = [
   { id:'db', name:'Adjustable dumbbells' }, { id:'kb', name:'Kettlebells' }, { id:'bench', name:'Bench' },
   { id:'trx', name:'TRX straps' }, { id:'band', name:'Wall bands' }, { id:'towel', name:'Towel' }, { id:'wall', name:'Open wall' },
-  { id:'tread', name:'Treadmill' }, { id:'bike', name:'Recumbent bike' },
+  { id:'loop', name:'Booty band (mini loop)' }, { id:'tread', name:'Treadmill' }, { id:'bike', name:'Recumbent bike' },
 ];
 
 /* Animated exercise figure renderer (SVG) */
@@ -759,6 +884,7 @@ class Figure {
       else if (pr.type==='band'){ node = el('path',{stroke:'#ff7a1a','stroke-width':2.5,fill:'none','stroke-dasharray':'0'},this.svg); }
       else if (pr.type==='trx'){ node = el('path',{stroke:'#ffc21a','stroke-width':3,fill:'none'},this.svg); }
       else if (pr.type==='bandh'){ node = el('path',{stroke:'#ff7a1a','stroke-width':3,fill:'none'},this.svg); }
+      else if (pr.type==='loop'){ node = el('rect',{x:-7,y:-2.6,width:14,height:5.2,rx:2.6,fill:'#ff4fa0',stroke:'#121418','stroke-width':1},this.svg); }
       else return;
       this.dyn.push({ pr, node });
     });
@@ -773,6 +899,7 @@ class Figure {
     } else {
       if (this.K){ const n = this.K.length, x = phase*n, i = Math.floor(x) % n, t = x - Math.floor(x); p = lerpPose(this.K[i], this.K[(i+1)%n], 0.5-0.5*Math.cos(t*Math.PI)); }
       else { const k = 0.5 - 0.5*Math.cos(phase*2*Math.PI); p = lerpPose(this.A, this.B, k); }
+      if (ex.spin){ const a = phase*360; p.ua1 = p.fa1 = p.ua2 = p.fa2 = a; }
     }
     const J = solvePose(p); this.J = J;
     for (const s of this.segs){
@@ -805,6 +932,8 @@ class Figure {
         let dpath = `M${f[0]},${f[1]} L${j.x.toFixed(1)},${j.y.toFixed(1)}`;
         if (pr.to==='ha1') dpath += ` M${f[0]},${f[1]} L${J.ha2.x.toFixed(1)},${J.ha2.y.toFixed(1)}`;
         d.node.setAttribute('d', dpath);
+      } else if (pr.type==='loop'){
+        const h = J.hip, k = J.kn1; d.node.setAttribute('transform', `translate(${(h.x+(k.x-h.x)*0.82).toFixed(1)},${(h.y+(k.y-h.y)*0.82).toFixed(1)}) rotate(${(Math.atan2(k.y-h.y,k.x-h.x)*180/Math.PI+90).toFixed(1)})`);
       } else if (pr.type==='bandh'){
         d.node.setAttribute('d', `M${J.ha1.x},${J.ha1.y} L${J.ha2.x},${J.ha2.y}`);
       }
@@ -821,7 +950,7 @@ const Anim = {
     const dt = (t - this.last)/1000; this.last = t;
     for (const f of this.figs){
       if (!f.svg.isConnected){ this.figs.delete(f); continue; }
-      const dur = f.ex.crank ? 1.2 : (f.ex.K ? f.ex.K.length*1.25 : (f.ex.hold ? 4 : 2.8));
+      const dur = f.ex.spin ? 2.2 : f.ex.crank ? 1.2 : (f.ex.K ? f.ex.K.length*1.25 : (f.ex.hold ? 4 : 2.8));
       f.phase = (f.phase + dt/dur) % 1; f.render(f.phase);
     }
     if (this.figs.size) requestAnimationFrame(tt => this.tick(tt)); else this.running = false;
@@ -895,8 +1024,8 @@ const ROTATION = ['lower','upper','full'];
 const CROP = { feet:'28 190 192 66', legs:'28 128 194 118', chest:'14 40 222 60', back:'14 30 222 104', shoulders:'14 36 222 50', arms:'6 46 238 110', core:'28 76 194 70' };
 
 const DEFAULTS = {
-  settings:{ age:'', rest:'', restSec:45, count:5, pickCount:4, feet:true, z2:true, z2min:20, z2machine:'treadmill',
-    equip:{ db:true, kb:true, bench:true, trx:true, band:true, towel:true, wall:true, tread:true, bike:true } },
+  settings:{ age:'', rest:'', restSec:45, count:5, pickCount:4, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true,
+    equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
 };
@@ -986,7 +1115,32 @@ function pickForMe(n){
   if (S.settings.feet) areas.push('feet');
   return build(areas, n, 'Picked for you', 'pick');
 }
-function startWorkout(w){ S.current = w; save(); go('workout'); keepAwake(true); }
+function warmCool(w){
+  const areas = new Set(w.items.flatMap(i => EX[i.id] ? EX[i.id].a : []));
+  const lower = ['legs','feet','core'].some(x => areas.has(x)) || !!w.z2;
+  const upper = ['chest','back','shoulders','arms'].some(x => areas.has(x));
+  const ok = id => EX[id] && available(EX[id]);
+  const pick = (list, n, used) => shuffle(list.filter(id => ok(id) && !used.includes(id))).slice(0, n);
+  let warm = [];
+  if (S.settings.warm){
+    warm.push(ok('easywalk') ? 'easywalk' : 'march');
+    const L = ['latwalk','monsterwalk','bandbridge','legswing','airsquat','anklecircle'], U = ['armcircle','wpullapart','inchworm','catcow'];
+    const nL = lower && upper ? 2 : (lower ? 3 : 0), nU = 3 - nL;
+    warm = warm.concat(pick(L, nL, warm)); warm = warm.concat(pick(U, nU, warm));
+    if (warm.length < 4) warm = warm.concat(pick(L.concat(U), 4 - warm.length, warm));
+  }
+  let cool = [];
+  if (S.settings.cool){
+    if (lower){ cool = cool.concat(pick(['quadstretch','hipflexor'],1,cool), pick(['hamstretch','figure4'],1,cool)); if (w.z2 || areas.has('feet')) cool = cool.concat(pick(['calfstretch','downdog'],1,cool)); }
+    if (upper) cool = cool.concat(pick(['chestwall','cobra'],1,cool));
+    if (cool.length < 3) cool = cool.concat(pick(['catcow','cobra','downdog','figure4'], 3 - cool.length, cool));
+    cool = cool.concat(pick(['childpose'],1,cool));
+  }
+  w.warm = { ids:warm, done:warm.map(() => false) };
+  w.cool = { ids:cool, done:cool.map(() => false) };
+  return w;
+}
+function startWorkout(w){ if (!w.warm) warmCool(w); S.current = w; save(); go('workout'); keepAwake(true); }
 function swap(i){
   const it = S.current.items[i], ex = EX[it.id];
   const used = new Set(S.current.items.map(p => p.id));
@@ -1068,14 +1222,15 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>'
 function renderWorkout(){
   const w = S.current, el = $('#workout');
   if (!w){ el.innerHTML = `<div class="empty"><div class="logo-big">${LOGO}</div><h2>No workout yet</h2><p class="muted">Head to Home and build one. It takes one tap.</p><button class="btn primary" onclick="go('home')">Go to Home</button></div>`; playLogo(el); return; }
-  const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0);
-  const total = w.items.length + (w.z2 ? 1 : 0);
+  const blkDone = b => b && b.ids.length && b.done.every(Boolean) ? 1 : 0, blkN = b => b && b.ids.length ? 1 : 0;
+  const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool);
+  const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool);
   el.innerHTML = `
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}</div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
-    <div class="list">${w.items.map((it, i) => card(it, i)).join('')}${w.z2 ? z2Card(w.z2) : ''}</div>
+    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? '<div class="kicker main-k">Main workout</div>' : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
     <div class="w-actions">
       <button class="btn" id="addOne">+ Add exercise</button>
       <button class="btn" id="saveR">Save as routine</button>
@@ -1085,6 +1240,10 @@ function renderWorkout(){
   Anim.clear();
   $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), EX[w.items[i].id]); });
   if (w.z2) mountFigure($('#z2fig'), EX[w.z2.id]);
+  $$('.blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
+  $$('.blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
+  $$('.blk-row .chk').forEach(b => b.onclick = () => { const r = b.closest('.blk-row'), blk = S.current[r.dataset.b], k = +r.dataset.k; blk.done[k] = !blk.done[k]; save(); renderWorkout(); });
+  $$('.blk-go').forEach(b => b.onclick = () => guided(b.dataset.b));
   $$('.ex-card .open').forEach(b => b.onclick = () => openDetail(+b.closest('.ex-card').dataset.i));
   $$('.ex-card .swap').forEach(b => b.onclick = e => { e.stopPropagation(); swap(+b.closest('.ex-card').dataset.i); });
   $$('.ex-card .rm').forEach(b => b.onclick = e => { e.stopPropagation(); const i = +b.closest('.ex-card').dataset.i; S.current.items.splice(i,1); save(); renderWorkout(); });
@@ -1095,7 +1254,7 @@ function renderWorkout(){
     renderWorkout();
   });
   if (w.z2) bindZ2();
-  if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
+  if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
@@ -1125,6 +1284,45 @@ function z2Card(z){
       <div class="row"><button class="btn" id="z2m">−5</button><button class="btn primary" id="z2go">${z.running?'Pause':'Start'}</button><button class="btn" id="z2p">+5</button></div></div></div>
     <p class="muted small">${ex.load}</p>
   </article>`;
+}
+function blockCard(b, blk){
+  if (!blk || !blk.ids.length) return '';
+  const mins = Math.round(blk.ids.reduce((n, id) => n + (EX[id].time||60), 0) / 60);
+  const all = blk.done.every(Boolean);
+  return `<article class="blk ${b} ${all?'done':''}">
+    <div class="blk-head"><div><span class="tag ${b==='warm'?'warm':'cool'}">${b==='warm'?'Warm-up':'Cool-down'}</span><h4>${b==='warm'?'Get loose':'Stretch it out'} · ${mins} min</h4></div>
+    <button class="btn ${all?'':'primary'} blk-go" data-b="${b}">${all ? 'Done ✓' : '▶ Guide me'}</button></div>
+    ${blk.ids.map((id, k) => { const e = EX[id]; return `<div class="blk-row ${blk.done[k]?'on':''}" data-b="${b}" data-k="${k}" data-id="${id}">
+      <button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button>
+      <button class="bn txt"><b>${esc(e.n)}</b><span>${esc(e.reps)}${e.eq.includes('loop') ? ' · booty band' : ''}</span></button>
+      <button class="chk" aria-label="Mark done">${blk.done[k]?'✓':''}</button></div>`; }).join('')}
+  </article>`;
+}
+let guideInt = null;
+function guided(b){
+  const blk = S.current[b]; let i = blk.done.findIndex(d => !d); if (i < 0) i = 0;
+  const show = () => {
+    const e = EX[blk.ids[i]]; let left = e.time || 60; const total = left;
+    sheet(`<div class="kicker">${b==='warm'?'Warm-up':'Cool-down'} · ${i+1} of ${blk.ids.length}</div><div class="d-fig"><svg class="fig" id="gfig"></svg></div>
+      <h3>${esc(e.n)}</h3><div class="dose">${esc(e.reps)}</div><div class="g-t" id="gt">${fmt(left)}</div><div class="bar"><i id="gbar" style="width:100%"></i></div>
+      <p class="small muted" id="gside">${e.side ? 'Switch sides at the halfway beep.' : esc(e.cues[0])}</p>
+      <div class="row"><button class="btn" id="gPause">Pause</button><button class="btn primary grow" id="gNext">${i < blk.ids.length-1 ? 'Next move' : 'Finish'}</button></div>`);
+    mountFigure($('#gfig'), e);
+    let paused = false; clearInterval(guideInt);
+    guideInt = setInterval(() => {
+      if (paused || !$('#gt')) { if (!$('#gt')) clearInterval(guideInt); return; }
+      left--; $('#gt').textContent = fmt(Math.max(0,left)); $('#gbar').style.width = (left/total*100)+'%';
+      if (e.side && left === Math.floor(total/2)){ beep(1); $('#gside').textContent = 'Switch sides now.'; }
+      if (left <= 0) next();
+    }, 1000);
+    $('#gPause').onclick = () => { paused = !paused; $('#gPause').textContent = paused ? 'Resume' : 'Pause'; };
+    $('#gNext').onclick = next;
+  };
+  const next = () => {
+    clearInterval(guideInt); blk.done[i] = true; save(); beep(2);
+    if (i < blk.ids.length-1){ i++; show(); } else { closeSheet(); renderWorkout(); toast(b==='warm' ? 'Warmed up. Time to work.' : 'All done. Great morning.'); }
+  };
+  show();
 }
 let z2Int = null;
 function bindZ2(){
@@ -1224,6 +1422,8 @@ function renderSettings(){
     <section class="card"><div class="kicker">Workout defaults</div>
       <div class="opt"><span>Exercises per workout</span><select id="sCount">${[3,4,5,6,7,8].map(n => `<option ${+st.count===n?'selected':''}>${n}</option>`).join('')}</select></div>
       <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,30,45,60,90].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
+      <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
+      <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
       <div class="opt"><span>Add a Zone 2 finisher</span><input type="checkbox" id="sZ2" ${st.z2?'checked':''}></div>
       <div class="opt"><span>Finisher length</span><select id="sZ2min">${[10,15,20,25,30,40,45,60].map(n => `<option ${+st.z2min===n?'selected':''}>${n}</option>`).join('')}</select></div>
@@ -1232,13 +1432,13 @@ function renderSettings(){
       ${EQUIPMENT.map(e => `<div class="opt"><span>${e.name}</span><input type="checkbox" data-eq="${e.id}" ${st.equip[e.id]?'checked':''}></div>`).join('')}
       <p class="small muted">Workouts and swaps only use what is checked. No squat rack or machines needed.</p>
     </section>
-    <section class="card"><div class="kicker">Exercise library</div><p class="small muted">${EXERCISES.length} exercises. Tap any to see how it is done.</p>
-      <div class="lib">${AREAS.map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
+    <section class="card"><div class="kicker">Exercise library</div><p class="small muted">${EXERCISES.length} moves, including warm-ups and stretches. Tap any to see how it is done.</p>
+      <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'}].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
     </section>
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sZ2','z2'); bind('#sZ2min','z2min');
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sZ2min','z2min');
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
@@ -1246,7 +1446,7 @@ function renderSettings(){
 
 /* ---------- sheets / dialogs ---------- */
 function sheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').classList.add('show'); document.body.style.overflow = 'hidden'; $('#sheetBody').scrollTop = 0; }
-function closeSheet(){ $('#sheet').classList.remove('show'); document.body.style.overflow = ''; $('#sheetBody').innerHTML = ''; }
+function closeSheet(){ clearInterval(guideInt); if (view==='workout' && S.current) setTimeout(renderWorkout, 0); $('#sheet').classList.remove('show'); document.body.style.overflow = ''; $('#sheetBody').innerHTML = ''; }
 function confirmBox(msg, yes){ sheet(`<h3>${esc(msg)}</h3><div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Yes</button></div>`); $('#cNo').onclick = closeSheet; $('#cYes').onclick = () => { closeSheet(); yes(); }; }
 function inputBox(title, val, ok){ sheet(`<h3>${esc(title)}</h3><input class="txt" id="ib" value="${esc(val)}"><div class="row"><button class="btn" id="cNo">Cancel</button><button class="btn primary" id="cYes">Save</button></div>`); $('#ib').focus(); $('#cNo').onclick = closeSheet; $('#cYes').onclick = () => { const v = $('#ib').value.trim(); closeSheet(); ok(v); }; }
 
