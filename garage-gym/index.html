@@ -89,6 +89,34 @@ header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
 .t-clock{ flex:1; text-align:center; } .t-ph{ font:700 20px Oswald, sans-serif; letter-spacing:.1em; color:var(--muted); } .t-ph.run{ color:var(--red); } .t-ph.walk{ color:var(--green); }
 .t-t{ font:700 64px Oswald, sans-serif; line-height:1; } .t-rep{ font-size:12.5px; color:var(--muted); }
 .math{ margin-top:6px; } .math summary{ font-size:13px; color:var(--muted); font-weight:600; cursor:pointer; }
+.redbtn{ width:100%; margin-top:12px; background:var(--red); border-color:var(--red); color:#fff; font-size:17px; padding:15px; }
+.tlabel{ margin-top:12px; } .fullbtn{ width:100%; margin-top:8px; border-color:#5a2020; }
+body.fs-open{ overflow:hidden; }
+.fs{ position:fixed; inset:0; z-index:50; background:#121418; display:flex; flex-direction:column; padding:calc(10px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom)); transition:background .25s; color:#fff; }
+.fs[hidden]{ display:none; }
+.fs.run{ background:radial-gradient(ellipse at 50% 40%, #b3141c, #5c0a0e 75%); }
+.fs.walk{ background:radial-gradient(ellipse at 50% 40%, #138a45, #0a3d20 75%); }
+.fs.done{ background:radial-gradient(ellipse at 50% 40%, #6b5300, #2a2100 75%); }
+.fs-top{ display:flex; align-items:center; gap:10px; }
+.fs-x, .fs-snd{ width:48px; height:48px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.25); font-size:20px; flex:none; }
+.fs-snd:not(.on){ opacity:.6; }
+.fs-title{ flex:1; text-align:center; font:700 18px Oswald, sans-serif; letter-spacing:.04em; } .fs-title small{ display:block; font:600 12px Inter, sans-serif; opacity:.75; letter-spacing:0; }
+.fs-mid{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:0; }
+.fs-ph{ font:700 clamp(34px, 9vw, 64px) Oswald, sans-serif; letter-spacing:.14em; line-height:1; }
+.fs-t{ font:700 clamp(150px, 46vw, 340px) Oswald, sans-serif; line-height:.95; font-variant-numeric:tabular-nums; margin:4px 0; text-shadow:0 6px 30px rgba(0,0,0,.35); }
+.fs-speed{ font:700 clamp(22px, 6vw, 38px) Oswald, sans-serif; min-height:1.2em; }
+.fs-rep{ font-size:16px; font-weight:600; opacity:.9; margin-top:6px; }
+.fs-dots{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; max-width:340px; margin:12px auto 6px; }
+.fs-dots i{ width:12px; height:12px; border-radius:3px; background:rgba(255,255,255,.18); } .fs-dots i.on{ background:#fff; } .fs-dots i.now{ background:var(--yellow); box-shadow:0 0 0 2px rgba(255,194,26,.4); }
+.fs-dots i:nth-child(4n){ margin-right:6px; }
+.fs-left{ font-size:13px; opacity:.75; }
+.fs-set{ background:rgba(0,0,0,.25); border-radius:16px; padding:10px; margin-bottom:10px; }
+.fs-seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .fs-seg button{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:10px 0; font-weight:700; } .fs-seg button.on{ background:#fff; color:#121418; }
+.fs-opts{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:8px; font-size:13px; font-weight:600; } .fs-opts label{ display:flex; align-items:center; gap:4px; } .fs-opts select{ padding:6px; } .fs-v input{ width:18px; height:18px; accent-color:var(--yellow); }
+.fs-help{ font-size:12px; opacity:.7; text-align:center; margin:8px 0 0; }
+.fs-bot{ display:flex; gap:10px; }
+.fs-reset{ flex:none; width:96px; border-radius:16px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.25); font-weight:700; }
+.fs-go{ flex:1; height:72px; border-radius:18px; border:0; background:var(--yellow); color:#1a1400; font:700 26px Oswald, sans-serif; letter-spacing:.06em; } .fs-go.pause{ background:#fff; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -153,7 +181,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 #rest.show{ transform:none; visibility:visible; } #rest b{ font:700 26px Oswald, sans-serif; min-width:62px; } #rest .lbl{ flex:1; color:#9bd8b0; font-size:13px; font-weight:600; }
 #restFill{ position:absolute; left:0; bottom:0; height:3px; background:var(--green); transition:width 1s linear; }
 #rest button{ background:#1c3a28; border:1px solid #2f5a3c; border-radius:9px; padding:7px 10px; font-weight:700; font-size:13px; }
-#sheet{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:20; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:.2s; }
+#sheet{ position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:60; display:flex; align-items:flex-end; justify-content:center; opacity:0; pointer-events:none; transition:.2s; }
 #sheet.show{ opacity:1; pointer-events:auto; }
 .sheet-in{ background:var(--panel); width:100%; max-width:560px; max-height:92vh; border-radius:22px 22px 0 0; position:relative; transform:translateY(30px); transition:.25s; display:flex; flex-direction:column; }
 #sheet.show .sheet-in{ transform:none; }
@@ -183,7 +211,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 .z2big{ background:#2a1716; border:1px solid #4d2a26; border-radius:12px; padding:12px; margin:12px 0 8px; } .z2big b{ font:700 30px Oswald, sans-serif; color:var(--red); } .z2big span{ display:block; font-size:12.5px; color:var(--muted); }
 .opt{ display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-top:1px solid var(--line); gap:12px; } .opt:first-of-type{ border-top:0; }
 .opt input[type=checkbox]{ width:22px; height:22px; accent-color:var(--yellow); }
-#toast{ visibility:hidden; position:fixed; left:50%; top:calc(16px + env(safe-area-inset-top)); transform:translate(-50%,-300%); background:#2b3038; border:1px solid #3d444f; padding:10px 16px; border-radius:12px; z-index:30; font-weight:600; font-size:14px; transition:.25s; max-width:90vw; text-align:center; }
+#toast{ visibility:hidden; position:fixed; left:50%; top:calc(16px + env(safe-area-inset-top)); transform:translate(-50%,-300%); background:#2b3038; border:1px solid #3d444f; padding:10px 16px; border-radius:12px; z-index:70; font-weight:600; font-size:14px; transition:.25s; max-width:90vw; text-align:center; }
 #toast.show{ transform:translate(-50%,0); visibility:visible; }
 @media (min-width:500px){ .tiles{ grid-template-columns:repeat(4,1fr); } .tile-img{ height:58px; } }
 </style>
@@ -207,6 +235,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 <div id="rest"><b id="restT">0:45</b><span class="lbl">Rest. Breathe easy.</span><button id="restAdd">+15</button><button id="restSkip">Skip</button><i id="restFill"></i></div>
 <div id="sheet"><div class="sheet-in"><button id="sheetClose" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
 <div id="toast"></div>
+<div id="fs" class="fs" hidden></div>
 <script>
 /* Garage Gym exercise library.
    Poses: hip:[x,y] position, t = torso lean (0 upright, + forward),
@@ -1121,7 +1150,7 @@ const ROTATION = ['lower','upper','full'];
 const CROP = { feet:'28 190 192 66', legs:'28 128 194 118', chest:'14 40 222 60', back:'14 30 222 104', shoulders:'14 36 222 50', arms:'6 46 238 110', core:'28 76 194 70' };
 
 const DEFAULTS = {
-  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true },
+  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true, sound:true },
     equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
@@ -1250,7 +1279,7 @@ function warmCool(w){
 }
 function exSec(id, sets){ const e = EX[id]; const work = e.side ? 70 : 40; return sets*work + Math.max(0, sets-1)*(+S.settings.restSec) + 20; }
 function blkSec(b){ return b ? b.ids.reduce((n, id) => n + (EX[id].time||60), 0) : 0; }
-function estMin(w){ return Math.round((blkSec(w.warm) + blkSec(w.cool) + w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0) + (w.z2 ? w.z2.min*60 : 0) + (w.test ? testMath(S.settings.test).totalSec + 5 : 0)) / 60); }
+function estMin(w){ return Math.round((blkSec(w.warm) + blkSec(w.cool) + w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0) + (w.z2 ? w.z2.min*60 : 0) + (w.test ? testMath(S.settings.test).totalSec + LEAD : 0)) / 60); }
 function fitTime(w){
   const T = (+S.settings.target || 30)*60, fixed = blkSec(w.warm) + blkSec(w.cool);
   const main = () => w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0);
@@ -1303,6 +1332,8 @@ function renderHome(){
       <div class="kicker red">Fitness test prep</div>
       <h2>FIFA Interval Test</h2>
       <p class="muted">40 reps of 75 m run in ${S.settings.test.run} s and 25 m walk in ${S.settings.test.walk} s. That's 10 laps of a 400 m track, about ${Math.round(S.settings.test.reps*(+S.settings.test.run + +S.settings.test.walk)/60)} min with a short warm-up and stretch.</p>
+      <button class="btn redbtn" id="openTimer">⛶ Open test timer</button>
+      <div class="small muted tlabel">Or start a full session with warm-up and stretch:</div>
       <div class="seg3">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button class="tstart" data-m="${k}">${l}</button>`).join('')}</div>
     </section>
     <h3 class="sec">Or tap what you want to work</h3>
@@ -1325,6 +1356,7 @@ function renderHome(){
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
   $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
   $$('.tstart').forEach(b => b.onclick = () => startTest(b.dataset.m));
+  $('#openTimer').onclick = () => openTimer();
   $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
   $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
   $$('.tile').forEach(t => t.onclick = () => { toggleArea(t.dataset.a); });
@@ -1555,7 +1587,8 @@ function testCard(){
       <div class="t-clock"><div class="t-ph" id="tPh">READY</div><div class="t-t" id="tT">${fmt(0)}</div><div class="t-rep" id="tRep">Rep 0 of ${T.reps}</div></div></div>
     <div class="bar"><i id="tBar" style="width:0%"></i></div>
     <div class="row"><button class="btn" id="tReset">Reset</button><button class="btn primary grow" id="tGo">${st.running ? 'Pause' : (st.elapsed ? 'Resume' : 'Start test')}</button></div>
-    <p class="small muted">Total ${fmt(m.totalSec)}. Beeps count down the last 3 seconds of each run and walk${'speechSynthesis' in window ? ', and a voice calls Run and Walk' : ''}.</p>
+    <button class="btn fullbtn" id="tFull">⛶ Open full screen timer</button>
+    <p class="small muted">Total ${fmt(m.totalSec)}. A whistle starts every run and walk, one beep at 10 seconds left, two beeps at 5.</p>
     <details class="math"><summary>How the numbers are worked out</summary>
       <p class="small">Run: 75 m ÷ ${T.run} s = ${m.runMs.toFixed(2)} m/s. Times 3.6 = ${m.runKmh.toFixed(1)} km/h. Divide by 1.609 = ${m.runMph.toFixed(2)} mph.</p>
       <p class="small">Walk: 25 m ÷ ${T.walk} s = ${m.walkMs.toFixed(2)} m/s = ${m.walkKmh.toFixed(1)} km/h = ${m.walkMph.toFixed(2)} mph.</p>
@@ -1564,50 +1597,188 @@ function testCard(){
     </details>
   </article>`;
 }
-let testInt = null, testPhaseKey = '';
+let testInt = null;
+const LEAD = 10;
 function testState(e){
-  const T = S.settings.test, lead = 5, cyc = +T.run + +T.walk;
-  if (e < lead) return { ph:'GET READY', left:lead - e, rep:0, key:'lead' };
-  const x = e - lead, rep = Math.floor(x / cyc);
+  const T = S.settings.test, cyc = +T.run + +T.walk;
+  if (e < LEAD) return { ph:'READY', left:LEAD - e, rep:0, key:'lead' };
+  const x = e - LEAD, rep = Math.floor(x / cyc);
   if (rep >= T.reps) return { ph:'DONE', left:0, rep:T.reps, key:'done' };
   const inC = x - rep*cyc;
   return inC < T.run ? { ph:'RUN', left:T.run - inC, rep:rep+1, key:'r'+rep } : { ph:'WALK', left:cyc - inC, rep:rep+1, key:'w'+rep };
 }
-function say(txt){ try { if (S.settings.test.voice && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(txt); u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch(e){} }
-function tick(f = 1200){ try { audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination); const t = audioCtx.currentTime; g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.12); o.start(t); o.stop(t+0.13); } catch(e){} }
+
+/* ---- sound: beeps and a referee whistle, made in the browser ---- */
+let silentEl = null;
+function audioUnlock(){
+  try {
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // lets sound play with the ringer switch on silent
+    if (!silentEl){
+      const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o+i, c.charCodeAt(0)));
+      w(0,'RIFF'); v.setUint32(4, 36+n, true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+      v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+      for (let i = 0; i < n; i++) v.setUint8(44+i, 128);
+      silentEl = new Audio(URL.createObjectURL(new Blob([buf], { type:'audio/wav' }))); silentEl.loop = true; silentEl.setAttribute('playsinline','');
+    }
+    silentEl.play().catch(() => {});
+  } catch(e){}
+}
+function audioRelease(){ try { if (silentEl) silentEl.pause(); } catch(e){} }
+const soundOn = () => S.settings.test.sound !== false;
+function tone(freq, start, dur, vol = 0.3, type = 'sine'){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type; o.frequency.value = freq;
+  o.connect(g); g.connect(audioCtx.destination);
+  g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(vol, start+0.01); g.gain.setValueAtTime(vol, start+dur-0.03); g.gain.exponentialRampToValueAtTime(0.0001, start+dur);
+  o.start(start); o.stop(start+dur+0.02);
+}
+function cueBeep(n = 1){
+  if (!soundOn()) return;
+  try { audioUnlock(); const t = audioCtx.currentTime + 0.02; for (let i = 0; i < n; i++) tone(1046, t + i*0.2, 0.13, 0.35, 'square'); if (navigator.vibrate) navigator.vibrate(n === 1 ? 80 : [80,80,80]); } catch(e){}
+}
+function whistle(blasts = 1, len = 0.6){
+  if (!soundOn()) return;
+  try {
+    audioUnlock(); let t = audioCtx.currentTime + 0.02;
+    for (let b = 0; b < blasts; b++){
+      const d = b === blasts-1 ? len : 0.28;
+      const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(), g = audioCtx.createGain();
+      o.frequency.value = 3050; o2.frequency.value = 3270; lfo.frequency.value = 27; lg.gain.value = 260;
+      lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.45; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t+0.015); g.gain.setValueAtTime(0.32, t+d-0.05); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+      // breath noise
+      const nb = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate*d), audioCtx.sampleRate), ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random()*2-1;
+      const ns = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), ng = audioCtx.createGain(); ns.buffer = nb; hp.type = 'highpass'; hp.frequency.value = 2500; ng.gain.value = 0.05;
+      ns.connect(hp); hp.connect(ng); ng.connect(g);
+      [o,o2,lfo,ns].forEach(x => { x.start(t); x.stop(t+d+0.02); });
+      t += d + 0.12;
+    }
+    if (navigator.vibrate) navigator.vibrate(blasts > 1 ? [300,100,300,100,500] : 300);
+  } catch(e){}
+}
+function say(txt){ try { if (S.settings.test.voice && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(txt); u.rate = 1.05; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch(e){} }
+
+/* ---- timer engine shared by the card and the full screen view ---- */
+function speedFor(ph){
+  const T = S.settings.test, m = testMath(T), mode = S.current.test.mode;
+  if (mode === 'tread') return ph === 'WALK' ? `${m.walkMph.toFixed(1)} mph` : `${(+T.ramp ? m.compMph : m.runMph).toFixed(1)} mph`;
+  if (mode === 'bike') return ph === 'WALK' ? 'Easy spin 60 to 70 rpm' : 'Hard 100+ rpm';
+  return ph === 'WALK' ? `Walk 25 m` : `Run 75 m`;
+}
 function drawTest(){
-  const st = S.current && S.current.test; if (!st || !$('#tT')) return;
-  const T = S.settings.test, s = testState(st.elapsed), total = 5 + testMath(T).totalSec;
-  $('#tPh').textContent = s.ph==='DONE' ? 'COMPLETE' : s.ph; $('#tPh').className = 't-ph ' + (s.ph==='RUN' ? 'run' : s.ph==='WALK' ? 'walk' : '');
-  $('#tT').textContent = s.ph==='DONE' ? '✓' : String(Math.ceil(s.left));
-  $('#tRep').textContent = s.ph==='DONE' ? `All ${T.reps} reps complete` : `Rep ${s.rep} of ${T.reps} · Lap ${Math.max(1, Math.ceil(s.rep/4))} of ${Math.ceil(T.reps/4)}`;
-  $('#tBar').style.width = Math.min(100, st.elapsed/total*100) + '%';
+  const st = S.current && S.current.test; if (!st) return;
+  const T = S.settings.test, s = testState(st.elapsed), total = LEAD + testMath(T).totalSec;
+  const lapTxt = s.ph==='DONE' ? `All ${T.reps} reps complete` : s.rep ? `Rep ${s.rep} of ${T.reps} · Lap ${Math.ceil(s.rep/4)} of ${Math.ceil(T.reps/4)}` : `${T.reps} reps · ${Math.ceil(T.reps/4)} laps`;
+  if ($('#tT')){
+    $('#tPh').textContent = s.ph==='DONE' ? 'COMPLETE' : s.ph==='READY' ? 'GET READY' : s.ph; $('#tPh').className = 't-ph ' + (s.ph==='RUN' ? 'run' : s.ph==='WALK' ? 'walk' : '');
+    $('#tT').textContent = s.ph==='DONE' ? '✓' : String(Math.ceil(s.left));
+    $('#tRep').textContent = lapTxt; $('#tBar').style.width = Math.min(100, st.elapsed/total*100) + '%';
+    $('#tGo').textContent = st.running ? 'Pause' : (st.done ? 'Done' : st.elapsed ? 'Resume' : 'Start test');
+  }
+  const fs = $('#fs'); if (fs && !fs.hidden){
+    fs.className = 'fs ' + (s.ph==='RUN' ? 'run' : s.ph==='WALK' ? 'walk' : s.ph==='DONE' ? 'done' : '');
+    $('#fsPh').textContent = s.ph==='DONE' ? 'TEST COMPLETE' : s.ph==='READY' ? (st.running ? 'GET READY' : 'READY') : s.ph;
+    $('#fsT').textContent = s.ph==='DONE' ? '✓' : String(Math.ceil(s.left));
+    $('#fsSpeed').textContent = s.ph==='DONE' ? '' : (s.ph==='READY' ? 'First run: ' : '') + speedFor(s.ph==='READY' ? 'RUN' : s.ph);
+    $('#fsRep').textContent = lapTxt;
+    $('#fsLeft').textContent = s.ph==='DONE' ? fmt(total - LEAD) + ' done' : fmt(Math.max(0, total - st.elapsed)) + ' left';
+    $$('#fsDots i').forEach((d, k) => d.className = k < s.rep - (s.ph==='DONE' ? 0 : 1) ? 'on' : (k === s.rep-1 && s.ph !== 'DONE' ? 'now' : ''));
+    $('#fsGo').textContent = st.running ? 'Pause' : (st.done ? 'Again' : st.elapsed ? 'Resume' : 'Start');
+    $('#fsGo').className = 'fs-go' + (st.running ? ' pause' : '');
+    $('#fsSet').style.visibility = st.running ? 'hidden' : 'visible';
+  }
 }
 function runTest(){
-  if (testInt) return; let last = Date.now(); const T = S.settings.test;
+  if (testInt) return; let last = Date.now();
   testInt = setInterval(() => {
     const st = S.current && S.current.test; if (!st || !st.running){ clearInterval(testInt); testInt = null; return; }
     const now = Date.now(), prev = st.elapsed; st.elapsed += (now - last)/1000; last = now;
     const a = testState(prev), b = testState(st.elapsed);
     if (b.key !== a.key){
-      if (b.ph === 'RUN'){ beep(1); say(b.rep % 4 === 1 && b.rep > 1 ? `Lap ${Math.ceil(b.rep/4)}. Run` : 'Run'); }
-      else if (b.ph === 'WALK'){ beep(1); say('Walk'); }
-      else if (b.ph === 'DONE'){ beep(3); say('Test complete. Great work.'); st.running = false; st.done = true; save(); renderWorkout(); toast('Interval test complete'); return; }
-    } else if (Math.ceil(b.left) !== Math.ceil(a.left) && Math.ceil(b.left) <= 3 && b.ph !== 'DONE'){ tick(); }
-    if (Math.floor(st.elapsed) % 5 === 0) save();
+      if (b.ph === 'DONE'){ whistle(3); say('Test complete. Great work.'); st.running = false; st.done = true; save(); keepAwake(false); audioRelease(); drawTest(); if ($('#fs').hidden) renderWorkout(); toast('Interval test complete'); return; }
+      whistle(1);
+      if (b.ph === 'RUN' && b.rep % 4 === 1 && b.rep > 1) setTimeout(() => say(`Lap ${Math.ceil(b.rep/4)}`), 700);
+    } else {
+      if (b.ph !== 'DONE' && b.ph !== 'READY'){
+        if (a.left > 10 && b.left <= 10) cueBeep(1);
+        else if (a.left > 5 && b.left <= 5) cueBeep(2);
+      } else if (b.ph === 'READY' && a.left > 5 && b.left <= 5) cueBeep(2);
+    }
+    if (Math.floor(st.elapsed) !== Math.floor(prev) && Math.floor(st.elapsed) % 5 === 0) save();
     drawTest();
-  }, 200);
+  }, 100);
 }
+function toggleTest(){
+  const st = S.current.test;
+  if (st.done){ st.elapsed = 0; st.done = false; }
+  st.running = !st.running;
+  if (st.running){ audioUnlock(); keepAwake(true); if (st.elapsed < 0.5){ say('Ready'); cueBeep(1); } runTest(); }
+  else { audioRelease(); }
+  save(); drawTest();
+}
+function resetTest(){ const st = S.current.test; st.running = false; st.elapsed = 0; st.done = false; audioRelease(); save(); drawTest(); }
 function bindTest(){
   const st = S.current.test, T = S.settings.test;
   mountFigure($('#tfig'), EX[st.mode === 'tread' ? 'treadrun' : st.mode === 'bike' ? 'bike' : 'trackrun']);
   drawTest();
-  $('#tGo').onclick = () => { st.running = !st.running; if (st.running){ if (!st.elapsed) say('Get ready'); runTest(); } save(); $('#tGo').textContent = st.running ? 'Pause' : 'Resume'; };
-  $('#tReset').onclick = () => { st.running = false; st.elapsed = 0; st.done = false; save(); renderWorkout(); };
+  $('#tGo').onclick = toggleTest;
+  $('#tReset').onclick = () => { resetTest(); renderWorkout(); };
+  $('#tFull').onclick = openTimer;
   $$('[data-tm]').forEach(b => b.onclick = () => { st.mode = b.dataset.tm; T.mode = st.mode; save(); renderWorkout(); });
   const set = (id, k) => { const e = $(id); if (e) e.onchange = () => { T[k] = +e.value; if (!st.running) { st.elapsed = 0; } save(); renderWorkout(); }; };
   set('#tRun','run'); set('#tWalk','walk'); set('#tReps','reps'); set('#tRamp','ramp');
   if (st.running) runTest();
+}
+
+/* ---- full screen interval timer ---- */
+function openTimer(mode){
+  if (!(S.current && S.current.test)) { startTest(mode || S.settings.test.mode); }
+  else if (mode && !S.current.test.running){ S.current.test.mode = mode; S.settings.test.mode = mode; save(); }
+  const T = S.settings.test, st = S.current.test, fs = $('#fs');
+  fs.innerHTML = `
+    <div class="fs-top">
+      <button class="fs-x" id="fsClose" aria-label="Close timer">✕</button>
+      <div class="fs-title">FIFA Interval Test<small>${st.mode==='tread'?'Treadmill':st.mode==='bike'?'Bike':'Track'} · ${T.run}s run / ${T.walk}s walk</small></div>
+      <button class="fs-snd ${soundOn()?'on':''}" id="fsSnd" aria-label="Sound on or off">${soundOn() ? '🔊' : '🔇'}</button>
+    </div>
+    <div class="fs-mid">
+      <div class="fs-ph" id="fsPh">READY</div>
+      <div class="fs-t" id="fsT">10</div>
+      <div class="fs-speed" id="fsSpeed"></div>
+      <div class="fs-rep" id="fsRep"></div>
+      <div class="fs-dots" id="fsDots">${Array.from({length:T.reps}, () => '<i></i>').join('')}</div>
+      <div class="fs-left" id="fsLeft"></div>
+    </div>
+    <div class="fs-set" id="fsSet">
+      <div class="fs-seg">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button data-fm="${k}" class="${st.mode===k?'on':''}">${l}</button>`).join('')}</div>
+      <div class="fs-opts">
+        <label>Run <select id="fsRun">${[13,14,15,16,17].map(n => `<option ${+T.run===n?'selected':''}>${n}</option>`).join('')}</select>s</label>
+        <label>Walk <select id="fsWalk">${[15,18,20,22].map(n => `<option ${+T.walk===n?'selected':''}>${n}</option>`).join('')}</select>s</label>
+        <label>Reps <select id="fsReps">${[8,12,20,24,32,40].map(n => `<option ${+T.reps===n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label class="fs-v"><input type="checkbox" id="fsVoice" ${T.voice?'checked':''}> Voice</label>
+      </div>
+      <p class="fs-help">Whistle starts every run and walk. One beep at 10 seconds left, two beeps at 5. Three whistles at the finish.</p>
+    </div>
+    <div class="fs-bot"><button class="fs-reset" id="fsReset">Reset</button><button class="fs-go" id="fsGo">Start</button></div>`;
+  fs.hidden = false; document.body.classList.add('fs-open');
+  try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(() => {}); } catch(e){}
+  $('#fsClose').onclick = closeTimer;
+  $('#fsGo').onclick = toggleTest;
+  $('#fsReset').onclick = () => confirmBox('Reset the test timer to the start?', () => { resetTest(); });
+  $('#fsSnd').onclick = () => { T.sound = !soundOn(); save(); $('#fsSnd').textContent = soundOn() ? '🔊' : '🔇'; $('#fsSnd').classList.toggle('on', soundOn()); if (soundOn()) { audioUnlock(); cueBeep(1); } };
+  $('#fsVoice').onchange = e => { T.voice = e.target.checked; save(); };
+  $$('[data-fm]').forEach(b => b.onclick = () => { if (st.running) return; st.mode = b.dataset.fm; T.mode = st.mode; save(); openTimer(); });
+  const set = (id, k) => $(id).onchange = e => { T[k] = +e.target.value; st.elapsed = 0; st.done = false; save(); openTimer(); };
+  set('#fsRun','run'); set('#fsWalk','walk'); set('#fsReps','reps');
+  drawTest();
+  if (st.running) runTest();
+}
+function closeTimer(){
+  const fs = $('#fs'); fs.hidden = true; fs.innerHTML = ''; document.body.classList.remove('fs-open');
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  if (view === 'workout') renderWorkout(); else go('workout');
 }
 /* ---------- ROUTINE BUILDER ---------- */
 function routineEditor(idx){
@@ -1690,6 +1861,7 @@ function renderSettings(){
       <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,20,30,45,60].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
       <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
       <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
+      <div class="opt"><span>Whistle and beeps during interval test</span><input type="checkbox" id="sSound" ${st.test.sound!==false?'checked':''}></div>
       <div class="opt"><span>Voice calls during interval test</span><input type="checkbox" id="sVoice" ${st.test.voice?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
       <div class="opt"><span>Add a Zone 2 finisher</span><input type="checkbox" id="sZ2" ${st.z2?'checked':''}></div>
@@ -1706,7 +1878,7 @@ function renderSettings(){
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target');
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target');
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
