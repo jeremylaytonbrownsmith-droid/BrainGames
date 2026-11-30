@@ -76,6 +76,19 @@ header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
 .r-lib{ max-height:38vh; overflow:auto; margin-top:8px; padding-right:2px; }
 .add-ex.on{ border-color:var(--yellow); background:#2a2410; }
 .btn:disabled{ opacity:.45; }
+.testcard{ background:linear-gradient(135deg,#2a1414,#1d2026 55%); border-color:#5a2020; } .testcard h2{ font-size:26px; margin:2px 0 6px; }
+.kicker.red, .red{ color:var(--red); }
+.seg3{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; } .seg3 button{ background:var(--panel2); border:1px solid #5a2020; border-radius:12px; padding:12px 0; font-weight:700; }
+.test-card{ background:linear-gradient(160deg,#2a1414,#1d2026 55%); border:1px solid #5a2020; border-radius:var(--r); padding:14px; }
+.test-card.done{ border-color:#2f5a3c; }
+.t-set{ display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 6px; } .t-set label{ font-size:12.5px; color:var(--muted); font-weight:600; display:flex; align-items:center; gap:4px; } .t-set select, .test-card p select{ padding:6px 8px; }
+.tg{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; } .tg > div{ border-radius:12px; padding:10px; }
+.tg span{ display:block; font-size:11px; font-weight:700; letter-spacing:.12em; } .tg b{ display:block; font:700 24px Oswald, sans-serif; } .tg small{ font-size:11.5px; color:var(--muted); }
+.tg-r{ background:#3a1616; } .tg-r span, .tg-r b{ color:#ff6b6b; } .tg-w{ background:#14301f; } .tg-w span, .tg-w b{ color:#6fe3a0; }
+.t-main{ display:flex; gap:12px; align-items:center; margin-top:8px; } .t-main svg{ width:44%; height:140px; background:#16181c; border-radius:12px; }
+.t-clock{ flex:1; text-align:center; } .t-ph{ font:700 20px Oswald, sans-serif; letter-spacing:.1em; color:var(--muted); } .t-ph.run{ color:var(--red); } .t-ph.walk{ color:var(--green); }
+.t-t{ font:700 64px Oswald, sans-serif; line-height:1; } .t-rep{ font-size:12.5px; color:var(--muted); }
+.math{ margin-top:6px; } .math summary{ font-size:13px; color:var(--muted); font-weight:600; cursor:pointer; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -749,6 +762,16 @@ const EXERCISES = [
   cues:['Arm straight out behind you, palm on the wall at shoulder height.','Slowly turn your chest away from the wall.','Stop at a gentle stretch across the chest.','Hold and breathe, then switch.'],
   A:{ hip:[100,77], an1:[104,F], an2:[96,F], ua1:-88, fa1:-90 }, B:{ hip:[102,77], t:6, an1:[104,F], an2:[96,F], ua1:-92, fa1:-94 },
   props:[{type:'wall',x:48,side:'left'}] },
+/* ---------------- FITNESS TEST FIGURES ---------------- */
+{ id:'trackrun', n:'Track Interval Run', a:['test'], sub:'FIFA interval', m:['heart','quads','hams','calves'], eq:[], sets:1, reps:'40 x 75 m',
+  load:'', cues:[''],
+  A:{ hip:[100,72], t:14, th1:58, sh1:-6, ft1:96, th2:-28, sh2:-100, ft2:20, ua1:-48, fa1:30, ua2:52, fa2:140 },
+  B:{ hip:[100,72], t:14, th2:58, sh2:-6, ft2:96, th1:-28, sh1:-100, ft1:20, ua2:-48, fa2:30, ua1:52, fa1:140 } },
+{ id:'treadrun', n:'Treadmill Interval Run', a:['test'], sub:'FIFA interval', m:['heart','quads','hams','calves'], eq:['tread'], sets:1, reps:'40 x 15 s',
+  load:'', cues:[''],
+  A:{ hip:[96,72], t:12, th1:48, sh1:-4, ft1:96, th2:-26, sh2:-92, ft2:24, ua1:-44, fa1:30, ua2:48, fa2:136 },
+  B:{ hip:[96,72], t:12, th2:48, sh2:-4, ft2:96, th1:-26, sh1:-92, ft1:24, ua2:-44, fa2:30, ua1:48, fa1:136 },
+  props:[{type:'treadmill'}] },
 ];
 
 const AREAS = [
@@ -1098,7 +1121,7 @@ const ROTATION = ['lower','upper','full'];
 const CROP = { feet:'28 190 192 66', legs:'28 128 194 118', chest:'14 40 222 60', back:'14 30 222 104', shoulders:'14 36 222 50', arms:'6 46 238 110', core:'28 76 194 70' };
 
 const DEFAULTS = {
-  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true,
+  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true },
     equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
@@ -1227,7 +1250,7 @@ function warmCool(w){
 }
 function exSec(id, sets){ const e = EX[id]; const work = e.side ? 70 : 40; return sets*work + Math.max(0, sets-1)*(+S.settings.restSec) + 20; }
 function blkSec(b){ return b ? b.ids.reduce((n, id) => n + (EX[id].time||60), 0) : 0; }
-function estMin(w){ return Math.round((blkSec(w.warm) + blkSec(w.cool) + w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0) + (w.z2 ? w.z2.min*60 : 0)) / 60); }
+function estMin(w){ return Math.round((blkSec(w.warm) + blkSec(w.cool) + w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0) + (w.z2 ? w.z2.min*60 : 0) + (w.test ? testMath(S.settings.test).totalSec + 5 : 0)) / 60); }
 function fitTime(w){
   const T = (+S.settings.target || 30)*60, fixed = blkSec(w.warm) + blkSec(w.cool);
   const main = () => w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0);
@@ -1276,6 +1299,12 @@ function renderHome(){
         <button class="btn" id="autoBuild">Build</button></div>
       </details>
     </section>
+    <section class="card testcard">
+      <div class="kicker red">Fitness test prep</div>
+      <h2>FIFA Interval Test</h2>
+      <p class="muted">40 reps of 75 m run in ${S.settings.test.run} s and 25 m walk in ${S.settings.test.walk} s. That's 10 laps of a 400 m track, about ${Math.round(S.settings.test.reps*(+S.settings.test.run + +S.settings.test.walk)/60)} min with a short warm-up and stretch.</p>
+      <div class="seg3">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button class="tstart" data-m="${k}">${l}</button>`).join('')}</div>
+    </section>
     <h3 class="sec">Or tap what you want to work</h3>
     <div class="card mapcard">${bodySVG(highlightFor(selected), { clickable:true })}</div>
     <div class="tiles">${AREAS.map(a => `
@@ -1295,6 +1324,7 @@ function renderHome(){
   if (S.current) $('#resume').onclick = () => go('workout');
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
   $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
+  $$('.tstart').forEach(b => b.onclick = () => startTest(b.dataset.m));
   $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
   $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
   $$('.tile').forEach(t => t.onclick = () => { toggleArea(t.dataset.a); });
@@ -1321,14 +1351,14 @@ function renderWorkout(){
   const w = S.current, el = $('#workout');
   if (!w){ el.innerHTML = `<div class="empty"><div class="logo-big">${LOGO}</div><h2>No workout yet</h2><p class="muted">Head to Home and build one. It takes one tap.</p><button class="btn primary" onclick="go('home')">Go to Home</button></div>`; playLogo(el); return; }
   const blkDone = b => b && b.ids.length && b.done.every(Boolean) ? 1 : 0, blkN = b => b && b.ids.length ? 1 : 0;
-  const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool);
-  const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool);
+  const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool) + (w.test && w.test.done ? 1 : 0);
+  const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool) + (w.test ? 1 : 0);
   el.innerHTML = `
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
-    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? '<div class="kicker main-k">Main workout</div>' : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
+    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? '<div class="kicker main-k">Main workout</div>' : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
     <div class="w-actions">
       <button class="btn" id="addOne">+ Add exercise</button>
       <button class="btn" id="saveR">Save as routine</button>
@@ -1358,6 +1388,7 @@ function renderWorkout(){
     renderWorkout();
   });
   if (w.z2) bindZ2();
+  if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
@@ -1474,12 +1505,12 @@ function confetti(){
 }
 function finish(){
   const w = S.current; const sets = w.items.reduce((n,i) => n + i.done.filter(Boolean).length, 0);
-  if (!sets && !(w.z2 && w.z2.elapsed > 60)){ confirmBox('Nothing checked off yet. Log it anyway?', () => doFinish(w, sets)); return; }
+  if (!sets && !(w.z2 && w.z2.elapsed > 60) && !(w.test && w.test.elapsed > 60)){ confirmBox('Nothing checked off yet. Log it anyway?', () => doFinish(w, sets)); return; }
   doFinish(w, sets);
 }
 function doFinish(w, sets){
-  stopZ2(); keepAwake(false);
-  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), warm:w.warm ? w.warm.ids : [], cool:w.cool ? w.cool.ids : [], sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null });
+  stopZ2(); if (w.test) w.test.running = false; keepAwake(false);
+  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), warm:w.warm ? w.warm.ids : [], cool:w.cool ? w.cool.ids : [], sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null, test: w.test ? { mode:w.test.mode, reps:Math.max(0, testState(w.test.elapsed).rep - (w.test.done?0:1)), of:S.settings.test.reps, run:S.settings.test.run, walk:S.settings.test.walk } : null });
   S.current = null; save(); go('log'); confetti(); toast('Workout logged. See you tomorrow morning.');
 }
 function addExercise(){
@@ -1488,6 +1519,96 @@ function addExercise(){
   $$('.add-ex').forEach(b => b.onclick = () => { const ex = EX[b.dataset.id]; S.current.items.push({ id:ex.id, area:b.dataset.a, done:Array(ex.sets).fill(false), sw:0 }); save(); closeSheet(); renderWorkout(); });
 }
 
+/* ---------- FIFA INTERVAL TEST ---------- */
+const MPH = 2.2369363; // m/s to mph
+function testMath(t){
+  const run = 75 / t.run, walk = 25 / t.walk, r = +t.ramp || 0;
+  const comp = (75 - walk*r/2) / (t.run - r/2);
+  return { runMs:run, runKmh:run*3.6, runMph:run*MPH, walkMs:walk, walkKmh:walk*3.6, walkMph:walk*MPH, compMph:comp*MPH, compKmh:comp*3.6, totalSec:t.reps*(+t.run + +t.walk) };
+}
+function startTest(mode){
+  S.settings.test.mode = mode; save();
+  const ok = id => EX[id] && available(EX[id]);
+  const warm = [mode === 'bike' ? 'march' : (ok('easywalk') ? 'easywalk' : 'march'), 'legswing', 'monsterwalk', 'anklecircle'].filter(ok);
+  const cool = ['calfstretch','quadstretch','childpose'].filter(ok);
+  const w = { focus:'FIFA Interval Test', focusKey:'test', items:[], z2:null, started:Date.now(),
+    test:{ mode, elapsed:0, running:false, done:false },
+    warm:{ ids:warm, done:warm.map(() => false) }, cool:{ ids:cool, done:cool.map(() => false) } };
+  S.current = w; save(); go('workout'); keepAwake(true);
+}
+function testCard(){
+  const T = S.settings.test, st = S.current.test, m = testMath(T), mode = st.mode;
+  const tgt = mode === 'tread' ? `<div class="tg"><div class="tg-r"><span>RUN</span><b>${m.runMph.toFixed(1)} mph</b><small>${m.runKmh.toFixed(1)} km/h</small></div><div class="tg-w"><span>WALK</span><b>${m.walkMph.toFixed(1)} mph</b><small>${m.walkKmh.toFixed(1)} km/h</small></div></div>
+      <p class="small">Belt slow to speed up? It loses distance while it climbs. With a <select id="tRamp">${[0,1,2,3,4,5].map(n => `<option value="${n}" ${+T.ramp===n?'selected':''}>${n} sec</option>`).join('')}</select> speed-up, set the run to <b class="red">${m.compMph.toFixed(1)} mph</b> (${m.compKmh.toFixed(1)} km/h) to still cover 75 m in ${T.run} s.</p>`
+    : mode === 'bike' ? `<div class="tg"><div class="tg-r"><span>HARD</span><b>${T.run} sec</b><small>100+ rpm, heavy resistance, 9 out of 10 effort</small></div><div class="tg-w"><span>EASY</span><b>${T.walk} sec</b><small>60 to 70 rpm, light resistance</small></div></div>
+      <p class="small">Same timing as the track test. Set the resistance once so the hard 15 seconds feel like a real sprint, then only change your pedal speed.</p>`
+    : `<div class="tg"><div class="tg-r"><span>RUN</span><b>75 m in ${T.run} s</b><small>${m.runMs.toFixed(1)} m/s pace</small></div><div class="tg-w"><span>WALK</span><b>25 m in ${T.walk} s</b><small>${m.walkMs.toFixed(2)} m/s pace</small></div></div>
+      <p class="small">Each lap of a 400 m track is 4 reps. Cones at 0, 75 and 100 m make it easy to check.</p>`;
+  return `<article class="test-card ${st.done?'done':''}">
+    <div class="z2-top"><div><span class="tag hot">FIFA interval test</span><h4>${mode==='tread'?'Treadmill':mode==='bike'?'Recumbent bike':'Track'} version</h4></div>
+      <div class="z2-sw">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button data-tm="${k}" class="${mode===k?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="t-set"><label>Run <select id="tRun">${[13,14,15,16,17].map(n => `<option ${+T.run===n?'selected':''}>${n}</option>`).join('')}</select> s</label>
+      <label>Walk <select id="tWalk">${[15,18,20,22].map(n => `<option ${+T.walk===n?'selected':''}>${n}</option>`).join('')}</select> s</label>
+      <label>Reps <select id="tReps">${[8,12,20,24,32,40].map(n => `<option value="${n}" ${+T.reps===n?'selected':''}>${n}${n===40?' (full)':''}</option>`).join('')}</select></label></div>
+    ${tgt}
+    <div class="t-main"><svg id="tfig" class="fig"></svg>
+      <div class="t-clock"><div class="t-ph" id="tPh">READY</div><div class="t-t" id="tT">${fmt(0)}</div><div class="t-rep" id="tRep">Rep 0 of ${T.reps}</div></div></div>
+    <div class="bar"><i id="tBar" style="width:0%"></i></div>
+    <div class="row"><button class="btn" id="tReset">Reset</button><button class="btn primary grow" id="tGo">${st.running ? 'Pause' : (st.elapsed ? 'Resume' : 'Start test')}</button></div>
+    <p class="small muted">Total ${fmt(m.totalSec)}. Beeps count down the last 3 seconds of each run and walk${'speechSynthesis' in window ? ', and a voice calls Run and Walk' : ''}.</p>
+    <details class="math"><summary>How the numbers are worked out</summary>
+      <p class="small">Run: 75 m ÷ ${T.run} s = ${m.runMs.toFixed(2)} m/s. Times 3.6 = ${m.runKmh.toFixed(1)} km/h. Divide by 1.609 = ${m.runMph.toFixed(2)} mph.</p>
+      <p class="small">Walk: 25 m ÷ ${T.walk} s = ${m.walkMs.toFixed(2)} m/s = ${m.walkKmh.toFixed(1)} km/h = ${m.walkMph.toFixed(2)} mph.</p>
+      <p class="small">Full test: ${T.reps} reps × ${+T.run + +T.walk} s = ${fmt(m.totalSec)}, covering ${T.reps*100} m.</p>
+      <p class="small">Speed-up fix: if the belt climbs from walk to run speed over r seconds, it covers (walk + run) ÷ 2 × r meters during that time. Solving for 75 m in ${T.run} s gives run = (75 − walk × r ÷ 2) ÷ (${T.run} − r ÷ 2).</p>
+    </details>
+  </article>`;
+}
+let testInt = null, testPhaseKey = '';
+function testState(e){
+  const T = S.settings.test, lead = 5, cyc = +T.run + +T.walk;
+  if (e < lead) return { ph:'GET READY', left:lead - e, rep:0, key:'lead' };
+  const x = e - lead, rep = Math.floor(x / cyc);
+  if (rep >= T.reps) return { ph:'DONE', left:0, rep:T.reps, key:'done' };
+  const inC = x - rep*cyc;
+  return inC < T.run ? { ph:'RUN', left:T.run - inC, rep:rep+1, key:'r'+rep } : { ph:'WALK', left:cyc - inC, rep:rep+1, key:'w'+rep };
+}
+function say(txt){ try { if (S.settings.test.voice && 'speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(txt); u.rate = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch(e){} }
+function tick(f = 1200){ try { audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination); const t = audioCtx.currentTime; g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t+0.12); o.start(t); o.stop(t+0.13); } catch(e){} }
+function drawTest(){
+  const st = S.current && S.current.test; if (!st || !$('#tT')) return;
+  const T = S.settings.test, s = testState(st.elapsed), total = 5 + testMath(T).totalSec;
+  $('#tPh').textContent = s.ph==='DONE' ? 'COMPLETE' : s.ph; $('#tPh').className = 't-ph ' + (s.ph==='RUN' ? 'run' : s.ph==='WALK' ? 'walk' : '');
+  $('#tT').textContent = s.ph==='DONE' ? '✓' : String(Math.ceil(s.left));
+  $('#tRep').textContent = s.ph==='DONE' ? `All ${T.reps} reps complete` : `Rep ${s.rep} of ${T.reps} · Lap ${Math.max(1, Math.ceil(s.rep/4))} of ${Math.ceil(T.reps/4)}`;
+  $('#tBar').style.width = Math.min(100, st.elapsed/total*100) + '%';
+}
+function runTest(){
+  if (testInt) return; let last = Date.now(); const T = S.settings.test;
+  testInt = setInterval(() => {
+    const st = S.current && S.current.test; if (!st || !st.running){ clearInterval(testInt); testInt = null; return; }
+    const now = Date.now(), prev = st.elapsed; st.elapsed += (now - last)/1000; last = now;
+    const a = testState(prev), b = testState(st.elapsed);
+    if (b.key !== a.key){
+      if (b.ph === 'RUN'){ beep(1); say(b.rep % 4 === 1 && b.rep > 1 ? `Lap ${Math.ceil(b.rep/4)}. Run` : 'Run'); }
+      else if (b.ph === 'WALK'){ beep(1); say('Walk'); }
+      else if (b.ph === 'DONE'){ beep(3); say('Test complete. Great work.'); st.running = false; st.done = true; save(); renderWorkout(); toast('Interval test complete'); return; }
+    } else if (Math.ceil(b.left) !== Math.ceil(a.left) && Math.ceil(b.left) <= 3 && b.ph !== 'DONE'){ tick(); }
+    if (Math.floor(st.elapsed) % 5 === 0) save();
+    drawTest();
+  }, 200);
+}
+function bindTest(){
+  const st = S.current.test, T = S.settings.test;
+  mountFigure($('#tfig'), EX[st.mode === 'tread' ? 'treadrun' : st.mode === 'bike' ? 'bike' : 'trackrun']);
+  drawTest();
+  $('#tGo').onclick = () => { st.running = !st.running; if (st.running){ if (!st.elapsed) say('Get ready'); runTest(); } save(); $('#tGo').textContent = st.running ? 'Pause' : 'Resume'; };
+  $('#tReset').onclick = () => { st.running = false; st.elapsed = 0; st.done = false; save(); renderWorkout(); };
+  $$('[data-tm]').forEach(b => b.onclick = () => { st.mode = b.dataset.tm; T.mode = st.mode; save(); renderWorkout(); });
+  const set = (id, k) => { const e = $(id); if (e) e.onchange = () => { T[k] = +e.value; if (!st.running) { st.elapsed = 0; } save(); renderWorkout(); }; };
+  set('#tRun','run'); set('#tWalk','walk'); set('#tReps','reps'); set('#tRamp','ramp');
+  if (st.running) runTest();
+}
 /* ---------- ROUTINE BUILDER ---------- */
 function routineEditor(idx){
   const r = idx != null ? S.routines[idx] : { name:'', ids:[] };
@@ -1550,7 +1671,7 @@ function renderLog(){
     <section class="card"><div class="kicker">${d.toLocaleString('default',{month:'long'})} ${y}</div>
     <div class="cal">${['S','M','T','W','T','F','S'].map(x => `<i class="dow">${x}</i>`).join('')}${'<i></i>'.repeat(first)}${Array.from({length:days},(_,k) => `<i class="${done.has(key(k+1))?'hit':''} ${key(k+1)===today()?'today':''}">${k+1}</i>`).join('')}</div></section>
     <h3 class="sec">Recent workouts</h3>
-    <div class="hist">${[...S.history].reverse().slice(0,30).map(h => `<div class="h-row"><div><b>${esc(h.focus)}</b><span>${new Date(h.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${h.sets} ${h.sets===1?'set':'sets'}${h.z2?` · ${h.z2} min Zone 2`:''}</span><small>${h.ids.map(id => EX[id]?EX[id].n:'').filter(Boolean).join(', ')}</small></div></div>`).join('') || '<p class="muted">Your finished workouts show up here.</p>'}</div>`;
+    <div class="hist">${[...S.history].reverse().slice(0,30).map(h => `<div class="h-row"><div><b>${esc(h.focus)}</b><span>${new Date(h.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${h.test ? `${h.test.reps} of ${h.test.of} interval reps (${h.test.run}/${h.test.walk} s, ${h.test.mode==='tread'?'treadmill':h.test.mode})` : `${h.sets} ${h.sets===1?'set':'sets'}`}${h.z2?` · ${h.z2} min Zone 2`:''}</span><small>${h.ids.map(id => EX[id]?EX[id].n:'').filter(Boolean).join(', ')}</small></div></div>`).join('') || '<p class="muted">Your finished workouts show up here.</p>'}</div>`;
 }
 
 /* ---------- SETTINGS ---------- */
@@ -1569,6 +1690,7 @@ function renderSettings(){
       <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,20,30,45,60].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
       <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
       <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
+      <div class="opt"><span>Voice calls during interval test</span><input type="checkbox" id="sVoice" ${st.test.voice?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
       <div class="opt"><span>Add a Zone 2 finisher</span><input type="checkbox" id="sZ2" ${st.z2?'checked':''}></div>
       <div class="opt"><span>Session length</span><select id="sTarget">${[20,25,30,35,40,45].map(n => `<option value="${n}" ${+st.target===n?'selected':''}>${n} min</option>`).join('')}</select></div>
@@ -1584,7 +1706,7 @@ function renderSettings(){
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target');
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target');
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
