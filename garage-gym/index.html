@@ -65,6 +65,17 @@ header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
 .confetti{ position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden; } .confetti i{ position:absolute; top:-12px; width:8px; height:13px; border-radius:2px; animation:fall linear forwards; }
 @keyframes fall{ to{ transform:translateY(105vh) rotate(720deg); opacity:.8; } }
 @media (prefers-reduced-motion: reduce){ .confetti{ display:none; } }
+.fresh{ font-size:11.5px; color:#7d8794; margin-top:1px; } .fresh.new{ color:var(--green); font-weight:600; }
+.r-edit{ background:none; border:0; border-left:1px solid var(--line); color:var(--muted); padding:0 14px; font-size:16px; }
+.newr{ width:100%; margin-top:8px; border-style:dashed; }
+.r-sel{ display:grid; gap:6px; margin:4px 0 10px; }
+.r-item{ display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+.r-item .n{ width:22px; height:22px; border-radius:50%; background:var(--yellow); color:#1a1400; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; flex:none; }
+.r-item b{ font-size:14px; } .r-item small{ color:var(--muted); font-size:11.5px; flex:1; }
+.r-item button{ background:none; border:1px solid var(--line); border-radius:8px; width:32px; height:32px; color:var(--muted); } .r-item button:disabled{ opacity:.3; }
+.r-lib{ max-height:38vh; overflow:auto; margin-top:8px; padding-right:2px; }
+.add-ex.on{ border-color:var(--yellow); background:#2a2410; }
+.btn:disabled{ opacity:.45; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -1134,10 +1145,18 @@ function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add
 let wakeLock = null;
 async function keepAwake(on){ try { if (on && 'wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen'); if (!on && wakeLock){ await wakeLock.release(); wakeLock = null; } } catch(e){} }
 
+/* ---------- variety tracking ---------- */
+function recentIds(n = 3){ return new Set(S.history.slice(-n).flatMap(h => (h.ids||[]).concat(h.warm||[], h.cool||[]))); }
+function lastDone(id){ for (let k = S.history.length-1; k >= 0; k--){ const h = S.history[k]; if ((h.ids||[]).includes(id)) return h.date; } return null; }
+function lastLabel(id){
+  const d = lastDone(id); if (!d) return 'new for you';
+  const days = Math.round((new Date(today()+'T12:00') - new Date(d+'T12:00'))/864e5);
+  return days === 0 ? 'done today' : days === 1 ? 'last done yesterday' : `last done ${days} days ago`;
+}
 /* ---------- workout building ---------- */
 function build(areas, count, focusName, focusKey){
   const strengthAreas = areas.filter(a => a !== 'cardio');
-  const pool = EXERCISES.filter(e => !e.cardio && available(e));
+  const pool = EXERCISES.filter(e => !e.cardio && available(e) && !e.a.includes('warmup') && !e.a.includes('cooldown')), RECENT = recentIds(3);
   const picks = [], subPtr = {};
   if (strengthAreas.length){
     let i = 0, guard = 0;
@@ -1147,10 +1166,8 @@ function build(areas, count, focusName, focusKey){
       const sub = subs[subPtr[area]++ % subs.length];
       const used = new Set(picks.map(p => p.id));
       const ok = e => !used.has(e.id) && !(area !== 'feet' && strengthAreas.includes('feet') && e.a.includes('feet'));
-      let c = pool.filter(e => ok(e) && e.a[0] === area && e.sub === sub);
-      if (!c.length) c = pool.filter(e => ok(e) && e.a.includes(area) && e.sub === sub);
-      if (!c.length) c = pool.filter(e => ok(e) && e.a[0] === area);
-      if (!c.length) c = pool.filter(e => ok(e) && e.a.includes(area));
+      const tiers = [e => e.a[0] === area && e.sub === sub, e => e.a.includes(area) && e.sub === sub, e => e.a[0] === area, e => e.a.includes(area)].map(t => pool.filter(e => ok(e) && t(e)));
+      let c = tiers.map(t => t.filter(e => !RECENT.has(e.id))).find(t => t.length) || tiers.find(t => t.length) || [];
       if (!c.length){ if (guard > 60) break; continue; }
       const ex = c[Math.floor(Math.random()*c.length)];
       picks.push({ id:ex.id, area, done:Array(ex.sets).fill(false), sw:0 });
@@ -1184,7 +1201,8 @@ function warmCool(w){
   const lower = ['legs','feet','core'].some(x => areas.has(x)) || !!w.z2;
   const upper = ['chest','back','shoulders','arms'].some(x => areas.has(x));
   const ok = id => EX[id] && available(EX[id]);
-  const pick = (list, n, used) => shuffle(list.filter(id => ok(id) && !used.includes(id))).slice(0, n);
+  const R = recentIds(2);
+  const pick = (list, n, used) => shuffle(list.filter(id => ok(id) && !used.includes(id))).sort((x,y) => (R.has(x)?1:0) - (R.has(y)?1:0)).slice(0, n);
   let warm = [];
   if (S.settings.warm){
     warm.push(ok('easywalk') ? 'easywalk' : 'march');
@@ -1224,7 +1242,7 @@ function swap(i){
   let c = EXERCISES.filter(e => !e.cardio && available(e) && e.a.includes(it.area) && e.sub === ex.sub && !used.has(e.id));
   if (!c.length) c = EXERCISES.filter(e => !e.cardio && available(e) && e.a.includes(it.area) && !used.has(e.id));
   if (!c.length){ toast('No other options for this area with your equipment'); return; }
-  c.sort((a,b) => a.n.localeCompare(b.n));
+  { const R = recentIds(3); c.sort((a,b) => (R.has(a.id)?1:0) - (R.has(b.id)?1:0) || a.n.localeCompare(b.n)); }
   const nx = c[it.sw % c.length];
   S.current.items[i] = { id:nx.id, area:it.area, done:Array(nx.sets).fill(false), sw:it.sw+1 };
   save(); renderWorkout(); toast('Swapped to ' + nx.n);
@@ -1267,7 +1285,8 @@ function renderHome(){
         <div class="tile-sub">${a.id==='cardio' ? 'Treadmill · Bike' : a.subs.slice(0,3).join(' · ')}</div>
       </button>`).join('')}</div>
     <h3 class="sec">My routines</h3>
-    <div class="routines">${S.routines.map((r,i) => `<div class="routine"><button class="r-go" data-r="${i}"><b>${esc(r.name)}</b><span>${r.ids.map(id => EX[id] ? EX[id].n : '').filter(Boolean).join(', ')}</span></button><button class="r-del" data-r="${i}" aria-label="Delete routine">✕</button></div>`).join('') || '<p class="muted">Save any workout as a routine and it shows up here.</p>'}</div>
+    <div class="routines">${S.routines.map((r,i) => `<div class="routine"><button class="r-go" data-r="${i}"><b>${esc(r.name)}</b><span>${r.ids.map(id => EX[id] ? EX[id].n : '').filter(Boolean).join(', ')}</span></button><button class="r-edit" data-r="${i}" aria-label="Edit routine">✎</button><button class="r-del" data-r="${i}" aria-label="Delete routine">✕</button></div>`).join('') || '<p class="muted">No routines yet.</p>'}</div>
+    <button class="btn newr" id="newRoutine">+ Build your own routine</button>
     <div style="height:${selected.size?80:0}px"></div>
     <div class="buildbar ${selected.size?'show':''}">
       <div class="stepper"><button id="cMinus" aria-label="Fewer">−</button><span id="cVal">${S.settings.count}</span><button id="cPlus" aria-label="More">+</button></div>
@@ -1285,6 +1304,8 @@ function renderHome(){
   });
   $$('.r-go').forEach(b => b.onclick = () => { const r = S.routines[+b.dataset.r]; const ids = r.ids.filter(id => EX[id]);
     const w = build([], 0, r.name, null); w.items = ids.map(id => ({ id, area:EX[id].a[0], done:Array(EX[id].sets).fill(false), sw:0 })); startWorkout(w); });
+  $$('.r-edit').forEach(b => b.onclick = () => routineEditor(+b.dataset.r));
+  $('#newRoutine').onclick = () => routineEditor(null);
   $$('.r-del').forEach(b => b.onclick = () => confirmBox(`Delete the routine "${S.routines[+b.dataset.r].name}"?`, () => { S.routines.splice(+b.dataset.r,1); save(); renderHome(); }));
   const setC = d => { S.settings.count = Math.min(6, Math.max(3, +S.settings.count + d)); save(); $('#cVal').textContent = S.settings.count; };
   $('#cMinus').onclick = () => setC(-1); $('#cPlus').onclick = () => setC(1);
@@ -1351,7 +1372,8 @@ function card(it, i){
     <div class="ex-body">
       <div class="ex-top"><span class="tag">${esc(ex.sub)}</span>${ex.side?'<span class="tag dim">each side</span>':''}</div>
       <h4 class="open">${esc(ex.n)}</h4>
-      <div class="dose">${ex.sets} × ${esc(ex.reps)}${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
+      <div class="dose">${it.done.length} × ${esc(ex.reps)}${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
+      <div class="fresh ${lastDone(ex.id) ? '' : 'new'}">${lastLabel(ex.id)}</div>
       <div class="sets">${it.done.map((d,k) => `<button class="set ${d?'on':''}" data-k="${k}" aria-label="Set ${k+1}">${d?'✓':k+1}</button>`).join('')}${ex.hold && !all ? `<button class="holdgo" aria-label="Start hold timer">⏱ ${holdSec(ex)}s</button>` : ''}</div>
     </div>
     <div class="ex-tools"><button class="swap" title="Swap for another">⇄<small>Swap</small></button><button class="rm" title="Remove" aria-label="Remove">✕</button></div>
@@ -1457,7 +1479,7 @@ function finish(){
 }
 function doFinish(w, sets){
   stopZ2(); keepAwake(false);
-  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null });
+  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), warm:w.warm ? w.warm.ids : [], cool:w.cool ? w.cool.ids : [], sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null });
   S.current = null; save(); go('log'); confetti(); toast('Workout logged. See you tomorrow morning.');
 }
 function addExercise(){
@@ -1466,6 +1488,34 @@ function addExercise(){
   $$('.add-ex').forEach(b => b.onclick = () => { const ex = EX[b.dataset.id]; S.current.items.push({ id:ex.id, area:b.dataset.a, done:Array(ex.sets).fill(false), sw:0 }); save(); closeSheet(); renderWorkout(); });
 }
 
+/* ---------- ROUTINE BUILDER ---------- */
+function routineEditor(idx){
+  const r = idx != null ? S.routines[idx] : { name:'', ids:[] };
+  let name = r.name, ids = [...r.ids], q = '', libScroll = 0;
+  const groups = AREAS.filter(a => a.id !== 'cardio');
+  const draw = () => {
+    const lib = $('#rLib'); if (lib) libScroll = lib.scrollTop;
+    const match = e => !q || (e.n + ' ' + e.sub).toLowerCase().includes(q.toLowerCase());
+    sheet(`<h3>${idx != null ? 'Edit routine' : 'Build a routine'}</h3>
+      <input class="txt" id="rName" placeholder="Routine name, e.g. PT Feet or Leg Day" value="${esc(name)}">
+      <div class="kicker">Your routine · ${ids.length} exercise${ids.length===1?'':'s'}</div>
+      <div class="r-sel">${ids.map((id,k) => `<div class="r-item"><span class="n">${k+1}</span><b>${esc(EX[id].n)}</b><small>${esc(EX[id].sub)}</small>
+        <button data-up="${k}" aria-label="Move up" ${k?'':'disabled'}>↑</button><button data-rm="${k}" aria-label="Remove">✕</button></div>`).join('') || '<p class="small muted">Tap exercises below to add them in the order you want.</p>'}</div>
+      <input class="txt" id="rQ" placeholder="Search exercises" value="${esc(q)}">
+      <div class="r-lib" id="rLib">${groups.map(g => { const list = EXERCISES.filter(e => e.a[0] === g.id && !e.cardio && match(e)); return list.length ? `<div class="kicker">${g.name}</div>${list.map(e => `<button class="add-ex ${ids.includes(e.id)?'on':''}" data-id="${e.id}">${esc(e.n)}<small>${ids.includes(e.id) ? '✓ added' : esc(e.sub)}</small></button>`).join('')}` : ''; }).join('')}</div>
+      <div class="row"><button class="btn" id="rCancel">Cancel</button><button class="btn primary grow" id="rSave" ${name.trim() && ids.length ? '' : 'disabled'}>Save routine</button></div>
+      <p class="small muted">Warm-up, Zone 2 finisher and cool-down are added automatically when you start it.</p>`);
+    $('#rLib').scrollTop = libScroll;
+    $('#rName').oninput = e => { name = e.target.value; $('#rSave').disabled = !(name.trim() && ids.length); };
+    $('#rQ').oninput = e => { q = e.target.value; draw(); const el = $('#rQ'); el.focus(); el.setSelectionRange(q.length, q.length); };
+    $$('.r-lib .add-ex').forEach(b => b.onclick = () => { const id = b.dataset.id; ids = ids.includes(id) ? ids.filter(x => x !== id) : ids.concat(id); draw(); });
+    $$('[data-up]').forEach(b => b.onclick = () => { const k = +b.dataset.up; [ids[k-1], ids[k]] = [ids[k], ids[k-1]]; draw(); });
+    $$('[data-rm]').forEach(b => b.onclick = () => { ids.splice(+b.dataset.rm, 1); draw(); });
+    $('#rCancel').onclick = closeSheet;
+    $('#rSave').onclick = () => { const nr = { name:name.trim(), ids }; if (idx != null) S.routines[idx] = nr; else S.routines.push(nr); save(); closeSheet(); renderHome(); toast('Routine saved'); };
+  };
+  draw();
+}
 /* ---------- DETAIL ---------- */
 function openDetail(i, exId){
   const it = i != null && S.current ? S.current.items[i] : null; const ex = EX[exId || it.id];
