@@ -86,7 +86,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 .ex-card{ display:flex; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:10px; align-items:stretch; }
 .ex-card.done{ border-color:#2f5a3c; background:#1a231d; }
 .ex-card .open{ background:none; border:0; padding:0; text-align:left; }
-.ex-card > .open{ width:104px; flex:none; background:#16181c; border-radius:12px; }
+.ex-card > .open{ width:104px; flex:none; background:radial-gradient(ellipse at 50% 85%, #262b33, #15171b 70%); border-radius:12px; }
 .fig{ width:100%; height:100%; display:block; }
 .ex-card svg.fig{ height:112px; }
 .ex-body{ flex:1; min-width:0; }
@@ -119,7 +119,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 #sheetClose{ position:absolute; right:12px; top:10px; z-index:2; background:var(--panel2); border:1px solid var(--line); border-radius:50%; width:36px; height:36px; }
 #sheetBody{ overflow:auto; padding:18px 18px calc(24px + env(safe-area-inset-bottom)); }
 #sheetBody h3{ font-size:24px; margin:4px 40px 8px 0; }
-.d-fig{ background:#16181c; border-radius:16px; height:230px; margin-bottom:12px; } .d-fig svg{ height:100%; }
+.d-fig{ background:radial-gradient(ellipse at 50% 85%, #262b33, #15171b 70%); border-radius:16px; height:230px; margin-bottom:12px; } .d-fig svg{ height:100%; }
 .d-head{ margin-bottom:6px; }
 .d-grid{ display:grid; grid-template-columns:1.1fr 1fr; gap:12px; align-items:start; margin:8px 0; }
 .d-map{ background:#16181c; border-radius:14px; padding:8px 4px 2px; }
@@ -546,6 +546,57 @@ const EXERCISES = [
   A:{ hip:[70,114], t:-26, ua1:30, fa1:80, ua2:30, fa2:80, ft1:90, ft2:90 },
   B:{ hip:[70,114], t:-26, ua1:30, fa1:80, ua2:30, fa2:80, ft1:90, ft2:90 },
   crank:{ cx:134, cy:122, r:14 }, props:[{type:'bike'}] },
+/* ---------------- ADDED: a bit more athletic ---------------- */
+{ id:'kneedrive', n:'Reverse Lunge to Knee Drive', a:['legs'], sub:'Glutes', m:['glutes','quads','hipflex','calves'], eq:[],
+  sets:3, reps:'8 each leg', load:'Bodyweight first. Then hold light dumbbells, 5 to 15 lb.', side:true,
+  cues:['Step back into a reverse lunge, back knee just above the floor.','Drive through the front heel and stand all the way up.','Keep going and drive the back knee up to hip height.','Pause, balance, then step straight back into the next lunge.'],
+  K:[ { hip:[88,108], an1:[110,F], th2:-15, sh2:-100, ft2:30, ua1:30, fa1:80, ua2:-30, fa2:-10 },
+      { hip:[106,77], an1:[110,F], th2:0, sh2:0, ft2:90, ua1:0, fa1:10, ua2:0, fa2:10 },
+      { hip:[106,72], an1:[110,F], th2:95, sh2:2, ft2:110, ua1:-40, fa1:-10, ua2:50, fa2:110 },
+      { hip:[106,77], an1:[110,F], th2:0, sh2:0, ft2:90, ua1:0, fa1:10, ua2:0, fa2:10 } ] },
+{ id:'jumplunge', n:'Alternating Jump Lunge', a:['legs','cardio'], sub:'Quadriceps', m:['quads','glutes','calves','heart'], eq:[],
+  sets:3, reps:'6 each leg', load:'Bodyweight. Swap for plain reverse lunges if your knees or feet are cranky.',
+  cues:['Start in a lunge, both knees bent about 90 degrees.','Jump straight up and switch legs in the air.','Land softly in a lunge with the other leg forward.','Stay tall and keep the landings quiet.'],
+  K:[ { hip:[92,106], th1:75, sh1:-10, ft1:90, th2:-15, sh2:-100, ft2:30, ua1:-30, fa1:20, ua2:40, fa2:100 },
+      { hip:[98,58], th1:25, sh1:-15, ft1:70, th2:-8, sh2:-28, ft2:60, ua1:80, fa1:120, ua2:-20, fa2:20 },
+      { hip:[104,106], th1:-15, sh1:-100, ft1:30, th2:75, sh2:-10, ft2:90, ua1:40, fa1:100, ua2:-30, fa2:20 },
+      { hip:[98,58], th1:-8, sh1:-28, ft1:60, th2:25, sh2:-15, ft2:70, ua1:-20, fa1:20, ua2:80, fa2:120 } ] },
+{ id:'thruster', n:'Dumbbell Thruster', a:['legs','shoulders'], sub:'Quadriceps', m:['quads','glutes','fdelt','triceps'], eq:['db'],
+  sets:3, reps:'10', load:'10 to 25 lb dumbbells. Smooth and steady keeps it near Zone 2.',
+  cues:['Dumbbells at your shoulders, feet shoulder width.','Squat down with the chest tall.','Drive up hard and use that momentum to press the weights overhead.','Lower to the shoulders as you sink into the next squat.'],
+  K:[ { hip:[100,76.5], an1:[100,F], an2:[97,F], ua1:12, fa1:176, ua2:12, fa2:176 },
+      { hip:[82,118], t:30, an1:[100,F], an2:[97,F], ua1:32, fa1:178, ua2:32, fa2:178 },
+      { hip:[100,76.5], an1:[100,F], an2:[97,F], ua1:178, fa1:178, ua2:178, fa2:178 } ],
+  props:[{type:'db',at:'ha1'},{type:'db',at:'ha2'}] },
+{ id:'renegade', n:'Renegade Row', a:['back','core'], sub:'Lats', m:['lats','abs','obliq','upback'], eq:['db'],
+  sets:3, reps:'6 each arm', load:'15 to 30 lb dumbbells. Hex or flat-sided dumbbells are steadier.', side:true,
+  cues:['High plank, hands on the dumbbells, feet wide.','Row one dumbbell to your hip without twisting the hips.','Set it down softly.','Switch arms. Squeeze the glutes the whole time.'],
+  A:{ hip:[112,121], t:72, an1:[34,147], an2:[42,147], ft1:8, ft2:8, ua1:0, fa1:0, ha2:[160,154] },
+  B:{ hip:[112,121], t:72, an1:[34,147], an2:[42,147], ft1:8, ft2:8, ua1:-122, fa1:2, ha2:[160,154] },
+  props:[{type:'db',at:'ha2'},{type:'db',at:'ha1'}] },
+{ id:'declinepush', n:'Decline Push-Up', a:['chest'], sub:'Upper chest', m:['chest','fdelt','triceps','abs'], eq:['bench'],
+  sets:3, reps:'8 to 12', load:'Bodyweight, feet on the bench.',
+  cues:['Feet on the bench, hands on the floor under your shoulders.','Body stays in one straight line.','Lower your chest toward the floor.','Press back up without letting the hips sag.'],
+  A:{ hip:[110,108.5], t:86, an1:[30,113], an2:[30,113], ft1:20, ft2:20, ha1:[160,157], ha2:[160,157] },
+  B:{ hip:[108,123], t:98, an1:[30,113], an2:[30,113], ft1:20, ft2:20, ha1:[160,157], ha2:[160,157] },
+  props:[{type:'bench',x1:0,x2:54,y:120}] },
+{ id:'slhipthrust', n:'Single-Leg Hip Thrust', a:['legs'], sub:'Glutes', m:['glutes','hams'], eq:['bench'],
+  sets:3, reps:'10 each leg', load:'Bodyweight. Rest a dumbbell on the working hip to progress.', side:true,
+  cues:['Upper back on the bench, one foot planted, other leg up.','Drive through the planted heel and lift the hips level.','Squeeze the glute hard at the top.','Lower slowly without touching the floor.'],
+  A:{ hip:[92,136], t:-68, an1:[132,F], th2:120, sh2:120, ft2:200, ua1:110, fa1:100, ua2:110, fa2:100 },
+  B:{ hip:[96,116], t:-90, an1:[132,F], th2:95, sh2:95, ft2:185, ua1:90, fa1:95, ua2:90, fa2:95 },
+  props:[{type:'bench',x1:0,x2:54,y:122}] },
+{ id:'kbdeadlift', n:'Kettlebell Deadlift', a:['legs'], sub:'Hamstrings', m:['hams','glutes','lowback','forearms'], eq:['kb|db'],
+  sets:3, reps:'10', load:'Kettlebell between the feet, 25 to 50 lb.',
+  cues:['Bell between your feet, push the hips back and grab the handle.','Flat back, chest up, arms long.','Stand up by driving the hips forward.','Hinge back down and touch the bell to the floor.'],
+  A:{ hip:[80,108], t:56, an1:[100,F], an2:[97,F] }, B:{ hip:[100,76.5], t:0, an1:[100,F], an2:[97,F] },
+  props:[{type:'kb',at:'ha1'}] },
+{ id:'calfstretch', n:'Wall Calf Stretch', a:['feet'], sub:'Calves', m:['calves','feet'], eq:['wall'],
+  sets:2, reps:'30 sec each leg', load:'Bodyweight. Bend the back knee slightly to target the lower calf.', hold:true, side:true,
+  cues:['Hands on the wall, one foot back.','Back leg straight, heel pressed into the floor.','Lean the hips toward the wall until you feel the calf stretch.','Breathe and hold. No bouncing.'],
+  A:{ hip:[112,80], t:18, an1:[128,F], an2:[66,F], ua1:76, fa1:82, ua2:74, fa2:80 },
+  B:{ hip:[120,84], t:24, an1:[128,F], an2:[66,F], ua1:70, fa1:74, ua2:68, fa2:72 },
+  props:[{type:'wall',x:170}] },
 ];
 
 const AREAS = [
@@ -645,7 +696,13 @@ class Figure {
   constructor(svg, ex){
     this.svg = svg; this.ex = ex;
     svg.setAttribute('viewBox','0 -42 200 208');
+    if (!document.getElementById('gBody')){
+      const d = document.createElementNS(NS,'svg'); d.setAttribute('width',0); d.setAttribute('height',0); d.style.position='absolute';
+      d.innerHTML = '<defs><linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde3"/></linearGradient><linearGradient id="gHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ec4f26"/></linearGradient><radialGradient id="gHead" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8de"/></radialGradient></defs>';
+      document.body.appendChild(d);
+    }
     this.A = { ...STAND, ...ex.A }; this.B = { ...STAND, ...ex.B };
+    this.K = ex.K ? ex.K.map(k => ({ ...STAND, ...k })) : null;
     this.shadow = el('ellipse',{cy:FLOOR_Y+1,rx:34,ry:3.5,fill:'#000',opacity:.35},svg);
     el('line',{x1:-60,y1:FLOOR_Y+1,x2:260,y2:FLOOR_Y+1,stroke:'#3a414b','stroke-width':2},svg);
     const gs = el('g',{},svg);
@@ -653,18 +710,19 @@ class Figure {
     const hiSet = new Set(ex.m||[]);
     const SEGHI = { th:['quads','hams','glutes','adduct','hipflex'], sh:['calves','tib'], ft:['feet'], ua:['biceps','triceps','fdelt','sdelt','rdelt'], fa:['forearms'], to:['chest','abs','obliq','lowback','lats','upback','traps'] };
     const hot = k => SEGHI[k].some(m => hiSet.has(m));
-    const W = { th:10, sh:8, ft:5.5, ua:7.5, fa:6.5, to:13 };
-    const mk = (k, near) => el('line',{stroke: hot(k) ? (near ? '#ff6a3d' : '#a8533a') : (near ? '#f2f3f5' : '#7d8794'),'stroke-width':W[k],'stroke-linecap':'round'},svg);
+    this.R = { th:[6.4,4.4], sh:[4.6,2.9], ft:[2.9,2.1], ua:[4.4,3.3], fa:[3.4,2.5] };
+    const fillFor = (k, near) => hot(k) ? (near ? 'url(#gHot)' : '#a4523b') : (near ? 'url(#gBody)' : '#7b8592');
+    const mk = (k, near) => el('path',{fill: fillFor(k, near), stroke:'#121418','stroke-width':1.3,'stroke-linejoin':'round'},svg);
     this.segs = [];
-    const add = (k, a, b, near) => this.segs.push({ node: mk(k, near), a, b });
+    const add = (k, a, b, near) => this.segs.push({ node: mk(k, near), a, b, r: this.R[k] });
     add('th','hip','kn2',0); add('sh','kn2','an2',0); add('ft','an2','to2',0); add('ua','sh','el2',0); add('fa','el2','ha2',0);
     this.dyn = []; this.addDyn('2');
-    this.torsoP = el('path',{fill: hot('to') ? '#ff6a3d' : '#f2f3f5', stroke: hot('to') ? '#ff6a3d' : '#f2f3f5','stroke-width':3,'stroke-linejoin':'round'},svg);
-    this.neck = el('line',{stroke:'#f2f3f5','stroke-width':5,'stroke-linecap':'round'},svg);
-    this.head = el('circle',{r:LEN.hr,fill:'#f2f3f5'},svg); this.nose = el('path',{fill:'#f2f3f5'},svg);
-    this.hand2 = el('circle',{r:3.6,fill:'#7d8794'},svg); this.svg.insertBefore(this.hand2, this.torsoP);
+    this.torsoP = el('path',{fill: hot('to') ? 'url(#gHot)' : 'url(#gBody)', stroke:'#121418','stroke-width':1.3,'stroke-linejoin':'round'},svg);
+    this.neck = el('line',{stroke:'#e4e7eb','stroke-width':5.5,'stroke-linecap':'round'},svg);
+    this.nose = el('path',{fill:'#e9ecf0',stroke:'#121418','stroke-width':1},svg); this.head = el('circle',{r:LEN.hr,fill:'url(#gHead)',stroke:'#121418','stroke-width':1.3},svg);
+    this.hand2 = el('circle',{r:3.4,fill:'#7b8592',stroke:'#121418','stroke-width':1.1},svg); this.svg.insertBefore(this.hand2, this.torsoP);
     add('th','hip','kn1',1); add('sh','kn1','an1',1); add('ft','an1','to1',1); add('ua','sh','el1',1); add('fa','el1','ha1',1);
-    this.hand1 = el('circle',{r:3.8,fill: hot('fa') ? '#ff6a3d' : '#f2f3f5'},svg);
+    this.hand1 = el('circle',{r:3.6,fill: hot('fa') ? '#ff7a4c' : '#eef0f3',stroke:'#121418','stroke-width':1.1},svg);
     this.addDyn('1');
     if (ex.crank){ this.crank = el('path',{fill:'none',stroke:'#ffc21a','stroke-width':3,'stroke-linecap':'round'},svg); }
     this.addDyn('x');
@@ -696,8 +754,8 @@ class Figure {
       if (pr.type==='band'||pr.type==='trx'){ if (which!=='x') return; }
       else if (side!==which) return;
       let node;
-      if (pr.type==='db'){ node = el('g',{},this.svg); el('circle',{r:6.5,fill:'#ffc21a'},node); el('circle',{r:2.4,fill:'#7a5a00'},node); }
-      else if (pr.type==='kb'||pr.type==='kbc'){ node = el('g',{},this.svg); el('path',{d:'M-5,-6 Q0,-13 5,-6',stroke:'#ff8a3d','stroke-width':2.5,fill:'none'},node); el('circle',{cy:2,r:8,fill:'#ff8a3d'},node); }
+      if (pr.type==='db'){ node = el('g',{},this.svg); el('circle',{r:7,fill:'#2b3038',stroke:'#121418','stroke-width':1.2},node); el('circle',{r:5.6,fill:'#ffc21a'},node); el('circle',{r:3.6,fill:'none',stroke:'#c48f00','stroke-width':1},node); el('circle',{r:1.6,fill:'#5a4300'},node); }
+      else if (pr.type==='kb'||pr.type==='kbc'){ node = el('g',{},this.svg); el('path',{d:'M-5,-5 Q-6,-13 0,-13 Q6,-13 5,-5',stroke:'#3a3f47','stroke-width':3,fill:'none'},node); el('circle',{cy:2,r:8,fill:'#ff8a3d',stroke:'#121418','stroke-width':1.2},node); el('ellipse',{cx:-2.5,cy:-0.5,rx:2.5,ry:3.5,fill:'#ffb27f',opacity:.7},node); }
       else if (pr.type==='band'){ node = el('path',{stroke:'#ff7a1a','stroke-width':2.5,fill:'none','stroke-dasharray':'0'},this.svg); }
       else if (pr.type==='trx'){ node = el('path',{stroke:'#ffc21a','stroke-width':3,fill:'none'},this.svg); }
       else if (pr.type==='bandh'){ node = el('path',{stroke:'#ff7a1a','stroke-width':3,fill:'none'},this.svg); }
@@ -713,11 +771,15 @@ class Figure {
       p.an2 = [c.cx+Math.cos(a+Math.PI)*c.r, c.cy+Math.sin(a+Math.PI)*c.r];
       p.ka1 = -1; p.ka2 = -1;
     } else {
-      const k = 0.5 - 0.5*Math.cos(phase*2*Math.PI);
-      p = lerpPose(this.A, this.B, k);
+      if (this.K){ const n = this.K.length, x = phase*n, i = Math.floor(x) % n, t = x - Math.floor(x); p = lerpPose(this.K[i], this.K[(i+1)%n], 0.5-0.5*Math.cos(t*Math.PI)); }
+      else { const k = 0.5 - 0.5*Math.cos(phase*2*Math.PI); p = lerpPose(this.A, this.B, k); }
     }
     const J = solvePose(p); this.J = J;
-    for (const s of this.segs){ const a=J[s.a], b=J[s.b]; s.node.setAttribute('x1',a.x.toFixed(1)); s.node.setAttribute('y1',a.y.toFixed(1)); s.node.setAttribute('x2',b.x.toFixed(1)); s.node.setAttribute('y2',b.y.toFixed(1)); }
+    for (const s of this.segs){
+      const a = J[s.a], b = J[s.b], [ra, rb] = s.r; let dx = b.x-a.x, dy = b.y-a.y; const l = Math.hypot(dx,dy) || 0.01; dx/=l; dy/=l; const nx = -dy, ny = dx;
+      const P = (p, r, sgn) => (p.x+nx*r*sgn).toFixed(1)+','+(p.y+ny*r*sgn).toFixed(1);
+      s.node.setAttribute('d', `M${P(a,ra,1)} L${P(b,rb,1)} A${rb},${rb} 0 0 0 ${P(b,rb,-1)} L${P(a,ra,-1)} A${ra},${ra} 0 0 0 ${P(a,ra,1)} Z`);
+    }
     { const dx = J.sh.x-J.hip.x, dy = J.sh.y-J.hip.y, l = Math.hypot(dx,dy)||1, ux = dx/l, uy = dy/l, nx = -uy, ny = ux;
       const fx = -uy, fy = ux; // front direction
       const pt = (p, s, w, o=0) => `${(p.x+ux*o+nx*w*s).toFixed(1)},${(p.y+uy*o+ny*w*s).toFixed(1)}`;
@@ -759,7 +821,7 @@ const Anim = {
     const dt = (t - this.last)/1000; this.last = t;
     for (const f of this.figs){
       if (!f.svg.isConnected){ this.figs.delete(f); continue; }
-      const dur = f.ex.crank ? 1.2 : (f.ex.hold ? 4 : 2.8);
+      const dur = f.ex.crank ? 1.2 : (f.ex.K ? f.ex.K.length*1.25 : (f.ex.hold ? 4 : 2.8));
       f.phase = (f.phase + dt/dur) % 1; f.render(f.phase);
     }
     if (this.figs.size) requestAnimationFrame(tt => this.tick(tt)); else this.running = false;
@@ -956,10 +1018,10 @@ function renderHome(){
     ${S.current ? `<button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button>` : ''}
     <section class="card hero">
       <div class="kicker">Today's workout</div>
-      <h2>Just tell me what to do</h2>
-      <p class="muted">Garage Gym picks a balanced mix across your whole body, steering away from what you hit last time${S.settings.feet ? ', with one foot drill' : ''}${S.settings.z2 ? `, then a ${S.settings.z2min} min Zone 2 finisher` : ''}.</p>
+      <h2>Pick my exercises for today</h2>
+      <p class="muted">One tap and Garage Gym builds a balanced workout across your whole body, steering away from what you hit last time${S.settings.feet ? ', with one foot drill' : ''}${S.settings.z2 ? `, then a ${S.settings.z2min} min Zone 2 finisher` : ''}.</p>
       <div class="row"><div class="stepper"><button id="pMinus" aria-label="Fewer">−</button><span id="pVal">${S.settings.pickCount}</span><button id="pPlus" aria-label="More">+</button></div>
-      <button class="btn primary grow" id="pickMe">Pick my workout</button></div>
+      <button class="btn primary grow" id="pickMe">Pick for me</button></div>
       <details class="focus"><summary>Or pick a focus day</summary>
         <div class="row"><select id="focusPick" aria-label="Focus">${Object.entries(FOCI).map(([k,v]) => `<option value="${k}" ${k===fk?'selected':''}>${v.name}${k===fk?' (up next)':''}</option>`).join('')}</select>
         <button class="btn" id="autoBuild">Build</button></div>
