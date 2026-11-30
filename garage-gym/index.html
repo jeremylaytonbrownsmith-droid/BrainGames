@@ -106,9 +106,9 @@ body.fs-open{ overflow:hidden; }
 .fs-t{ font:700 clamp(150px, 46vw, 340px) Oswald, sans-serif; line-height:.95; font-variant-numeric:tabular-nums; margin:4px 0; text-shadow:0 6px 30px rgba(0,0,0,.35); }
 .fs-speed{ font:700 clamp(22px, 6vw, 38px) Oswald, sans-serif; min-height:1.2em; }
 .fs-rep{ font-size:16px; font-weight:600; opacity:.9; margin-top:6px; }
-.fs-dots{ display:flex; flex-wrap:wrap; gap:4px; justify-content:center; max-width:340px; margin:12px auto 6px; }
+.fs-dots{ display:flex; flex-direction:column; gap:7px; align-items:center; margin:14px auto 8px; }
+.fs-row{ display:flex; gap:9px; } .fs-row span{ display:flex; gap:3px; }
 .fs-dots i{ width:12px; height:12px; border-radius:3px; background:rgba(255,255,255,.18); } .fs-dots i.on{ background:#fff; } .fs-dots i.now{ background:var(--yellow); box-shadow:0 0 0 2px rgba(255,194,26,.4); }
-.fs-dots i:nth-child(4n){ margin-right:6px; }
 .fs-left{ font-size:13px; opacity:.75; }
 .fs-set{ background:rgba(0,0,0,.25); border-radius:16px; padding:10px; margin-bottom:10px; }
 .fs-seg{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .fs-seg button{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:10px; padding:10px 0; font-weight:700; } .fs-seg button.on{ background:#fff; color:#121418; }
@@ -1150,7 +1150,7 @@ const ROTATION = ['lower','upper','full'];
 const CROP = { feet:'28 190 192 66', legs:'28 128 194 118', chest:'14 40 222 60', back:'14 30 222 104', shoulders:'14 36 222 50', arms:'6 46 238 110', core:'28 76 194 70' };
 
 const DEFAULTS = {
-  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true, sound:true },
+  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true, sound:true, tone:'whistle' },
     equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
@@ -1588,7 +1588,7 @@ function testCard(){
     <div class="bar"><i id="tBar" style="width:0%"></i></div>
     <div class="row"><button class="btn" id="tReset">Reset</button><button class="btn primary grow" id="tGo">${st.running ? 'Pause' : (st.elapsed ? 'Resume' : 'Start test')}</button></div>
     <button class="btn fullbtn" id="tFull">⛶ Open full screen timer</button>
-    <p class="small muted">Total ${fmt(m.totalSec)}. A whistle starts every run and walk, one beep at 10 seconds left, two beeps at 5.</p>
+    <p class="small muted">Total ${fmt(m.totalSec)}. ${helpText()}</p>
     <details class="math"><summary>How the numbers are worked out</summary>
       <p class="small">Run: 75 m ÷ ${T.run} s = ${m.runMs.toFixed(2)} m/s. Times 3.6 = ${m.runKmh.toFixed(1)} km/h. Divide by 1.609 = ${m.runMph.toFixed(2)} mph.</p>
       <p class="small">Walk: 25 m ÷ ${T.walk} s = ${m.walkMs.toFixed(2)} m/s = ${m.walkKmh.toFixed(1)} km/h = ${m.walkMph.toFixed(2)} mph.</p>
@@ -1637,23 +1637,40 @@ function cueBeep(n = 1){
   if (!soundOn()) return;
   try { audioUnlock(); const t = audioCtx.currentTime + 0.02; for (let i = 0; i < n; i++) tone(1046, t + i*0.2, 0.13, 0.35, 'square'); if (navigator.vibrate) navigator.vibrate(n === 1 ? 80 : [80,80,80]); } catch(e){}
 }
-function whistle(blasts = 1, len = 0.6){
+function whistle(blasts = 1){
   if (!soundOn()) return;
   try {
-    audioUnlock(); let t = audioCtx.currentTime + 0.02;
+    audioUnlock(); const kind = S.settings.test.tone || 'whistle'; let t = audioCtx.currentTime + 0.02;
+    const out = audioCtx.createGain(); out.gain.value = 1; out.connect(audioCtx.destination);
     for (let b = 0; b < blasts; b++){
-      const d = b === blasts-1 ? len : 0.28;
-      const o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(), g = audioCtx.createGain();
-      o.frequency.value = 3050; o2.frequency.value = 3270; lfo.frequency.value = 27; lg.gain.value = 260;
-      lfo.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency);
-      const g2 = audioCtx.createGain(); g2.gain.value = 0.45; o2.connect(g2); g2.connect(g); o.connect(g); g.connect(audioCtx.destination);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.32, t+0.015); g.gain.setValueAtTime(0.32, t+d-0.05); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
-      // breath noise
-      const nb = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate*d), audioCtx.sampleRate), ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random()*2-1;
-      const ns = audioCtx.createBufferSource(), hp = audioCtx.createBiquadFilter(), ng = audioCtx.createGain(); ns.buffer = nb; hp.type = 'highpass'; hp.frequency.value = 2500; ng.gain.value = 0.05;
-      ns.connect(hp); hp.connect(ng); ng.connect(g);
-      [o,o2,lfo,ns].forEach(x => { x.start(t); x.stop(t+d+0.02); });
-      t += d + 0.12;
+      if (kind === 'chime'){
+        // soft bell: fundamental plus quiet overtones, gentle decay
+        const f = [880, 1108.7, 1318.5][blasts > 1 ? b % 3 : 0];
+        [[f,0.22],[f*2,0.06],[f*3.01,0.025]].forEach(([fr, v]) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = fr; o.connect(g); g.connect(out);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t+0.008); g.gain.exponentialRampToValueAtTime(0.0001, t+1.1);
+          o.start(t); o.stop(t+1.15);
+        });
+        t += 0.32;
+      } else if (kind === 'horn'){
+        // short low buzzer, two notes stacked and rounded off
+        const d = 0.45, lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; lp.connect(out);
+        [[392,0.11],[494,0.08]].forEach(([fr, v]) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sawtooth'; o.frequency.value = fr; o.connect(g); g.connect(lp);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t+0.02); g.gain.setValueAtTime(v, t+d-0.06); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+          o.start(t); o.stop(t+d+0.02);
+        });
+        t += d + 0.12;
+      } else {
+        // softer referee whistle: lower pitch, gentle trill, rounded edges, no hiss
+        const d = blasts > 1 && b < blasts-1 ? 0.22 : 0.42;
+        const o = audioCtx.createOscillator(), lfo = audioCtx.createOscillator(), lg = audioCtx.createGain(), g = audioCtx.createGain(), lp = audioCtx.createBiquadFilter();
+        o.frequency.value = 2250; lfo.frequency.value = 22; lg.gain.value = 80; lfo.connect(lg); lg.connect(o.frequency);
+        lp.type = 'lowpass'; lp.frequency.value = 3200; o.connect(lp); lp.connect(g); g.connect(out);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t+0.04); g.gain.setValueAtTime(0.16, t+d-0.09); g.gain.exponentialRampToValueAtTime(0.0001, t+d);
+        [o, lfo].forEach(x => { x.start(t); x.stop(t+d+0.02); });
+        t += d + 0.12;
+      }
     }
     if (navigator.vibrate) navigator.vibrate(blasts > 1 ? [300,100,300,100,500] : 300);
   } catch(e){}
@@ -1733,6 +1750,16 @@ function bindTest(){
 }
 
 /* ---- full screen interval timer ---- */
+function helpText(){ const n = { whistle:'whistle', chime:'chime', horn:'buzzer' }[S.settings.test.tone || 'whistle']; return `A ${n} starts every run and walk. One beep at 10 seconds left, two beeps at 5. Three ${n === 'chime' ? 'chimes' : n + 's'} at the finish.`; }
+function dotRows(n){
+  const half = n > 20 ? Math.ceil(n/2) : n, rows = [];
+  for (let s = 0; s < n; s += half){
+    const cnt = Math.min(half, n - s), groups = [];
+    for (let g = 0; g < cnt; g += 4) groups.push(`<span>${'<i></i>'.repeat(Math.min(4, cnt - g))}</span>`);
+    rows.push(`<div class="fs-row">${groups.join('')}</div>`);
+  }
+  return rows.join('');
+}
 function openTimer(mode){
   if (!(S.current && S.current.test)) { startTest(mode || S.settings.test.mode); }
   else if (mode && !S.current.test.running){ S.current.test.mode = mode; S.settings.test.mode = mode; save(); }
@@ -1748,7 +1775,7 @@ function openTimer(mode){
       <div class="fs-t" id="fsT">10</div>
       <div class="fs-speed" id="fsSpeed"></div>
       <div class="fs-rep" id="fsRep"></div>
-      <div class="fs-dots" id="fsDots">${Array.from({length:T.reps}, () => '<i></i>').join('')}</div>
+      <div class="fs-dots" id="fsDots">${dotRows(T.reps)}</div>
       <div class="fs-left" id="fsLeft"></div>
     </div>
     <div class="fs-set" id="fsSet">
@@ -1757,9 +1784,10 @@ function openTimer(mode){
         <label>Run <select id="fsRun">${[13,14,15,16,17].map(n => `<option ${+T.run===n?'selected':''}>${n}</option>`).join('')}</select>s</label>
         <label>Walk <select id="fsWalk">${[15,18,20,22].map(n => `<option ${+T.walk===n?'selected':''}>${n}</option>`).join('')}</select>s</label>
         <label>Reps <select id="fsReps">${[8,12,20,24,32,40].map(n => `<option ${+T.reps===n?'selected':''}>${n}</option>`).join('')}</select></label>
+        <label>Sound <select id="fsTone">${[['whistle','Whistle'],['chime','Chime'],['horn','Buzzer']].map(([k,l]) => `<option value="${k}" ${(T.tone||'whistle')===k?'selected':''}>${l}</option>`).join('')}</select></label>
         <label class="fs-v"><input type="checkbox" id="fsVoice" ${T.voice?'checked':''}> Voice</label>
       </div>
-      <p class="fs-help">Whistle starts every run and walk. One beep at 10 seconds left, two beeps at 5. Three whistles at the finish.</p>
+      <p class="fs-help" id="fsHelp">${helpText()}</p>
     </div>
     <div class="fs-bot"><button class="fs-reset" id="fsReset">Reset</button><button class="fs-go" id="fsGo">Start</button></div>`;
   fs.hidden = false; document.body.classList.add('fs-open');
@@ -1769,6 +1797,7 @@ function openTimer(mode){
   $('#fsReset').onclick = () => confirmBox('Reset the test timer to the start?', () => { resetTest(); });
   $('#fsSnd').onclick = () => { T.sound = !soundOn(); save(); $('#fsSnd').textContent = soundOn() ? '🔊' : '🔇'; $('#fsSnd').classList.toggle('on', soundOn()); if (soundOn()) { audioUnlock(); cueBeep(1); } };
   $('#fsVoice').onchange = e => { T.voice = e.target.checked; save(); };
+  $('#fsTone').onchange = e => { T.tone = e.target.value; save(); audioUnlock(); whistle(1); $('#fsHelp').textContent = helpText(); };
   $$('[data-fm]').forEach(b => b.onclick = () => { if (st.running) return; st.mode = b.dataset.fm; T.mode = st.mode; save(); openTimer(); });
   const set = (id, k) => $(id).onchange = e => { T[k] = +e.target.value; st.elapsed = 0; st.done = false; save(); openTimer(); };
   set('#fsRun','run'); set('#fsWalk','walk'); set('#fsReps','reps');
