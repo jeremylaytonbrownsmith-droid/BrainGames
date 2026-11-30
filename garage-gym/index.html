@@ -91,7 +91,7 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
 .w-head{ display:flex; justify-content:space-between; align-items:flex-end; margin-top:4px; } .w-head h2{ font-size:28px; }
-.prog{ font-family:Oswald, sans-serif; font-size:18px; color:var(--muted); } .prog b{ font-size:30px; color:var(--text); }
+.prog{ font-family:Oswald, sans-serif; font-size:18px; color:var(--muted); text-align:right; } .prog small{ display:block; font:600 12px Inter, sans-serif; color:var(--muted); } .prog b{ font-size:30px; color:var(--text); }
 .bar{ height:8px; background:var(--panel2); border-radius:9px; overflow:hidden; margin:10px 0; } .bar i{ display:block; height:100%; background:linear-gradient(90deg,var(--yellow),var(--orange)); transition:width .3s; }
 .tip{ font-size:13px; margin:0 0 12px; }
 .list{ display:grid; gap:10px; }
@@ -610,9 +610,9 @@ const EXERCISES = [
   B:{ hip:[120,84], t:24, an1:[128,F], an2:[66,F], ua1:70, fa1:74, ua2:68, fa2:72 },
   props:[{type:'wall',x:170}] },
 /* ---------------- WARM-UP ---------------- */
-{ id:'easywalk', n:'Easy Treadmill Walk', a:['warmup'], sub:'Warm-up', m:['heart','calves','glutes'], eq:['tread'], time:180,
-  sets:1, reps:'3 min', load:'Flat or 1 to 2 percent incline, 2.5 to 3.0 mph. Easy enough to chat.',
-  cues:['Start slow and flat.','Every 30 seconds bump the speed a little.','Relaxed shoulders, natural arm swing.','Finish at a brisk but easy pace.'],
+{ id:'easywalk', n:'Easy Treadmill Walk', a:['warmup'], sub:'Warm-up', m:['heart','calves','glutes'], eq:['tread'], time:120,
+  sets:1, reps:'2 min', load:'Flat or 1 to 2 percent incline, 2.5 to 3.0 mph. Easy enough to chat.',
+  cues:['Start slow and flat.','After a minute bump the speed up a little.','Relaxed shoulders, natural arm swing.','Finish at a brisk but easy pace.'],
   A:{ hip:[96,74], th1:18, sh1:12, ft1:96, th2:-16, sh2:-20, ft2:72, ua1:-16, fa1:16, ua2:18, fa2:60 },
   B:{ hip:[96,74], th1:-16, sh1:-20, ft1:72, th2:18, sh2:12, ft2:96, ua1:18, fa1:60, ua2:-16, fa2:16 },
   props:[{type:'treadmill'}] },
@@ -621,37 +621,37 @@ const EXERCISES = [
   cues:['Stand tall and march, knees to hip height.','Swing the opposite arm.','Land softly on the balls of the feet.','Speed up a little each 30 seconds.'],
   A:{ hip:[100,76.5], th1:70, sh1:-6, ft1:100, ua1:-30, fa1:20, ua2:40, fa2:100 },
   B:{ hip:[100,76.5], th2:70, sh2:-6, ft2:100, ua2:-30, fa2:20, ua1:40, fa1:100 } },
-{ id:'latwalk', n:'Booty Band Lateral Walk', a:['warmup'], sub:'Glute activation', m:['glutes','adduct'], eq:['loop'], time:60, side:true,
+{ id:'latwalk', n:'Booty Band Lateral Walk', a:['warmup'], sub:'Glute activation', m:['glutes','adduct'], eq:['loop'], time:45, side:true,
   sets:1, reps:'10 steps each way', load:'Booty band just above the knees.',
   cues:['Band above the knees, half squat, chest up.','Step sideways, keep tension on the band the whole time.','Do not let the knees cave in.','10 steps one way, 10 back.'],
   A:{ hip:[94,96], t:20, an1:[104,F], an2:[100,F], ua1:30, fa1:80, ua2:30, fa2:80 },
   B:{ hip:[96,96], t:20, an1:[106,F-9], an2:[100,F], ft1:96, ua1:30, fa1:80, ua2:30, fa2:80 },
   props:[{type:'loop'}] },
-{ id:'monsterwalk', n:'Booty Band Monster Walk', a:['warmup'], sub:'Glute activation', m:['glutes','quads'], eq:['loop'], time:60,
+{ id:'monsterwalk', n:'Booty Band Monster Walk', a:['warmup'], sub:'Glute activation', m:['glutes','quads'], eq:['loop'], time:45,
   sets:1, reps:'10 steps forward, 10 back', load:'Booty band just above the knees or around the ankles.',
   cues:['Half squat, band tight.','Step forward and out on a diagonal, then the other foot.','Stay low and keep the band stretched.','Walk back the same way.'],
   A:{ hip:[100,86], t:18, th1:40, sh1:-10, th2:-10, sh2:-24, ft2:80, ua1:30, fa1:80, ua2:30, fa2:80 },
   B:{ hip:[100,86], t:18, th1:-10, sh1:-24, ft1:80, th2:40, sh2:-10, ua1:30, fa1:80, ua2:30, fa2:80 },
   props:[{type:'loop'}] },
-{ id:'bandbridge', n:'Booty Band Glute Bridge', a:['warmup'], sub:'Glute activation', m:['glutes','hams'], eq:['loop'], time:60,
+{ id:'bandbridge', n:'Booty Band Glute Bridge', a:['warmup'], sub:'Glute activation', m:['glutes','hams'], eq:['loop'], time:45,
   sets:1, reps:'15 with a 2 sec squeeze', load:'Booty band just above the knees.',
   cues:['Lie on your back, feet flat, band above the knees.','Push the knees out against the band.','Lift the hips and squeeze for 2 seconds.','Lower slowly.'],
   A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
   B:{ hip:[97,131], t:-112, an1:[140,F], an2:[137,F], ua1:98, fa1:98, ua2:98, fa2:98 },
   props:[{type:'loop'}] },
-{ id:'legswing', n:'Leg Swings', a:['warmup'], sub:'Hip mobility', m:['hipflex','hams','glutes'], eq:['wall'], time:60, side:true,
+{ id:'legswing', n:'Leg Swings', a:['warmup'], sub:'Hip mobility', m:['hipflex','hams','glutes'], eq:['wall'], time:45, side:true,
   sets:1, reps:'12 each leg', load:'Bodyweight. Hand on the wall for balance.',
   cues:['Hand on the wall, stand tall on one leg.','Swing the other leg forward and back like a pendulum.','Start small and get bigger each swing.','Stay tall, do not lean.'],
   A:{ hip:[100,77], an2:[100,F], th1:-32, sh1:-36, ft1:70, ua2:72, fa2:84, ua1:70, fa1:84 },
   B:{ hip:[100,77], an2:[100,F], th1:62, sh1:52, ft1:120, ua2:72, fa2:84, ua1:70, fa1:84 },
   props:[{type:'wall',x:156}] },
-{ id:'airsquat', n:'Squat to Reach', a:['warmup'], sub:'Full body', m:['quads','glutes','fdelt'], eq:[], time:60,
+{ id:'airsquat', n:'Squat to Reach', a:['warmup'], sub:'Full body', m:['quads','glutes','fdelt'], eq:[], time:45,
   sets:1, reps:'10 slow', load:'Bodyweight.',
   cues:['Feet shoulder width.','Sit down slowly as the arms reach forward.','Stand up and reach both arms overhead.','Breathe out on the way up.'],
   K:[ { hip:[100,76.5], an1:[100,F], an2:[97,F] },
       { hip:[82,118], t:30, an1:[100,F], an2:[97,F], ua1:88, fa1:88, ua2:88, fa2:88 },
       { hip:[100,76.5], an1:[100,F], an2:[97,F], ua1:176, fa1:176, ua2:176, fa2:176 } ] },
-{ id:'anklecircle', n:'Ankle Circles', a:['warmup'], sub:'Feet & ankles', m:['feet','tib','calves'], eq:[], time:60, side:true,
+{ id:'anklecircle', n:'Ankle Circles', a:['warmup'], sub:'Feet & ankles', m:['feet','tib','calves'], eq:[], time:45, side:true,
   sets:1, reps:'10 each way, each foot', load:'Bodyweight. Great before the treadmill.',
   cues:['Sit on the bench and lift one foot.','Draw big slow circles with the toes.','10 one way, 10 the other.','Switch feet.'],
   A:{ ...SEAT, an1:undefined, th1:96, sh1:24, ft1:56 }, B:{ ...SEAT, an1:undefined, th1:96, sh1:24, ft1:130 },
@@ -660,7 +660,7 @@ const EXERCISES = [
   sets:1, reps:'10 forward, 10 back', load:'Bodyweight.',
   cues:['Arms out, stand tall.','Small circles first, then bigger.','10 forward, then 10 backward.','Keep the ribs down.'],
   A:{ hip:[100,76.5] }, B:{ hip:[100,76.5] } },
-{ id:'inchworm', n:'Inchworm', a:['warmup'], sub:'Full body', m:['hams','abs','fdelt','chest'], eq:[], time:60,
+{ id:'inchworm', n:'Inchworm', a:['warmup'], sub:'Full body', m:['hams','abs','fdelt','chest'], eq:[], time:45,
   sets:1, reps:'5 slow', load:'Bodyweight. Bend the knees as much as you need.',
   cues:['Stand tall, fold forward and put your hands on the floor.','Walk the hands out to a high plank.','Hold one second.','Walk the hands back and stand up.'],
   K:[ { hip:[40,76.5], an1:[40,F], an2:[38,F] },
@@ -1024,7 +1024,7 @@ const ROTATION = ['lower','upper','full'];
 const CROP = { feet:'28 190 192 66', legs:'28 128 194 118', chest:'14 40 222 60', back:'14 30 222 104', shoulders:'14 36 222 50', arms:'6 46 238 110', core:'28 76 194 70' };
 
 const DEFAULTS = {
-  settings:{ age:'', rest:'', restSec:45, count:5, pickCount:4, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true,
+  settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true,
     equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
@@ -1033,6 +1033,7 @@ let S;
 function load(){ try { const r = JSON.parse(localStorage.getItem(KEY)); if (r) { r.settings = { ...DEFAULTS.settings, ...r.settings, equip:{ ...DEFAULTS.settings.equip, ...(r.settings||{}).equip } }; return { ...structuredClone(DEFAULTS), ...r }; } } catch(e){} return structuredClone(DEFAULTS); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 S = load();
+if (!S.v2){ if (+S.settings.restSec === 45) S.settings.restSec = 30; S.settings.target = S.settings.target || 30; S.v2 = true; save(); }
 
 /* ---------- helpers ---------- */
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -1100,7 +1101,7 @@ function build(areas, count, focusName, focusKey){
   const wantZ2 = areas.includes('cardio') || S.settings.z2;
   if (wantZ2){
     let m = S.settings.z2machine; if (!S.settings.equip[m === 'treadmill' ? 'tread' : 'bike']) m = S.settings.equip.tread ? 'treadmill' : (S.settings.equip.bike ? 'bike' : null);
-    if (m) z2 = { id:m, min: areas.includes('cardio') && !strengthAreas.length ? Math.max(30, +S.settings.z2min) : +S.settings.z2min, elapsed:0, running:false };
+    if (m) z2 = { id:m, min:20, elapsed:0, running:false };
   }
   return { focus:focusName, focusKey, items:picks, z2, started:Date.now() };
 }
@@ -1131,16 +1132,29 @@ function warmCool(w){
   }
   let cool = [];
   if (S.settings.cool){
-    if (lower){ cool = cool.concat(pick(['quadstretch','hipflexor'],1,cool), pick(['hamstretch','figure4'],1,cool)); if (w.z2 || areas.has('feet')) cool = cool.concat(pick(['calfstretch','downdog'],1,cool)); }
+    if (lower) cool = cool.concat(pick(['quadstretch','hipflexor'],1,cool));
+    if (lower && (w.z2 || areas.has('feet'))) cool = cool.concat(pick(['calfstretch','downdog'],1,cool));
+    else if (lower) cool = cool.concat(pick(['hamstretch','figure4'],1,cool));
     if (upper) cool = cool.concat(pick(['chestwall','cobra'],1,cool));
-    if (cool.length < 3) cool = cool.concat(pick(['catcow','cobra','downdog','figure4'], 3 - cool.length, cool));
+    cool = cool.slice(0,2);
+    if (cool.length < 2) cool = cool.concat(pick(['catcow','cobra','downdog','figure4'], 2 - cool.length, cool));
     cool = cool.concat(pick(['childpose'],1,cool));
   }
   w.warm = { ids:warm, done:warm.map(() => false) };
   w.cool = { ids:cool, done:cool.map(() => false) };
   return w;
 }
-function startWorkout(w){ if (!w.warm) warmCool(w); S.current = w; save(); go('workout'); keepAwake(true); }
+function exSec(id, sets){ const e = EX[id]; const work = e.side ? 70 : 40; return sets*work + Math.max(0, sets-1)*(+S.settings.restSec) + 20; }
+function blkSec(b){ return b ? b.ids.reduce((n, id) => n + (EX[id].time||60), 0) : 0; }
+function estMin(w){ return Math.round((blkSec(w.warm) + blkSec(w.cool) + w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0) + (w.z2 ? w.z2.min*60 : 0)) / 60); }
+function fitTime(w){
+  const T = (+S.settings.target || 30)*60, fixed = blkSec(w.warm) + blkSec(w.cool);
+  const main = () => w.items.reduce((n, it) => n + exSec(it.id, it.done.length), 0);
+  if (w.z2 && T - fixed - main() < 5*60) w.items.forEach(it => { if (it.done.length > 2) it.done = it.done.slice(0,2); });
+  if (w.z2) w.z2.min = Math.max(5, Math.floor((T - fixed - main())/60));
+  return w;
+}
+function startWorkout(w){ if (!w.warm) warmCool(w); fitTime(w); S.current = w; save(); go('workout'); keepAwake(true); }
 function swap(i){
   const it = S.current.items[i], ex = EX[it.id];
   const used = new Set(S.current.items.map(p => p.id));
@@ -1173,7 +1187,7 @@ function renderHome(){
     <section class="card hero">
       <div class="kicker">Today's workout</div>
       <h2>Pick my exercises for today</h2>
-      <p class="muted">One tap and Garage Gym builds a balanced workout across your whole body, steering away from what you hit last time${S.settings.feet ? ', with one foot drill' : ''}${S.settings.z2 ? `, then a ${S.settings.z2min} min Zone 2 finisher` : ''}.</p>
+      <p class="muted">One tap builds a ${S.settings.target} minute session: warm-up, a balanced mix across your whole body${S.settings.feet ? ' with one foot drill' : ''}${S.settings.z2 ? ', a Zone 2 finisher that fills the rest of the time' : ''}, then a short stretch.</p>
       <div class="row"><div class="stepper"><button id="pMinus" aria-label="Fewer">−</button><span id="pVal">${S.settings.pickCount}</span><button id="pPlus" aria-label="More">+</button></div>
       <button class="btn primary grow" id="pickMe">Pick for me</button></div>
       <details class="focus"><summary>Or pick a focus day</summary>
@@ -1197,7 +1211,7 @@ function renderHome(){
       <button class="btn primary grow" id="pickBuild">Build ${[...selected].map(a => AREA[a].name).join(' + ') || ''}</button>
     </div>`;
   if (S.current) $('#resume').onclick = () => go('workout');
-  const setP = d => { S.settings.pickCount = Math.min(8, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
+  const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
   $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
   $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
   $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
@@ -1209,7 +1223,7 @@ function renderHome(){
   $$('.r-go').forEach(b => b.onclick = () => { const r = S.routines[+b.dataset.r]; const ids = r.ids.filter(id => EX[id]);
     const w = build([], 0, r.name, null); w.items = ids.map(id => ({ id, area:EX[id].a[0], done:Array(EX[id].sets).fill(false), sw:0 })); startWorkout(w); });
   $$('.r-del').forEach(b => b.onclick = () => confirmBox(`Delete the routine "${S.routines[+b.dataset.r].name}"?`, () => { S.routines.splice(+b.dataset.r,1); save(); renderHome(); }));
-  const setC = d => { S.settings.count = Math.min(8, Math.max(3, +S.settings.count + d)); save(); $('#cVal').textContent = S.settings.count; };
+  const setC = d => { S.settings.count = Math.min(6, Math.max(3, +S.settings.count + d)); save(); $('#cVal').textContent = S.settings.count; };
   $('#cMinus').onclick = () => setC(-1); $('#cPlus').onclick = () => setC(1);
   $('#pickBuild').onclick = () => { const areas = [...selected]; const name = areas.map(a => AREA[a].name).join(' + '); selected.clear(); startWorkout(build(areas, +S.settings.count, name, null)); };
 }
@@ -1226,7 +1240,7 @@ function renderWorkout(){
   const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool);
   const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool);
   el.innerHTML = `
-    <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}</div></div>
+    <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
@@ -1254,7 +1268,7 @@ function renderWorkout(){
     renderWorkout();
   });
   if (w.z2) bindZ2();
-  if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
+  if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
@@ -1420,13 +1434,14 @@ function renderSettings(){
       <p class="small">Sources: <a href="https://repfitness.com/blogs/training/what-is-zone-2" target="_blank" rel="noopener">REP Fitness: What is Zone 2</a> · <a href="https://www.onepeloton.com/blog/zone-2-cardio" target="_blank" rel="noopener">Peloton: Zone 2 cardio</a> · <a href="https://www.whoop.com/thelocker/why-zone-2-training-is-the-secret-to-unlocking-peak-performance/" target="_blank" rel="noopener">WHOOP: heart rate reserve method</a></p>
     </section>
     <section class="card"><div class="kicker">Workout defaults</div>
-      <div class="opt"><span>Exercises per workout</span><select id="sCount">${[3,4,5,6,7,8].map(n => `<option ${+st.count===n?'selected':''}>${n}</option>`).join('')}</select></div>
-      <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,30,45,60,90].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
+      <div class="opt"><span>Exercises per workout</span><select id="sCount">${[3,4,5,6].map(n => `<option ${+st.count===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,20,30,45,60].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
       <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
       <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
       <div class="opt"><span>Add a Zone 2 finisher</span><input type="checkbox" id="sZ2" ${st.z2?'checked':''}></div>
-      <div class="opt"><span>Finisher length</span><select id="sZ2min">${[10,15,20,25,30,40,45,60].map(n => `<option ${+st.z2min===n?'selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="opt"><span>Session length</span><select id="sTarget">${[20,25,30,35,40,45].map(n => `<option value="${n}" ${+st.target===n?'selected':''}>${n} min</option>`).join('')}</select></div>
+      <p class="small muted">Warm-up, exercises and cool-down are timed out first. The Zone 2 finisher fills whatever is left. If time is tight, exercises drop to 2 sets.</p>
     </section>
     <section class="card"><div class="kicker">My garage equipment</div>
       ${EQUIPMENT.map(e => `<div class="opt"><span>${e.name}</span><input type="checkbox" data-eq="${e.id}" ${st.equip[e.id]?'checked':''}></div>`).join('')}
@@ -1438,7 +1453,7 @@ function renderSettings(){
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sZ2min','z2min');
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target');
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
