@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{ --bg:#14161a; --panel:#1d2026; --panel2:#252931; --line:#2e333c; --text:#eef0f3; --muted:#9aa3ad; --yellow:#ffc21a; --orange:#ff6a3d; --green:#3ddc84; --red:#ff3b3b; --r:16px; }
+:root{ color-scheme:dark; --bg:#14161a; --panel:#1d2026; --panel2:#252931; --line:#2e333c; --text:#eef0f3; --muted:#9aa3ad; --yellow:#ffc21a; --orange:#ff6a3d; --green:#3ddc84; --red:#ff3b3b; --r:16px; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html,body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
 body{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 80px); }
@@ -117,8 +117,23 @@ body.fs-open{ overflow:hidden; }
 .fs-bot{ display:flex; gap:10px; }
 .fs-reset{ flex:none; width:96px; border-radius:16px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.25); font-weight:700; }
 .fs-go{ flex:1; height:72px; border-radius:18px; border:0; background:var(--yellow); color:#1a1400; font:700 26px Oswald, sans-serif; letter-spacing:.06em; } .fs-go.pause{ background:#fff; }
+.pink{ color:#ff8fc0 !important; } .tag.pinktag{ background:#3a1830; color:#ff9fd0; }
+.momhero{ background:linear-gradient(135deg,#2e1628,#1d2026 60%); border-color:#5a2a4c; } .momhero h2{ font-size:28px; margin:2px 0 6px; }
+.momhero input[type=date], .momhero select{ width:100%; min-width:0; }
+.mweek{ margin:12px 0 6px; font-size:15px; } .mweek b{ font:700 24px Oswald, sans-serif; color:#ff9fd0; }
+.mclear{ display:flex; gap:10px; align-items:flex-start; font-size:13.5px; margin-top:8px; } .mclear input{ width:22px; height:22px; flex:none; accent-color:#ff6fb0; }
+.mnote{ background:#2a1c26; border-radius:10px; padding:8px 10px; margin:10px 0 0; }
+.mphases{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+.mph{ background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:10px 8px; text-align:left; } .mph b{ display:block; font-size:14px; } .mph small{ font-size:11px; color:var(--muted); }
+.mph.on{ border-color:#ff6fb0; background:#2a1826; }
+.mses{ border-color:#5a2a4c; } .mses .blk-row .txt{ cursor:pointer; }
+.pinkbtn{ background:#ff6fb0; border-color:#ff6fb0; color:#2a0a1c; } .mses .pinkbtn{ width:100%; margin-top:10px; padding:14px; font-size:16px; }
+.mlock{ color:#ffb0d6; margin:10px 0 0; }
+.mwalk{ display:flex; gap:12px; align-items:center; } .mwalk svg{ width:110px; height:90px; flex:none; background:#16181c; border-radius:12px; } .mwalk b{ font:700 22px Oswald, sans-serif; }
+.msafe ul{ margin:4px 0 8px; padding-left:18px; } .msafe li{ margin-bottom:3px; }
+.pinkbar{ background:linear-gradient(90deg,#ff9fd0,#ff6fb0) !important; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
-select, input[type=number], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
+select, input[type=number], input[type=date], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
 .sec{ font-size:18px; margin:22px 2px 10px; color:#d7dbe0; }
 .mapcard{ padding:10px 6px 4px; }
@@ -223,12 +238,14 @@ select, input[type=number], .txt{ background:var(--panel2); color:var(--text); b
     <section class="screen" id="home"></section>
     <section class="screen" id="workout" hidden></section>
     <section class="screen" id="log" hidden></section>
+    <section class="screen" id="mom" hidden></section>
     <section class="screen" id="settings" hidden></section>
   </main>
 </div>
 <nav class="nav">
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M8 20v-6h8v6"/></svg>Home</button>
   <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Workout</button>
+  <button data-v="mom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/></svg>Mom</button>
   <button data-v="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Log</button>
   <button data-v="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
 </nav>
@@ -801,6 +818,62 @@ const EXERCISES = [
   A:{ hip:[96,72], t:12, th1:48, sh1:-4, ft1:96, th2:-26, sh2:-92, ft2:24, ua1:-44, fa1:30, ua2:48, fa2:136 },
   B:{ hip:[96,72], t:12, th2:48, sh2:-4, ft2:96, th1:-26, sh1:-92, ft1:24, ua2:-44, fa2:30, ua1:48, fa1:136 },
   props:[{type:'treadmill'}] },
+/* ---------------- MOM: POSTPARTUM ---------------- */
+{ id:'breath360', n:'Connection Breath', a:['mom'], sub:'Core & pelvic floor', m:['abs','pelvic'], eq:[], time:60, hold:true,
+  sets:1, reps:'8 slow breaths', load:'Bodyweight. The base for everything else.',
+  cues:['Lie on your back, knees bent, hands on your lower ribs and belly.','Breathe in through the nose and let the ribs, belly and pelvic floor gently expand.','Breathe out slowly and feel the pelvic floor lift and the belly draw in gently.','Stay relaxed. No straining or holding your breath.'],
+  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ha1:[80,143], ha2:[72,143], ea1:-1, ea2:-1 },
+  B:{ hip:[100,151], t:-91, an1:[140,F], an2:[137,F], ha1:[80,140], ha2:[72,140], ea1:-1, ea2:-1 } },
+{ id:'kegel', n:'Pelvic Floor Lifts', a:['mom'], sub:'Pelvic floor', m:['pelvic','abs'], eq:[], time:60, hold:true,
+  sets:1, reps:'10 x 3 sec hold, then 10 quick', load:'Bodyweight. Sitting, lying or standing all work.',
+  cues:['Sit tall and relax your belly and glutes.','As you breathe out, gently squeeze and lift like stopping gas and urine.','Hold 3 seconds, then fully let go for 3 seconds.','Finish with 10 quick lift and release pulses.'],
+  A:{ hip:[80,116], t:0, an1:[120,F], an2:[117,F], ua1:15, fa1:70, ua2:12, fa2:66 },
+  B:{ hip:[80,115], t:-2, an1:[120,F], an2:[117,F], ua1:15, fa1:70, ua2:12, fa2:66 },
+  props:[{ type:'bench', x1:38, x2:96, y:120 }] },
+{ id:'pelvictilt', n:'Pelvic Tilts', a:['mom'], sub:'Core', m:['abs','lowback'], eq:[], time:60,
+  sets:1, reps:'10 slow', load:'Bodyweight.',
+  cues:['Lie on your back, knees bent, feet flat.','Breathe out and gently flatten your low back into the floor.','Breathe in and let it return to a small natural arch.','Small, slow and pain free.'],
+  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
+  B:{ hip:[100,148], t:-96, an1:[140,F], an2:[137,F], ua1:92, fa1:92, ua2:92, fa2:92 } },
+{ id:'heelslide', n:'Heel Slides', a:['mom'], sub:'Deep core', m:['abs','hipflex'], eq:[], time:60, side:true,
+  sets:1, reps:'8 each leg', load:'Bodyweight. A towel under the heel helps it glide.',
+  cues:['Lie on your back, knees bent.','Breathe out, gently draw the belly in, and slide one heel away along the floor.','Keep the pelvis still and level.','Breathe in as you slide it back. Switch legs.'],
+  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
+  B:{ hip:[100,152], t:-90, an1:[176,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 } },
+{ id:'glutebridge', n:'Glute Bridge', a:['mom'], sub:'Glutes', m:['glutes','hams','pelvic'], eq:[], time:60,
+  sets:1, reps:'10 with a breath out on the way up', load:'Bodyweight.',
+  cues:['Lie on your back, feet flat, hip width.','Breathe out, lift the pelvic floor, and press the hips up.','Squeeze the glutes at the top without arching the back.','Lower slowly as you breathe in.'],
+  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
+  B:{ hip:[97,132], t:-110, an1:[140,F], an2:[137,F], ua1:97, fa1:97, ua2:97, fa2:97 } },
+{ id:'wallpush', n:'Wall Push-Up', a:['mom'], sub:'Chest & arms', m:['chest','triceps','abs'], eq:['wall'], time:60,
+  sets:1, reps:'10', load:'Bodyweight. Step the feet back to make it harder.',
+  cues:['Hands on the wall at chest height, feet back, body in a straight line.','Breathe in and lower your chest toward the wall.','Breathe out and press away.','Keep the ribs and hips stacked, no sagging.'],
+  A:{ hip:[80,86], t:24, an1:[42,F], an2:[40,F], ha1:[152,48], ha2:[152,48] },
+  B:{ hip:[90,90], t:31, an1:[42,F], an2:[40,F], ha1:[152,48], ha2:[152,48] },
+  props:[{ type:'wall', x:156 }] },
+{ id:'sidelegfront', n:'Standing Side Leg Lift', a:['mom'], sub:'Hips', m:['glutes','adduct'], eq:[], time:60, side:true, view:'front',
+  sets:1, reps:'10 each leg', load:'Bodyweight. Hold a chair or wall for balance.',
+  cues:['Stand tall, hands on hips or a chair.','Lift one leg out to the side a few inches.','Keep the toes forward and the body upright.','Lower slowly. Switch legs.'],
+  A:{ t:0, an1:[93,F], an2:undefined, th2:3, sh2:3, ft2:80, ua1:-38, fa1:42, ua2:38, fa2:-42 },
+  B:{ t:-5, an1:[93,F], an2:undefined, th2:38, sh2:38, ft2:118, ua1:-38, fa1:42, ua2:38, fa2:-42 } },
+{ id:'sittostand', n:'Sit to Stand', a:['mom'], sub:'Legs', m:['quads','glutes'], eq:['bench'], time:60,
+  sets:1, reps:'10', load:'Bodyweight. Use a sturdy chair or the bench.',
+  cues:['Sit near the front edge, feet flat.','Lean forward, breathe out, and stand up tall.','Sit back down slowly with control.','Use your hands only if you need to.'],
+  A:{ hip:[80,116], t:26, an1:[116,F], an2:[113,F], ua1:80, fa1:80, ua2:80, fa2:80 },
+  B:{ hip:[112,77], t:2, an1:[116,F], an2:[113,F], ua1:10, fa1:10, ua2:10, fa2:10 },
+  props:[{ type:'bench', x1:38, x2:96, y:120 }] },
+{ id:'bandrow', n:'Band Row', a:['mom'], sub:'Upper back', m:['upback','lats','biceps'], eq:['band'], time:60,
+  sets:1, reps:'12', load:'Light wall band anchored at waist height.',
+  cues:['Face the anchor, arms straight out holding the band.','Breathe out and pull the elbows back to your ribs.','Squeeze the shoulder blades together.','Return slowly. Great for posture after feeding and carrying.'],
+  A:{ hip:[96,77], t:4, an1:[100,F], an2:[92,F], ua1:88, fa1:88, ua2:88, fa2:88 },
+  B:{ hip:[96,77], t:4, an1:[100,F], an2:[92,F], ua1:-38, fa1:86, ua2:-38, fa2:86 },
+  props:[{ type:'wall', x:192 }, { type:'band', from:[192,62], to:'ha1' }] },
+{ id:'babywalk', n:'Stroller Walk', a:['mom'], sub:'Walking', m:['heart','glutes','calves'], eq:[], time:60,
+  sets:1, reps:'Walk outside', load:'Easy pace where she can talk. Add a few minutes each week.',
+  cues:['Start with short, easy walks.','Stand tall with relaxed shoulders, no hunching over the handle.','Add a few minutes each week if she feels good.','Stop if there is pain, pressure or heavier bleeding.'],
+  A:{ hip:[92,74], th1:18, sh1:12, ft1:96, th2:-16, sh2:-20, ft2:72, ha1:[134,74], ha2:[132,74] },
+  B:{ hip:[92,74], th1:-16, sh1:-20, ft1:72, th2:18, sh2:12, ft2:96, ha1:[134,74], ha2:[132,74] },
+  props:[{ type:'stroller' }] },
 ];
 
 const AREAS = [
@@ -814,7 +887,7 @@ const AREAS = [
   { id:'cardio', name:'Zone 2 Cardio', subs:['Zone 2'], m:['heart'] },
 ];
 
-const MUSCLE_NAMES = { feet:'Foot muscles (arch and toes)', tib:'Tibialis (shins)', calves:'Calves', quads:'Quadriceps', hams:'Hamstrings', glutes:'Glutes', adduct:'Adductors (inner thigh)', hipflex:'Hip flexors', abs:'Abs', obliq:'Obliques', lowback:'Lower back', chest:'Chest (pecs)', lats:'Lats', upback:'Upper back (rhomboids)', traps:'Traps', fdelt:'Front delts', sdelt:'Side delts', rdelt:'Rear delts', biceps:'Biceps', triceps:'Triceps', forearms:'Forearms', heart:'Heart and lungs' };
+const MUSCLE_NAMES = { feet:'Foot muscles (arch and toes)', tib:'Tibialis (shins)', calves:'Calves', quads:'Quadriceps', hams:'Hamstrings', glutes:'Glutes', adduct:'Adductors (inner thigh)', hipflex:'Hip flexors', abs:'Abs', obliq:'Obliques', lowback:'Lower back', chest:'Chest (pecs)', lats:'Lats', upback:'Upper back (rhomboids)', traps:'Traps', fdelt:'Front delts', sdelt:'Side delts', rdelt:'Rear delts', biceps:'Biceps', triceps:'Triceps', forearms:'Forearms', heart:'Heart and lungs', pelvic:'Pelvic floor' };
 
 const MUSCLE_AREA = { feet:'feet', tib:'feet', calves:'legs', quads:'legs', hams:'legs', glutes:'legs', adduct:'legs', hipflex:'core', abs:'core', obliq:'core', lowback:'core', chest:'chest', lats:'back', upback:'back', traps:'back', fdelt:'shoulders', sdelt:'shoulders', rdelt:'shoulders', biceps:'arms', triceps:'arms', forearms:'arms' };
 
@@ -898,6 +971,12 @@ function drawStatic(g, pr){
     el('rect',{x, y:-300, width:w, height:FLOOR_Y+300, fill:C.wall},g);
   } else if (pr.type==='towel'){
     el('rect',{x:pr.x,y:FLOOR_Y-3,width:pr.w,height:3,rx:1,fill:'#4fb3d9'},g);
+  } else if (pr.type==='stroller'){
+    el('line',{x1:150,y1:118,x2:134,y2:72,stroke:C.benchTop,'stroke-width':4,'stroke-linecap':'round'},g);
+    el('path',{d:'M140,112 Q140,138 162,138 L188,138 Q196,138 194,120 Q190,100 166,98 Z',fill:'#6b7fa8',stroke:'#121418','stroke-width':1.3},g);
+    el('path',{d:'M166,98 Q190,96 196,118 L172,118 Z',fill:'#56688f',stroke:'#121418','stroke-width':1.2},g);
+    el('line',{x1:152,y1:138,x2:150,y2:150,stroke:C.bench,'stroke-width':3},g); el('line',{x1:184,y1:138,x2:186,y2:150,stroke:C.bench,'stroke-width':3},g);
+    el('circle',{cx:150,cy:153,r:6.5,fill:'#2b3038',stroke:'#9aa3ad','stroke-width':2},g); el('circle',{cx:186,cy:153,r:6.5,fill:'#2b3038',stroke:'#9aa3ad','stroke-width':2},g);
   } else if (pr.type==='treadmill'){
     el('rect',{x:20,y:150,width:160,height:9,rx:4,fill:C.bench},g);
     el('rect',{x:24,y:149,width:150,height:3,fill:'#2a2f36'},g);
@@ -975,6 +1054,7 @@ class Figure {
       if (pr.type==='bench'||pr.type==='box') { inc(pr.x1,pr.y); inc(pr.x2,FLOOR_Y); }
       if (pr.type==='incline') { inc(pr.x1,pr.y1); inc(pr.seat[1],FLOOR_Y); }
       if (pr.type==='treadmill') { inc(20,58); inc(196,FLOOR_Y); }
+      if (pr.type==='stroller') { inc(134,70); inc(198,FLOOR_Y); }
       if (pr.type==='bike') { inc(28,70); inc(160,FLOOR_Y); }
       if (pr.type==='towel') { inc(pr.x,FLOOR_Y); inc(pr.x+pr.w,FLOOR_Y); }
     }
@@ -1153,12 +1233,14 @@ const DEFAULTS = {
   settings:{ age:'', rest:'', restSec:30, count:5, pickCount:4, target:30, feet:true, z2:true, z2min:20, z2machine:'treadmill', warm:true, cool:true, test:{ mode:'tread', run:15, walk:15, reps:40, ramp:3, voice:true, sound:true, tone:'whistle' },
     equip:{ db:true, kb:true, bench:true, trx:true, band:true, loop:true, towel:true, wall:true, tread:true, bike:true } },
   history:[], weights:{}, current:null,
+  mom:{ birth:'', csection:false, cleared:false, phase:0, session:null, history:[] },
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
 };
 let S;
 function load(){ try { const r = JSON.parse(localStorage.getItem(KEY)); if (r) { r.settings = { ...DEFAULTS.settings, ...r.settings, equip:{ ...DEFAULTS.settings.equip, ...(r.settings||{}).equip } }; return { ...structuredClone(DEFAULTS), ...r }; } } catch(e){} return structuredClone(DEFAULTS); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 S = load();
+S.mom = { ...structuredClone(DEFAULTS.mom), ...(S.mom||{}) };
 if (!S.v2){ if (+S.settings.restSec === 45) S.settings.restSec = 30; S.settings.target = S.settings.target || 30; S.v2 = true; save(); }
 
 /* ---------- helpers ---------- */
@@ -1305,7 +1387,7 @@ let view = 'home';
 function go(v){
   view = v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $$('.screen').forEach(s => s.hidden = s.id !== v);
-  ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings })[v]();
+  ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings, mom:renderMom })[v]();
   window.scrollTo(0,0);
 }
 
@@ -1809,6 +1891,102 @@ function closeTimer(){
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
   if (view === 'workout') renderWorkout(); else go('workout');
 }
+/* ---------- MOM: POSTPARTUM ---------- */
+const MOM_PHASES = [
+  { n:1, name:'Reconnect', weeks:'Weeks 0 to 6', walk:'5 to 15 min', clear:false,
+    about:'Gentle breathing, pelvic floor and core reconnection, plus short easy walks. Only once she feels ready and her provider is OK with it.',
+    core:['breath360','kegel'], pool:['pelvictilt','heelslide','glutebridge','catcow'], pick:3, end:['childpose'] },
+  { n:2, name:'Rebuild', weeks:'Weeks 6 to 12', walk:'15 to 25 min', clear:true,
+    about:'After her 6-week checkup clears her. Bodyweight strength for hips, back and core, still low impact.',
+    core:['breath360','kegel'], pool:['glutebridge','deadbug','birddog','wallpush','sittostand','sidelegfront','bandrow','heelslide','catcow'], pick:4, end:['childpose'] },
+  { n:3, name:'Strengthen', weeks:'12+ weeks', walk:'20 to 30 min, or the bike', clear:true,
+    about:'Light weights and fuller movements. Build slowly. Hold off on running and jumping until she can walk, lunge and carry without pressure, leaking or pain.',
+    core:['breath360'], pool:['airsquat','goblet','revlunge','rdl','stepup','bandrow','wallpush','pallof','birddog','glutebridge','sidelegfront','heelraise','deadbug'], pick:5, end:['catcow','childpose'] },
+];
+function momWeeks(){ if (!S.mom.birth) return null; const d = (new Date(today()+'T12:00') - new Date(S.mom.birth+'T12:00'))/864e5; return d < 0 ? null : Math.floor(d/7); }
+function momSuggested(){ const w = momWeeks(); if (w == null) return 1; return w < 6 ? 1 : (w < 12 || !S.mom.cleared ? (S.mom.cleared ? 2 : 1) : 3); }
+function momSession(phase){
+  const P = MOM_PHASES[phase-1], ok = id => EX[id] && available(EX[id]);
+  const recent = new Set(S.mom.history.slice(-2).flatMap(h => h.ids || []));
+  const pool = shuffle(P.pool.filter(ok)).sort((x,y) => (recent.has(x)?1:0) - (recent.has(y)?1:0));
+  const ids = P.core.filter(ok).concat(pool.slice(0, P.pick), P.end.filter(ok));
+  S.mom.session = { phase, ids }; save(); return S.mom.session;
+}
+function renderMom(){
+  const M = S.mom, w = momWeeks(), sug = momSuggested();
+  if (!M.phase) M.phase = sug;
+  const P = MOM_PHASES[M.phase-1], locked = P.clear && !M.cleared;
+  if (!M.session || M.session.phase !== M.phase) momSession(M.phase);
+  const ids = M.session.ids, mins = Math.round(ids.reduce((n,id) => n + (EX[id].time||60), 0)/60);
+  const done = M.history.length, last = M.history[M.history.length-1];
+  $('#mom').innerHTML = `
+    <section class="card momhero">
+      <div class="kicker pink">Mom's recovery</div>
+      <h2>Postpartum workouts</h2>
+      <p class="muted">Short, gentle sessions that rebuild from the inside out: breathing, pelvic floor and core first, then strength.</p>
+      <div class="two"><label>Baby's birthday<input type="date" id="mBirth" value="${esc(M.birth)}"></label>
+        <label>Delivery<select id="mType"><option value="v" ${!M.csection?'selected':''}>Vaginal</option><option value="c" ${M.csection?'selected':''}>C-section</option></select></label></div>
+      <div class="mweek">${w == null ? (M.birth ? 'Baby is not here yet. Save this for after.' : 'Add the birthday to track her weeks.') : `<b>Week ${w}</b> postpartum`}</div>
+      <label class="mclear"><input type="checkbox" id="mClear" ${M.cleared?'checked':''}> Her doctor or midwife has cleared her for exercise (usually at the 6-week checkup)</label>
+      ${M.csection ? '<p class="small mnote">After a C-section: wait for her provider to say go, protect the incision, and avoid lifting anything heavier than the baby until cleared.</p>' : ''}
+    </section>
+    <div class="mphases">${MOM_PHASES.map(p => `<button class="mph ${M.phase===p.n?'on':''}" data-p="${p.n}"><b>${p.n}. ${p.name}</b><small>${p.weeks}${sug===p.n?' · suggested':''}</small></button>`).join('')}</div>
+    <section class="card mses">
+      <div class="blk-head"><div><span class="tag pinktag">Phase ${P.n} · ${P.name}</span><h4>Today's session · about ${mins} min</h4></div>
+        <button class="btn" id="mShuffle">↻ New mix</button></div>
+      <p class="small muted">${P.about}</p>
+      ${ids.map(id => { const e = EX[id]; return `<div class="blk-row" data-id="${id}"><button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button>
+        <button class="bn txt"><b>${esc(e.n)}</b><span>${esc(e.reps)}</span></button></div>`; }).join('')}
+      ${locked ? `<p class="small mlock">Check the clearance box above once her provider gives the OK for Phase ${P.n}.</p>` : ''}
+      <button class="btn pinkbtn" id="mStart" ${locked?'disabled':''}>▶ Start guided session</button>
+    </section>
+    <section class="card mwalk">${''}<svg class="fig" id="mWalkFig"></svg><div><div class="kicker pink">Walk with the stroller</div><b>${P.walk}</b><p class="small muted">Easy pace where she can talk. Add a few minutes each week if she feels good.</p></div></section>
+    <section class="card msafe">
+      <div class="kicker red">Stop and call her provider if</div>
+      <ul class="small"><li>Bleeding gets heavier or turns bright red again</li><li>Pain in the belly, pelvis or incision</li><li>Heaviness, pressure or bulging in the pelvis, or leaking urine</li><li>The belly domes or cones down the middle when she works</li><li>Dizziness, chest pain, or calf pain or swelling</li></ul>
+      <p class="small muted">A pelvic floor physical therapist is a great next step if any of these show up, or before she goes back to running. This is general guidance, not medical advice.</p>
+    </section>
+    <section class="card"><div class="kicker pink">Her log</div>
+      <p class="small">${done ? `<b>${done}</b> session${done===1?'':'s'} done. Last one ${new Date(last.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} (Phase ${last.phase}).` : 'Sessions she finishes show up here.'}</p></section>`;
+  Anim.clear();
+  $$('#mom .blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
+  mountFigure($('#mWalkFig'), EX.babywalk);
+  $$('#mom .blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
+  $('#mBirth').onchange = e => { M.birth = e.target.value; M.phase = 0; save(); renderMom(); };
+  $('#mType').onchange = e => { M.csection = e.target.value === 'c'; save(); renderMom(); };
+  $('#mClear').onchange = e => { M.cleared = e.target.checked; save(); renderMom(); };
+  $$('.mph').forEach(b => b.onclick = () => { M.phase = +b.dataset.p; save(); renderMom(); });
+  $('#mShuffle').onclick = () => { momSession(M.phase); renderMom(); };
+  $('#mStart').onclick = () => momPlayer(ids);
+}
+function momPlayer(ids){
+  let i = 0, left, total, paused = false;
+  const show = () => {
+    const e = EX[ids[i]]; total = left = e.time || 60; paused = false;
+    sheet(`<div class="kicker pink">Phase ${S.mom.phase} · ${i+1} of ${ids.length}</div><div class="d-fig"><svg class="fig" id="mfig"></svg></div>
+      <h3>${esc(e.n)}</h3><div class="dose">${esc(e.reps)}${e.side ? ' · switch sides halfway' : ''}</div>
+      <div class="g-t" id="gt">${fmt(left)}</div><div class="bar"><i id="gbar" class="pinkbar" style="width:100%"></i></div>
+      <ol class="cues">${e.cues.map(c => `<li>${c}</li>`).join('')}</ol>
+      <div class="row"><button class="btn" id="mPrev" ${i?'':'disabled'}>Back</button><button class="btn" id="mPause">Pause</button><button class="btn pinkbtn grow" id="mNext">${i < ids.length-1 ? 'Next' : 'Finish'}</button></div>`);
+    mountFigure($('#mfig'), e);
+    clearInterval(guideInt);
+    guideInt = setInterval(() => {
+      if (!$('#gt')) { clearInterval(guideInt); return; } if (paused) return;
+      left--; $('#gt').textContent = fmt(Math.max(0,left)); $('#gbar').style.width = Math.max(0, left/total*100)+'%';
+      if (e.side && left === Math.floor(total/2)) beep(1);
+      if (left === 0) beep(2);
+    }, 1000);
+    $('#mPrev').onclick = () => { if (i){ i--; show(); } };
+    $('#mPause').onclick = () => { paused = !paused; $('#mPause').textContent = paused ? 'Resume' : 'Pause'; };
+    $('#mNext').onclick = () => { if (i < ids.length-1){ i++; show(); } else finishMom(ids); };
+  };
+  show();
+}
+function finishMom(ids){
+  clearInterval(guideInt); closeSheet();
+  S.mom.history.push({ date:today(), phase:S.mom.phase, ids }); momSession(S.mom.phase); save();
+  if (view === 'mom') renderMom(); confetti(); toast('Session done. Proud of you, Mom.');
+}
 /* ---------- ROUTINE BUILDER ---------- */
 function routineEditor(idx){
   const r = idx != null ? S.routines[idx] : { name:'', ids:[] };
@@ -1902,7 +2080,7 @@ function renderSettings(){
       <p class="small muted">Workouts and swaps only use what is checked. No squat rack or machines needed.</p>
     </section>
     <section class="card"><div class="kicker">Exercise library</div><p class="small muted">${EXERCISES.length} moves, including warm-ups and stretches. Tap any to see how it is done.</p>
-      <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'}].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
+      <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'},{id:'mom',name:'Postpartum (Mom tab)'}].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
     </section>
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
