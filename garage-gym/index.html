@@ -2679,7 +2679,7 @@ function openDetail(i, exId, pv){
   const q = encodeURIComponent(ex.n + ' exercise proper form');
   sheet(`
     <div class="d-fig"><svg class="fig" id="dfig"></svg></div>
-    <div class="d-head"><span class="tag">${ex.sub}</span><h3>${ex.n}</h3><div class="dose">${ex.sets} sets × ${ex.reps}${ex.side?' (each side)':''}</div></div>
+    <div class="d-head"><span class="tag">${ex.sub}</span><h3>${ex.n}</h3><div class="dose">${ex.sets} set${ex.sets>1?"s":""} × ${ex.reps}${ex.side?' (each side)':''}</div></div>
     ${vs.length ? `<div class="kicker">Variations</div><div class="vchips"><button class="vchip ${!vk?'on':''}" data-vk="">Standard</button>${vs.map(x => `<button class="vchip ${vk===x.k?'on':''}" data-vk="${x.k}">${esc(x.n.replace(base.n,'').replace(/^[,\s]+/,'').trim() || x.n)}</button>`).join('')}</div>` : ''}
     ${v ? `<div class="vbox"><div class="vsrc ${v.src}">${v.src==='study'?'Backed by a study':'Coaching tip'}</div><p class="small"><b>How:</b> ${v.how}</p><p class="small"><b>Why:</b> ${v.why}</p>${v.ev?`<p class="small is-ev"><b>The evidence:</b> ${v.ev}</p>`:''}</div>` : ''}
     <div class="d-grid">
