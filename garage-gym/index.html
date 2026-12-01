@@ -5837,6 +5837,24 @@ function drawLine(ctx, w, h, P, t, o, hide){
   all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
+  if (o.lines && P.kind !== 'vis' && P.dPart && P.aPart) zoomInset(ctx, w, h, P, pr);
+}
+/* magnified view of the two deciding players, drawn in the empty foreground */
+function zoomInset(ctx, w, h, P, pr){
+  const dpr = ctx.getTransform().a || 1, a = pr(P.aPart.x, P.aPart.y, P.aPart.z), d = pr(P.dPart.x, P.dPart.y, P.dPart.z);
+  const top = Math.min(pr(P.aPart.x, P.aPart.y, 1.9).y, pr(P.dPart.x, P.dPart.y, 1.9).y), bot = Math.max(pr(P.aPart.x, P.aPart.y).y, pr(P.dPart.x, P.dPart.y).y);
+  const mx = (a.x + d.x) / 2, my = (top + bot) / 2;
+  let ch = Math.max(46, (bot - top) * 1.5), cw = Math.max(ch / .62, Math.abs(a.x - d.x) * 2.2 + 40); ch = cw * .62;
+  const dw = w * .9, dh = Math.min(dw * .62, h * .4), dx = (w - dw) / 2, dy = h - dh - 14;
+  if (dy < my + 30) return;   // no room below the players
+  const r = 14, rr = () => { ctx.beginPath(); ctx.moveTo(dx + r, dy); ctx.arcTo(dx + dw, dy, dx + dw, dy + dh, r); ctx.arcTo(dx + dw, dy + dh, dx, dy + dh, r); ctx.arcTo(dx, dy + dh, dx, dy, r); ctx.arcTo(dx, dy, dx + dw, dy, r); ctx.closePath(); };
+  const sx = (mx - cw / 2) * dpr, sy = (my - ch / 2) * dpr;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 18; rr(); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+  ctx.save(); rr(); ctx.clip(); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(ctx.canvas, sx, sy, cw * dpr, ch * dpr, dx, dy, dw, dh); ctx.restore();
+  rr(); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.stroke();
+  // frame the zoomed area on the pitch
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.strokeRect(mx - cw / 2, my - ch / 2, cw, ch); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(10,12,16,.8)'; ctx.fillRect(dx + 10, dy + 10, 118, 22); ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ZOOM · AT THE PASS', dx + 18, dy + 21);
 }
 function drawTop(ctx, w, h, P, t, o, hide){
   const lawv = P.kind === 'vis' || P.kind === 'law', sc = lawv ? Math.min(w / (P.cx ? 30 : 22), (h - 40) / 25) : w / 40, x0 = w/2 - (P.cx || 0) * sc, yTop = lawv ? 34 : 14;
@@ -5881,7 +5899,9 @@ function offBall(ctx, P, t, pr, persp){
   ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(s.x + r * .2, cy - r * .1, r * .35, 0, 7); ctx.fill();
 }
 function offLines(ctx, P, pr){
-  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(-34, y), b = pr(34, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
+  // lines run across the part of the pitch around the two players, not the whole width
+  const xs = P.dPart && P.aPart ? [Math.max(-34, Math.min(P.dPart.x, P.aPart.x) - 9), Math.min(34, Math.max(P.dPart.x, P.aPart.x) + 9)] : [-34, 34];
+  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(xs[0], y), b = pr(xs[1], y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
   if (P.kind === 'vis'){ const a = pr(P.los.x1, P.los.y1), b = pr(P.los.x2, P.los.y2); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); seg(P.yD, '#5ea0ff', [8, 5]); return; }
   seg(P.yD, '#5ea0ff', [8, 5]); seg(P.aPart.y, '#ffd21a', [3, 4]);
 }
