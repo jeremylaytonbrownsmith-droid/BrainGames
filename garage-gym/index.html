@@ -151,6 +151,16 @@ body.fs-open{ overflow:hidden; }
 .is-tip{ background:#132625; border-radius:10px; padding:8px 10px; margin:10px 0; } .is-go{ width:100%; padding:13px; font-size:15.5px; }
 .is-flags{ margin-top:10px; } .is-flags summary{ font-weight:700; font-size:14px; color:#ff9c9c; cursor:pointer; } .is-flags ul{ margin:6px 0 0; padding-left:18px; } .is-flags li{ margin-bottom:3px; }
 .rdisc{ margin:4px 8px 16px; }
+.w-top{ display:flex; justify-content:flex-end; margin-top:2px; } .newwk{ padding:8px 12px; font-size:13px; }
+.nw-opts{ display:grid; gap:8px; margin-top:12px; } .nw-opts .btn{ width:100%; padding:13px; }
+.resume-row{ display:flex; gap:8px; margin-bottom:14px; } .resume-row .resume{ margin:0; flex:1; } .resume-x{ width:56px; flex:none; border-radius:var(--r); border:1px solid #2f5a3c; background:#1c2a20; color:#9bd8b0; font-size:22px; }
+.acute{ margin-top:12px; display:flex; flex-direction:column; gap:8px; font-size:14px; font-weight:600; }
+.seg2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; } .seg2 button{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 0; font-weight:700; } .seg2 button.on{ background:#2bb3a6; border-color:#2bb3a6; color:#042220; }
+.acute-warn{ margin-top:10px; background:#3a1616; border:1px solid #6a2424; border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.45; } .acute-warn b{ color:#ff8a8a; display:block; margin-bottom:2px; }
+.rk{ color:#5fd3c8; margin:6px 2px 8px; }
+.spots{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; } .spot{ background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:9px 14px; font-weight:700; font-size:13.5px; } .spot.on{ background:#2bb3a6; border-color:#2bb3a6; color:#042220; }
+.is-spot{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#5fd3c8; background:#122826; border-radius:99px; padding:3px 9px; margin-bottom:6px; }
+.feels{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; } .feels span{ font-size:12px; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:4px 9px; color:#d7dbe0; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], input[type=date], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -269,9 +279,9 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 <nav class="nav">
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M8 20v-6h8v6"/></svg>Home</button>
   <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Workout</button>
-  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Test</button>
-  <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Rehab</button>
   <button data-v="mom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/></svg>Mom</button>
+  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Test</button>
+  <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Injury</button>
 </nav>
 <div id="rest"><b id="restT">0:45</b><span class="lbl">Rest. Breathe easy.</span><button id="restAdd">+15</button><button id="restSkip">Skip</button><i id="restFill"></i></div>
 <div id="sheet"><div class="sheet-in"><button id="sheetClose" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
@@ -951,89 +961,183 @@ const EQUIPMENT = [
   { id:'loop', name:'Booty band (mini loop)' }, { id:'tread', name:'Treadmill' }, { id:'bike', name:'Recumbent bike' },
 ];
 
-/* Rehab: common aches and the simple, PT-style exercises that usually help.
-   General guidance only. Each item: [exercise id, dose for this problem]. */
+/* Injury tab: common aches and the simple exercises a PT usually starts with.
+   General guidance only. items: [exercise id, dose for this problem]. */
 const REGIONS = [
-  { id:'foot', name:'Foot & heel', m:['feet'], crop:'22 222 76 34' },
-  { id:'ankle', name:'Ankle', m:['feet','tib'], crop:'22 196 76 60' },
-  { id:'shin', name:'Shin & calf', m:['tib','calves'], crop:'152 188 76 62' },
-  { id:'knee', name:'Knee', m:['quads','hams'], crop:'22 150 76 66' },
-  { id:'hip', name:'Hip & groin', m:['hipflex','adduct','glutes'], crop:'22 116 76 64' },
-  { id:'ham', name:'Hamstring', m:['hams'], crop:'152 150 76 66' },
-  { id:'back', name:'Low back', m:['lowback'], crop:'152 84 76 56' },
-  { id:'shoulder', name:'Shoulder & neck', m:['fdelt','sdelt','rdelt','traps'], crop:'8 32 104 56' },
+  { id:'foot', name:'Foot & heel', m:['feet'], crop:'22 222 76 34', spots:['Bottom of heel','Back of heel','Arch','Ball of foot'] },
+  { id:'ankle', name:'Ankle', m:['feet','tib'], crop:'22 196 76 60', spots:['Outside','Inside'] },
+  { id:'shin', name:'Shin & calf', m:['tib','calves'], crop:'152 188 76 62', spots:['Inside of shin','Front of shin','Calf'] },
+  { id:'knee', name:'Knee', m:['quads','hams'], crop:'22 150 76 66', spots:['Front / kneecap','Below kneecap','Inside','Outside','Behind'] },
+  { id:'hip', name:'Hip & groin', m:['hipflex','adduct','glutes'], crop:'22 116 76 64', spots:['Groin','Front of hip','Outside of hip','Deep in buttock'] },
+  { id:'ham', name:'Hamstring', m:['hams'], crop:'152 150 76 66', spots:['Middle of thigh','High, near sit bone'] },
+  { id:'back', name:'Low back', m:['lowback'], crop:'152 84 76 56', spots:['Across low back','One side, near the dimple','Goes down the leg'] },
+  { id:'shoulder', name:'Shoulder & neck', m:['fdelt','sdelt','rdelt','traps'], crop:'8 32 104 56', spots:['Front / top of shoulder','Neck & upper back','Between shoulder blades'] },
 ];
 const ISSUES = [
-  { r:'foot', title:'Heel pain with the first steps in the morning', often:'Often plantar fasciitis',
-    why:'The thick band along the bottom of the foot gets irritated, usually from more running, hard floors or tight calves. It tends to ease after a few minutes of walking.',
+  /* FOOT */
+  { r:'foot', spot:'Bottom of heel', title:'Heel pain with the first steps in the morning', often:'Often plantar fasciitis',
+    feels:['Sharp first steps out of bed','Eases after a few minutes','Worse after standing or long runs'],
+    why:'The thick band along the bottom of the foot gets irritated, usually from more running, hard floors or tight calves.',
     items:[['toestretch','3 x 30 sec each, before you get out of bed and before runs'],['footroll','1 to 2 min each foot, frozen bottle is great'],['calfstretch','3 x 30 sec, straight knee and bent knee'],['towel','3 x 10 each foot'],['heelraise','3 x 12, slow 3 seconds down']],
     tips:'Supportive shoes, no barefoot on hard floors for a few weeks, and ease back running volume.',
     flags:['Sudden heel pain after a jump or a pop','Numbness or tingling in the foot','Swelling or bruising, or pain at night','No better after 6 weeks'] },
-  { r:'foot', title:'Pain or stiffness at the back of the heel', often:'Often Achilles tendinopathy',
-    why:'The Achilles tendon gets cranky with a jump in running, hills or sprinting. It is often stiff in the morning and warms up as you move.',
+  { r:'foot', spot:'Back of heel', title:'Pain or stiffness at the back of the heel', often:'Often Achilles tendinopathy',
+    feels:['Stiff first thing in the morning','Warms up as you move, sore later','Tender to squeeze the tendon'],
+    why:'The Achilles tendon gets cranky with a jump in running, hills or sprinting.',
     items:[['heeldrop','3 x 15 slow, once a day'],['soleus','3 x 15'],['calfstretch','3 x 30 sec'],['heelraise','3 x 12']],
     tips:'Keep pain at 3 out of 10 or less during and the morning after. Swap sprints for the bike for a couple of weeks.',
     flags:['A pop or kick feeling at the back of the leg','Cannot rise up on your toes','Big swelling or a gap you can feel in the tendon'] },
-  { r:'ankle', title:'Rolled ankle, now stiff or wobbly', often:'Often a mild ankle sprain',
+  { r:'foot', spot:'Arch', title:'Aching arch that gets tired or sore on long days', often:'Often an overworked arch (posterior tibial or foot muscles)',
+    feels:['Ache along the inside arch','Worse late in the day or after long matches','Arch looks flatter when tired'],
+    why:'The small foot muscles and the tendon that holds up the arch get tired and sore, often with flat or worn-out shoes.',
+    items:[['shortfoot','3 x 10 x 5 sec'],['toeyoga','2 x 10 each way'],['towel','3 x 10'],['heelraise','3 x 12, squeeze a ball between the heels'],['balance','3 x 30 sec']],
+    tips:'Check your shoes. Most running shoes are worn out by 300 to 500 miles.',
+    flags:['Swelling along the inside ankle','The arch is collapsing more over weeks','Cannot do a single-leg heel raise'] },
+  { r:'foot', spot:'Ball of foot', title:'Pain under the ball of the foot', often:'Often metatarsalgia (overloaded forefoot)',
+    feels:['Like walking on a pebble','Worse running or in thin shoes','Sore under the 2nd or 3rd toe'],
+    why:'Too much pressure goes through the front of the foot, often from more running, tight calves or thin shoes.',
+    items:[['toeyoga','2 x 10 each way'],['shortfoot','3 x 10 x 5 sec'],['calfstretch','3 x 30 sec'],['footroll','1 min each foot, gentle']],
+    tips:'A shoe with more cushion and a wider toe box usually helps quickly.',
+    flags:['Pinpoint pain on one bone that hurts to press (possible stress fracture)','Numbness or burning between the toes','Swelling on top of the foot'] },
+  /* ANKLE */
+  { r:'ankle', spot:'Outside', title:'Rolled ankle, now stiff or wobbly', often:'Often a mild ankle sprain',
+    feels:['Rolled it inward','Sore on the outside bump','Feels loose or unsteady'],
     why:'The ligaments on the outside of the ankle get stretched. After the first few days, motion, strength and balance work help it heal stronger.',
     items:[['anklecircle','10 each way, a few times a day'],['bandankle','2 x 12'],['heelraise','3 x 12'],['tibraise','2 x 15'],['balance','3 x 30 sec, progress to eyes closed']],
     tips:'Balance work is the big one for preventing the next sprain. Keep going for 6 weeks even after it feels fine.',
     flags:['Could not take 4 steps right after it happened','Tender right on the ankle bone or the outside of the midfoot','Numbness, or the foot looks out of place'] },
-  { r:'shin', title:'Ache along the inside of the shin when running', often:'Often shin splints',
+  { r:'ankle', spot:'Inside', title:'Pain on the inside of the ankle', often:'Often an irritated posterior tibial tendon',
+    feels:['Ache just behind the inside ankle bone','Worse with running or hills','Arch feels weaker'],
+    why:'The tendon that supports your arch runs behind the inside ankle bone and gets overloaded.',
+    items:[['shortfoot','3 x 10 x 5 sec'],['heelraise','3 x 12, heels squeezing a ball'],['bandankle','2 x 12'],['balance','3 x 30 sec']],
+    tips:'Supportive shoes and less hill running while it settles.',
+    flags:['Swelling behind the inside ankle bone','Cannot rise up on the toes of that foot','The arch is flattening over time'] },
+  /* SHIN */
+  { r:'shin', spot:'Inside of shin', title:'Ache along the inside of the shin when running', often:'Often shin splints',
+    feels:['Sore along a few inches of the inner shin','Hurts at the start of runs','Tender to press along the edge of the bone'],
     why:'The muscles and bone lining along the shin get overloaded, usually from a quick jump in running or hard surfaces.',
     items:[['tibraise','3 x 15'],['heelraise','3 x 15'],['soleus','3 x 15'],['calfstretch','3 x 30 sec'],['balance','3 x 30 sec']],
     tips:'Cut running back, use the bike for Zone 2, and build back up by about 10 percent a week.',
     flags:['One pinpoint spot on the bone that hurts to press','Pain when walking or at rest, or at night','Swelling on the shin'] },
-  { r:'shin', title:'Tight or pulled calf', often:'Often a mild calf strain',
+  { r:'shin', spot:'Front of shin', title:'Tight, burning front of the shin', often:'Often an overworked tibialis (front shin muscle)',
+    feels:['Burns or tightens while running','Eases soon after you stop','Worse on hills or new shoes'],
+    why:'The muscle that lifts your foot works hard on every stride and gets tight and tired.',
+    items:[['tibraise','3 x 15'],['heelwalk','2 x 30 steps'],['calfstretch','3 x 30 sec'],['anklecircle','10 each way']],
+    tips:'Shorter strides and a slightly higher cadence take load off the front of the shin.',
+    flags:['Numbness or a foot that slaps during runs','Swelling or a shin that feels rock hard and does not ease after stopping'] },
+  { r:'shin', spot:'Calf', title:'Tight or pulled calf', often:'Often a mild calf strain',
+    feels:['Sudden twinge on a push-off','Sore to rise on your toes','Tight when you walk fast'],
     why:'The calf muscle gets overloaded, often on a push-off or sprint. Gentle loading helps it heal.',
     items:[['calfstretch','3 x 30 sec, gentle only'],['heelraise','3 x 12 on two feet, then one'],['soleus','3 x 15'],['balance','3 x 30 sec']],
     tips:'Go easy for the first few days, then load it a little more each day as long as it calms down by the next morning.',
     flags:['A pop and sudden pain like being kicked','Big bruising or you cannot walk normally','Calf is swollen, warm and red: get checked the same day'] },
-  { r:'knee', title:'Pain on the inside of the knee', often:'Often a mild MCL strain or irritated inner knee tendons',
-    why:'The ligament or the tendons on the inner side of the knee get irritated by twisting, cutting or a lot of running. Strong hips and thighs take load off.',
-    items:[['slr','3 x 10'],['heelslide','2 x 10'],['sidelegfront','3 x 12 each leg'],['glutebridge','3 x 12'],['wallsit','3 x 20 sec, only as deep as is pain free']],
-    tips:'Avoid deep squats and cutting until it settles. Ice for 15 minutes after activity if it is puffy.',
-    flags:['Knee locks, catches or gives way','Swelling within a few hours of an injury','A hit to the outside of the knee with a pop'] },
-  { r:'knee', title:'Pain around or behind the kneecap', often:'Often patellofemoral pain (runner\'s knee)',
-    why:'The kneecap gets irritated by stairs, squats and downhill running, often when the hips and thighs are not sharing the load.',
+  /* KNEE */
+  { r:'knee', spot:'Front / kneecap', title:'Pain around or behind the kneecap', often:'Often patellofemoral pain (runner\'s knee)',
+    feels:['Sore on stairs, especially going down','Achy after sitting a long time','Worse with squats or downhill running'],
+    why:'The kneecap gets irritated when the hips and thighs are not sharing the load.',
     items:[['slr','3 x 10'],['glutebridge','3 x 12'],['sidelegfront','3 x 12 each leg'],['wallsit','3 x 30 sec, shallow'],['stepup','3 x 8, low step only']],
     tips:'Keep squats shallow for now. Hip strength is the long-term fix.',
     flags:['Swelling','Knee locks or gives way','Pain at night or that keeps getting worse'] },
-  { r:'knee', title:'Pain on the outside of the knee when running', often:'Often IT band syndrome',
-    why:'The band on the outside of the thigh rubs near the knee, usually from mileage jumps and weak hips.',
+  { r:'knee', spot:'Below kneecap', title:'Pain just below the kneecap', often:'Often patellar tendinopathy (jumper\'s knee)',
+    feels:['Pinpoint sore spot under the kneecap','Hurts with jumping, sprinting or deep squats','Stiff at the start, warms up, sore after'],
+    why:'The tendon that connects the kneecap to the shin gets overloaded. Steady holds calm it down, then slow strength builds it back.',
+    items:[['wallsit','5 x 45 sec holds, about 7 out of 10 effort'],['slr','3 x 12'],['stepup','3 x 8, slow 3 seconds down'],['glutebridge','3 x 12'],['calfstretch','2 x 30 sec']],
+    tips:'Holds like the wall sit often ease the pain right away. Skip jumping and sprints until a single-leg squat is pain free.',
+    flags:['Swelling in the knee','Pain that keeps rising week to week','A pop during a jump or landing'] },
+  { r:'knee', spot:'Inside', title:'Pain on the inside of the knee', often:'Often a mild MCL strain or irritated inner knee tendons',
+    feels:['Sore along the inner joint line or just below it','Twisting or cutting bothers it','Tender to press on the inside'],
+    why:'The ligament or the tendons on the inner side of the knee get irritated by twisting, cutting or a lot of running.',
+    items:[['slr','3 x 10'],['heelslide','2 x 10'],['sidelegfront','3 x 12 each leg'],['glutebridge','3 x 12'],['wallsit','3 x 20 sec, only as deep as is pain free']],
+    tips:'Avoid deep squats and cutting until it settles. Ice for 15 minutes after activity if it is puffy.',
+    flags:['Knee locks, catches or gives way','Swelling within a few hours of an injury','A hit to the outside of the knee with a pop'] },
+  { r:'knee', spot:'Outside', title:'Pain on the outside of the knee when running', often:'Often IT band syndrome',
+    feels:['Starts a set distance into a run','Sharp on the outside, worse downhill','Fine walking around'],
+    why:'The band on the outside of the thigh gets irritated near the knee, usually from mileage jumps and weak hips.',
     items:[['sidelegfront','3 x 15 each leg'],['glutebridge','3 x 12'],['slbridge','3 x 10 each leg'],['kickback','3 x 12 each leg'],['hipflexor','2 x 30 sec each side']],
     tips:'Shorter runs on flat ground, and use the bike for Zone 2 while it calms down.',
     flags:['Swelling in the knee','Pain at rest or at night','Locking or giving way'] },
-  { r:'hip', title:'Groin pain when kicking, cutting or sprinting', often:'Often an adductor (groin) strain',
+  { r:'knee', spot:'Behind', title:'Tightness or ache behind the knee', often:'Often a tight hamstring or calf tendon',
+    feels:['Tight when you straighten the knee all the way','Sore after sprints','Better after warming up'],
+    why:'The tendons of the hamstring and calf both cross the back of the knee and get tight and sore with sprinting.',
+    items:[['heelslide','2 x 10'],['glutebridge','3 x 12'],['calfstretch','3 x 30 sec'],['hamstretch','2 x 30 sec, gentle']],
+    tips:'Warm up longer before sprints.',
+    flags:['A lump or swelling behind the knee','Calf swelling, warmth or redness: get checked the same day','Knee locks or will not fully straighten'] },
+  /* HIP */
+  { r:'hip', spot:'Groin', title:'Groin pain when kicking, cutting or sprinting', often:'Often an adductor (groin) strain',
+    feels:['Sore on the inner thigh near the groin','Hurts to squeeze the knees together','Worse changing direction'],
     why:'The inner thigh muscles get overloaded with quick changes of direction, which refs do all match long.',
     items:[['addsqueeze','3 x 10 x 5 sec, easy effort'],['glutebridge','3 x 12'],['sumo','3 x 10, light and pain free'],['hipflexor','2 x 30 sec each side']],
     tips:'Build squeezes up to a strong effort over 1 to 2 weeks before sprinting and cutting again.',
     flags:['A pop with sudden pain or bruising','Pain with coughing or sneezing, or a bulge in the groin','Deep hip pain or pain at night'] },
-  { r:'hip', title:'Tight or sore front of the hip', often:'Often hip flexor tightness or a mild strain',
+  { r:'hip', spot:'Front of hip', title:'Tight or sore front of the hip', often:'Often hip flexor tightness or a mild strain',
+    feels:['Tight after long sitting or driving','Sore lifting the knee up','Pinch at the front when sprinting'],
     why:'Lots of sitting plus sprinting can leave the front of the hip tight and sore.',
     items:[['hipflexor','3 x 30 sec each side'],['glutebridge','3 x 12'],['deadbug','2 x 8 each side'],['march','1 min easy']],
     tips:'Stand up and move every 30 to 45 minutes on long sitting days.',
     flags:['Clicking or catching with pain deep in the hip','Pain at night or at rest','Pain after a fall'] },
-  { r:'ham', title:'Tight or tweaked hamstring', often:'Often a mild hamstring strain',
+  { r:'hip', spot:'Outside of hip', title:'Pain on the outside of the hip', often:'Often glute tendon irritation',
+    feels:['Sore on the bony point of the hip','Hurts lying on that side','Worse on stairs or standing on one leg'],
+    why:'The glute tendons that attach on the outside of the hip get squeezed and overloaded, often with weak hips.',
+    items:[['glutebridge','3 x 12'],['sidelegfront','3 x 12 each leg, small range'],['wallsit','3 x 30 sec'],['slbridge','3 x 8 each leg']],
+    tips:'Avoid crossing your legs and sleep with a pillow between the knees.',
+    flags:['Pain after a fall','Deep groin pain or clicking','Night pain that does not ease'] },
+  { r:'hip', spot:'Deep in buttock', title:'Deep ache in the buttock', often:'Often tight or overworked deep hip muscles (piriformis)',
+    feels:['Deep ache when sitting long','Tight when crossing the leg','Better when you move around'],
+    why:'The small rotator muscles deep in the glute get tight and sore with sitting, driving and running.',
+    items:[['figure4','3 x 30 sec each side'],['glutebridge','3 x 12'],['birddog','2 x 8 each side'],['sidelegfront','2 x 12 each leg']],
+    tips:'Get up from the car every hour on long drives to games.',
+    flags:['Pain, tingling or numbness down the leg','Weakness in the leg or foot','Numbness in the groin or bladder changes: go to the ER'] },
+  /* HAMSTRING */
+  { r:'ham', spot:'Middle of thigh', title:'Tight or tweaked hamstring', often:'Often a mild hamstring strain',
+    feels:['Grabbed during a sprint','Sore to stretch or bend over','Tender in the middle of the back of the thigh'],
     why:'The back of the thigh gets overloaded in a sprint. Early, gentle strength work speeds healing more than stretching does.',
     items:[['glutebridge','3 x 12'],['heelslide','2 x 10'],['slbridge','3 x 8 each leg'],['hamstretch','2 x 30 sec, gentle and only once pain free'],['rdl','3 x 10 light, later in recovery']],
     tips:'No sprinting until you can do single-leg bridges and light RDLs with no pain.',
     flags:['A pop with sudden sharp pain','Bruising on the back of the thigh','Cannot walk normally'] },
-  { r:'back', title:'Stiff, achy lower back (no pain down the leg)', often:'Often everyday mechanical back pain',
+  { r:'ham', spot:'High, near sit bone', title:'Pain high up near the sit bone', often:'Often high hamstring tendinopathy',
+    feels:['Sore sitting on hard chairs','Hurts in the deep part of a lunge or stretch','Ache after hills or sprints'],
+    why:'The hamstring tendon where it attaches to the sit bone gets irritated, and stretching it usually makes it worse.',
+    items:[['glutebridge','3 x 30 sec hold at the top'],['slbridge','3 x 8 each leg'],['rdl','3 x 10, small range and light'],['birddog','2 x 8 each side']],
+    tips:'Skip hamstring stretching for now and sit on a cushion.',
+    flags:['A pop near the sit bone with bruising','Numbness down the back of the leg','Pain that keeps getting worse'] },
+  /* BACK */
+  { r:'back', spot:'Across low back', title:'Stiff, achy lower back (no pain down the leg)', often:'Often everyday mechanical back pain',
+    feels:['Stiff in the morning','Achy after sitting, driving or lifting','Loosens up with movement'],
     why:'Muscles and joints get stiff and sore from sitting, lifting or a long match. Gentle movement helps more than rest.',
     items:[['pelvictilt','10 slow'],['catcow','8 slow breaths'],['birddog','2 x 8 each side'],['glutebridge','2 x 12'],['childpose','60 sec']],
     tips:'Short walks through the day help a lot. Avoid long periods of sitting.',
     flags:['Pain, numbness or weakness down a leg','Numbness in the groin or changes with bladder or bowels: go to the ER','Fever, unexplained weight loss, or pain after a fall'] },
-  { r:'shoulder', title:'Achy front of the shoulder, worse reaching overhead', often:'Often rotator cuff irritation',
+  { r:'back', spot:'One side, near the dimple', title:'One-sided pain low in the back', often:'Often sacroiliac (SI) joint irritation',
+    feels:['Sore on one side near the dimple above the buttock','Hurts getting out of the car or rolling in bed','Worse standing on one leg'],
+    why:'The joint between the spine and pelvis gets irritated, often with lopsided loading. Hip and core strength steadies it.',
+    items:[['glutebridge','3 x 12'],['birddog','2 x 8 each side'],['pallof','2 x 10 each side'],['sidelegfront','2 x 12 each leg'],['catcow','8 slow breaths']],
+    tips:'Get in and out of the car with both legs together.',
+    flags:['Pain down the leg below the knee','Numbness or weakness','Fever or night pain'] },
+  { r:'back', spot:'Goes down the leg', title:'Back pain that travels down the leg', often:'Often an irritated nerve (sciatica)',
+    feels:['Pain, tingling or numbness into the buttock or leg','Worse sitting or bending','Sometimes better walking'],
+    why:'A nerve in the low back gets irritated. Gentle movement and walking usually help, but this one is worth a PT visit to guide it.',
+    items:[['pelvictilt','10 slow, only if it does not send pain down the leg'],['catcow','8 slow breaths, small range'],['childpose','60 sec if comfortable'],['babywalk','Short easy walks through the day']],
+    tips:'If a move sends symptoms further down the leg, stop that move. Symptoms moving back up toward the back is a good sign.',
+    flags:['Weakness in the leg or foot, or foot drop','Numbness in the groin or saddle area, or bladder or bowel changes: go to the ER now','Pain in both legs, or getting worse each day'] },
+  /* SHOULDER */
+  { r:'shoulder', spot:'Front / top of shoulder', title:'Achy shoulder, worse reaching overhead', often:'Often rotator cuff irritation',
+    feels:['Pinch when lifting the arm out to the side','Ache on the outside of the upper arm','Sore lying on that side'],
     why:'The small shoulder muscles get irritated with overhead work, pushing or posture. Strengthening the back of the shoulder usually helps.',
     items:[['wpullapart','3 x 15 light'],['facepull','3 x 15 light'],['bandrow','3 x 12'],['wallpush','2 x 10'],['chestwall','2 x 30 sec each side']],
     tips:'Avoid painful overhead pressing for a couple of weeks.',
     flags:['Cannot lift the arm','Pain at night that wakes you every night','Numbness or tingling down the arm, or pain after a fall'] },
-  { r:'shoulder', title:'Stiff neck and upper back from screens or driving', often:'Often posture strain',
+  { r:'shoulder', spot:'Neck & upper back', title:'Stiff neck and upper back from screens or driving', often:'Often posture strain',
+    feels:['Tight at the base of the neck','Worse late in the day','Headache from the back of the head'],
     why:'Long hours looking down or driving to games tighten the chest and tire out the upper back.',
     items:[['catcow','8 slow breaths'],['wpullapart','2 x 15'],['bandrow','3 x 12'],['chestwall','2 x 30 sec each side']],
     tips:'Raise screens to eye level and take a 1-minute movement break each hour.',
     flags:['Numbness, tingling or weakness in the arm or hand','Severe headache or dizziness','Pain after a fall or crash'] },
+  { r:'shoulder', spot:'Between shoulder blades', title:'Knot or ache between the shoulder blades', often:'Often tired upper back muscles',
+    feels:['Burning or knotted spot by the shoulder blade','Worse sitting or carrying the baby','Better moving around'],
+    why:'The muscles that hold your shoulder blades back get tired and sore from sitting, driving and carrying.',
+    items:[['bandrow','3 x 12'],['wpullapart','3 x 15'],['reardelt','2 x 12 light'],['catcow','8 slow breaths'],['chestwall','2 x 30 sec each side']],
+    tips:'Switch which arm carries the car seat and bags.',
+    flags:['Chest pain or shortness of breath with it: call 911','Numbness down the arm','Pain that does not change with movement'] },
 ];
 
 /* Animated exercise figure renderer (SVG) */
@@ -1533,6 +1637,20 @@ function fitTime(w){
   if (w.z2) w.z2.min = Math.max(5, Math.floor((T - fixed - main())/60));
   return w;
 }
+function newWorkout(){
+  const w = S.current, any = w && (w.items.some(i => i.done.some(Boolean)) || (w.z2 && w.z2.elapsed > 60) || (w.test && S.testRun.elapsed > 60));
+  sheet(`<h3>Start a different workout?</h3><p class="small muted">${any ? 'You have progress here. Finish to log it, or switch and it will not be logged.' : 'This one is not started yet, so nothing is lost.'}</p>
+    <div class="nw-opts">
+      <button class="btn primary" id="nwPick">Pick for me</button>
+      <button class="btn" id="nwHome">Choose on Home</button>
+      ${any ? '<button class="btn" id="nwFinish">Finish and log this one first</button>' : ''}
+      <button class="btn ghost" id="nwCancel">Keep this workout</button></div>`);
+  const clear = () => { if (w && w.test) { S.testRun.running = false; audioRelease(); } stopZ2(); S.current = null; save(); };
+  $('#nwPick').onclick = () => { closeSheet(); clear(); startWorkout(pickForMe(+S.settings.pickCount)); };
+  $('#nwHome').onclick = () => { closeSheet(); clear(); go('home'); };
+  if ($('#nwFinish')) $('#nwFinish').onclick = () => { closeSheet(); doFinish(S.current, S.current.items.reduce((n,i) => n + i.done.filter(Boolean).length, 0)); };
+  $('#nwCancel').onclick = closeSheet;
+}
 function startWorkout(w){ if (!w.warm) warmCool(w); fitTime(w); S.current = w; save(); go('workout'); keepAwake(true); }
 function swap(i){
   const it = S.current.items[i], ex = EX[it.id];
@@ -1550,7 +1668,7 @@ function swap(i){
 let view = 'home';
 function go(v){
   view = v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  $$('.screen').forEach(s => s.hidden = s.id !== v);
+  $$('.screen').forEach(s => { s.hidden = s.id !== v; if (s.id !== v) s.innerHTML = ''; });
   ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings, mom:renderMom, test:renderTest, rehab:renderRehab })[v]();
   $$('.hdr-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0,0);
@@ -1563,7 +1681,7 @@ function renderHome(){
   const s = streak();
   $('#home').innerHTML = `
     <div class="pills"><span class="pill">🔥 ${s} day streak</span><span class="pill z2">♥ Zone 2: ${z2Text()}</span></div>
-    ${S.current ? `<button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button>` : ''}
+    ${S.current ? `<div class="resume-row"><button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button><button class="resume-x" id="resumeNew" aria-label="Start a different workout">↺</button></div>` : ''}
     <section class="card hero">
       <div class="kicker">Today's workout</div>
       <h2>Pick my exercises for today</h2>
@@ -1591,7 +1709,7 @@ function renderHome(){
       <div class="stepper"><button id="cMinus" aria-label="Fewer">−</button><span id="cVal">${S.settings.count}</span><button id="cPlus" aria-label="More">+</button></div>
       <button class="btn primary grow" id="pickBuild">Build ${[...selected].map(a => AREA[a].name).join(' + ') || ''}</button>
     </div>`;
-  if (S.current) $('#resume').onclick = () => go('workout');
+  if (S.current){ $('#resume').onclick = () => go('workout'); $('#resumeNew').onclick = newWorkout; }
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
   $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
   $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
@@ -1617,12 +1735,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>'
 
 /* ---------- WORKOUT ---------- */
 function renderWorkout(){
+  if (view !== 'workout') return;
   const w = S.current, el = $('#workout');
   if (!w){ el.innerHTML = `<div class="empty"><div class="logo-big">${LOGO}</div><h2>No workout yet</h2><p class="muted">Head to Home and build one. It takes one tap.</p><button class="btn primary" onclick="go('home')">Go to Home</button></div>`; playLogo(el); return; }
   const blkDone = b => b && b.ids.length && b.done.every(Boolean) ? 1 : 0, blkN = b => b && b.ids.length ? 1 : 0;
   const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool) + (w.test && S.testRun.done ? 1 : 0);
   const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool) + (w.test ? 1 : 0);
   el.innerHTML = `
+    <div class="w-top"><button class="btn newwk" id="newWk">↺ New workout</button></div>
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
@@ -1659,6 +1779,7 @@ function renderWorkout(){
   if (w.z2) bindZ2();
   if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
+  $('#newWk').onclick = newWorkout;
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
@@ -2082,7 +2203,7 @@ function renderMom(){
   const done = M.history.length, last = M.history[M.history.length-1];
   $('#mom').innerHTML = `
     <section class="card momhero">
-      <div class="kicker pink">Mom's recovery</div>
+      <div class="kicker pink">For Mom</div>
       <h2>Postpartum workouts</h2>
       <p class="muted">Short, gentle sessions that rebuild from the inside out: breathing, pelvic floor and core first, then strength.</p>
       <div class="two"><label>Baby's birthday<input type="date" id="mBirth" value="${esc(M.birth)}"></label>
@@ -2176,17 +2297,28 @@ function renderTest(){
 /* ---------- REHAB TAB ---------- */
 function renderRehab(){
   const reg = S.rehab.region, R0 = REGIONS.find(r => r.id === reg) || REGIONS[0];
-  const list = ISSUES.filter(x => x.r === R0.id);
+  const spot = R0.spots.includes(S.rehab.spot) ? S.rehab.spot : 'all';
+  const list = ISSUES.filter(x => x.r === R0.id && (spot === 'all' || x.spot === spot));
+  const acute = S.rehab.acute;
   $('#rehab').innerHTML = `
     <section class="card rehabhero">
-      <div class="kicker teal">Aches & pains</div>
+      <div class="kicker teal">Injury & aches</div>
       <h2>What's bugging you?</h2>
-      <p class="muted">Pick the area, find what it feels like, and get the simple exercises a PT would usually start with.</p>
+      <p class="muted">Pick the area, then where exactly it hurts. You'll get what it often is, the simple exercises a PT usually starts with, and when to get it checked.</p>
+      <div class="acute"><span>Did it start with a sudden injury, a pop, or fast swelling?</span>
+        <div class="seg2"><button data-ac="1" class="${acute===true?'on':''}">Yes</button><button data-ac="0" class="${acute===false?'on':''}">No</button></div></div>
+      ${acute === true ? `<div class="acute-warn"><b>Get it checked before you train on it.</b> A sudden injury with a pop, fast swelling, a joint that gives way, or not being able to put weight on it needs a doctor or PT to look at it first. For the first 2 to 3 days, protect it, use ice 15 minutes at a time, and elevate it. The exercises below are for after it has been checked or once things have calmed down.</div>` : ''}
     </section>
-    <div class="rtiles">${REGIONS.map(r => `<button class="rtile ${r.id===reg?'on':''}" data-r="${r.id}"><div class="rt-img">${bodySVG(r.m, { labels:false }).replace(/viewBox="[^"]+"/, `viewBox="${r.crop}" preserveAspectRatio="xMidYMid meet"`)}</div><span>${r.name}</span></button>`).join('')}</div>
-    ${list.map((x, k) => `<section class="card issue">
+    <div class="kicker rk">1. Area</div>
+    <div class="rtiles">${REGIONS.map(r => `<button class="rtile ${r.id===R0.id?'on':''}" data-r="${r.id}"><div class="rt-img">${bodySVG(r.m, { labels:false }).replace(/viewBox="[^"]+"/, `viewBox="${r.crop}" preserveAspectRatio="xMidYMid meet"`)}</div><span>${r.name}</span></button>`).join('')}</div>
+    <div class="kicker rk">2. Where exactly?</div>
+    <div class="spots">${['all'].concat(R0.spots).map(sp => `<button class="spot ${sp===spot?'on':''}" data-s="${esc(sp)}">${sp==='all' ? 'Show all' : esc(sp)}</button>`).join('')}</div>
+    <div class="kicker rk">3. What fits best</div>
+    ${list.map(x => `<section class="card issue">
+      <div class="is-spot">${esc(x.spot)}</div>
       <h3 class="is-t">${esc(x.title)}</h3>
       <div class="is-often">${esc(x.often)}</div>
+      <div class="feels">${x.feels.map(f => `<span>${esc(f)}</span>`).join('')}</div>
       <p class="small muted">${esc(x.why)}</p>
       ${x.items.map(([id, dose]) => { const e = EX[id]; return e ? `<div class="blk-row" data-id="${id}"><button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button><button class="bn txt"><b>${esc(e.n)}</b><span>${esc(dose)}</span></button></div>` : ''; }).join('')}
       <p class="small is-tip">${esc(x.tips)}</p>
@@ -2197,7 +2329,9 @@ function renderRehab(){
   Anim.clear();
   $$('#rehab .blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
   $$('#rehab .blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
-  $$('.rtile').forEach(b => b.onclick = () => { S.rehab.region = b.dataset.r; save(); renderRehab(); });
+  $$('.rtile').forEach(b => b.onclick = () => { S.rehab.region = b.dataset.r; S.rehab.spot = 'all'; save(); renderRehab(); });
+  $$('.spot').forEach(b => b.onclick = () => { S.rehab.spot = b.dataset.s; save(); const y = scrollY; renderRehab(); scrollTo(0, y); });
+  $$('[data-ac]').forEach(b => b.onclick = () => { S.rehab.acute = b.dataset.ac === '1'; save(); const y = scrollY; renderRehab(); scrollTo(0, y); });
   $$('.is-go').forEach(b => b.onclick = () => {
     const x = ISSUES[+b.dataset.k], items = x.items.filter(([id]) => EX[id]);
     playerSheet(items.map(i => i[0]), { label:x.often.replace(/^Often /,''), cls:'teal', dose:items.map(i => i[1]), onDone:() => { S.rehab.history.push({ date:today(), issue:x.title }); save(); confetti(); toast('Nice work. Check how it feels tomorrow.'); } });
