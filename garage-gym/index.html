@@ -219,7 +219,8 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .co-go{ flex:1; }
 .co-end{ margin:auto; text-align:center; display:flex; flex-direction:column; gap:12px; width:100%; max-width:420px; }
 .co-big{ font:700 90px Oswald, sans-serif; color:#3ddc84; line-height:1; }
-.coachgo{ flex:1; } .w-top{ display:flex; gap:8px; }
+.w-top{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:2px; }
+.w-top .btn{ height:48px; padding:0 10px; font-size:15px; font-weight:700; border-radius:14px; display:flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; margin:0; }
 .mode-opts{ display:flex; flex-direction:column; gap:10px; margin-top:8px; }
 .mode{ text-align:left; background:#1f232a; border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--text); display:flex; flex-direction:column; gap:3px; }
 .mode b{ font-size:16px; } .mode span{ font-size:13px; color:var(--muted); } .mode.on{ border-color:var(--yellow); box-shadow:0 0 0 1px var(--yellow) inset; }
@@ -1953,7 +1954,7 @@ function renderWorkout(){
   const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool) + (w.test && S.testRun.done ? 1 : 0);
   const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool) + (w.test ? 1 : 0);
   el.innerHTML = `
-    <div class="w-top"><button class="btn primary coachgo" id="coachGo">🎧 Train with my trainer</button><button class="btn newwk" id="newWk">↺ New workout</button></div>
+    <div class="w-top"><button class="btn primary coachgo" id="coachGo">▶ Start trainer</button><button class="btn newwk" id="newWk">↺ New workout</button></div>
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
@@ -2644,8 +2645,7 @@ function renderSettings(){
       <div class="opt"><span>Rest between sets</span><select id="sRestSec">${[0,20,30,45,60].map(n => `<option value="${n}" ${+st.restSec===n?'selected':''}>${n?n+' sec':'Off'}</option>`).join('')}</select></div>
       <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
       <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
-      <div class="opt"><span>Whistle and beeps during interval test</span><input type="checkbox" id="sSound" ${st.test.sound!==false?'checked':''}></div>
-      <div class="opt"><span>Trainer voice</span><input type="checkbox" id="sCoachV" ${st.coachVoice!==false?'checked':''}></div>
+      <div class="opt"><span>Beeps and whistle (trainer and interval test)</span><input type="checkbox" id="sSound" ${st.test.sound!==false?'checked':''}></div>
       <label>Trainer rest between sets<select id="sCoachR"><option value="ev" ${st.coachRest!=='mine'?'selected':''}>Research-based (45 to 75 s)</option><option value="mine" ${st.coachRest==='mine'?'selected':''}>Use my rest time (${st.restSec} s)</option></select></label>
       <div class="opt"><span>Voice calls during interval test</span><input type="checkbox" id="sVoice" ${st.test.voice?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
@@ -2663,7 +2663,7 @@ function renderSettings(){
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target'); $('#sCoachV').onchange = e => { st.coachVoice = e.target.checked; save(); }; $('#sCoachR').onchange = e => { st.coachRest = e.target.value; save(); };
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target'); $('#sCoachR').onchange = e => { st.coachRest = e.target.value; save(); };
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
@@ -2763,7 +2763,8 @@ function pickVoice(){
 }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => { coachVoice = pickVoice(); };
 function coachSay(txt){
-  if (S.settings.coachVoice === false || !('speechSynthesis' in window)) return;
+  return; // voice removed: browser voices sound robotic on iPhone
+  if (!('speechSynthesis' in window)) return;
   try { coachVoice = coachVoice || pickVoice(); const u = new SpeechSynthesisUtterance(txt); if (coachVoice) u.voice = coachVoice; u.rate = 0.93; u.pitch = 1.0; u.volume = 1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
 }
 const CHEER = ['Smooth and steady.','Looking strong.','Control the way down.','Breathe out as you push.','Nice and tall.','Good rhythm. Keep it going.'];
@@ -2862,7 +2863,7 @@ function coachDraw(full){
     el.innerHTML = `
       <div class="fs-top"><button class="fs-x" id="coX" aria-label="Close trainer">✕</button>
         <div class="fs-title">TRAINER<small id="coStep"></small></div>
-        <button class="fs-snd ${S.settings.coachVoice !== false ? 'on' : ''}" id="coVoice" aria-label="Voice on or off">${S.settings.coachVoice !== false ? '🗣' : '🔇'}</button></div>
+        <button class="fs-snd ${soundOn() ? 'on' : ''}" id="coVoice" aria-label="Beeps on or off">${soundOn() ? '🔊' : '🔇'}</button></div>
       <div class="co-bar"><i id="coBar"></i></div>
       <div class="co-mid">
         <div class="fs-ph co-ph">${ph[0]}</div>
@@ -2880,7 +2881,7 @@ function coachDraw(full){
       </div>`;
     mountFigure($('#coFig'), showEx);
     $('#coX').onclick = () => { CO.paused = true; confirmBox('Leave the trainer? Your checked sets are saved.', closeCoach, () => { CO.paused = false; CO.last = Date.now(); }); };
-    $('#coVoice').onclick = () => { S.settings.coachVoice = S.settings.coachVoice === false; save(); const on = S.settings.coachVoice !== false; $('#coVoice').textContent = on ? '🗣' : '🔇'; $('#coVoice').classList.toggle('on', on); if (on) coachSay('Voice on.'); else speechSynthesis.cancel(); };
+    $('#coVoice').onclick = () => { S.settings.test.sound = !soundOn(); save(); const on = soundOn(); $('#coVoice').textContent = on ? '🔊' : '🔇'; $('#coVoice').classList.toggle('on', on); if (on){ audioUnlock(); cueBeep(1); } };
     $('#coPause').onclick = () => { CO.paused = !CO.paused; CO.last = Date.now(); $('#coPause').textContent = CO.paused ? '▶' : '❚❚'; el.classList.toggle('paused', CO.paused); if (CO.paused) coachSay('Paused.'); };
     $('#coBack').onclick = coachBack;
     $('#coNext').onclick = () => coachNext(false);
@@ -2898,7 +2899,7 @@ function askMode(onSelf){
   sheet(`<h3>How do you want to train today?</h3>
     <div class="mode-opts">
       <button class="mode" id="mSelf"><b>Work out by myself</b><span>Check off sets at your own pace.</span></button>
-      <button class="mode on" id="mCoach"><b>Train with my trainer</b><span>Guided, start to finish. Timers, rests and a calm voice tell you what to do next.</span></button>
+      <button class="mode on" id="mCoach"><b>Train with my trainer</b><span>Guided, start to finish. Timers, rests and beeps tell you what to do next.</span></button>
     </div>`);
   $('#mSelf').onclick = () => { S.current.mode = 'self'; save(); closeSheet(); if (onSelf) onSelf(); };
   $('#mCoach').onclick = () => { closeSheet(); startCoach(); };
