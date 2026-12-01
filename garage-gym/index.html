@@ -1126,14 +1126,40 @@ const VARS = {
       how:'Booty band just above the knees. Push the knees out against it the whole time.',
       why:'Keeps the knees from caving in and adds side-glute work. Research on how much it adds is mixed.' },
   ],
+  bandbridge: [
+    { k:'noband', n:'Glute Bridge with Knee Push', eq:'', src:'coach', add:[], noBand:true, reps:'15 with a 3 sec squeeze', load:'Bodyweight. Optional: a belt or towel tied loosely around the knees to push against.',
+      cues:['Lie on your back, feet flat and hip-width apart.','Gently push your knees out, as if a band were there.','Lift the hips and squeeze the glutes hard for 3 seconds.','Lower slowly. Ribs stay down.'],
+      how:'Same bridge, no band. Push the knees out on your own and hold the top a little longer.',
+      why:'The band adds a sideways push for the side glutes. Pressing the knees out yourself and pausing at the top keeps the glutes working without it.',
+      props:[] },
+  ],
+  latwalk: [
+    { k:'noband', n:'Lateral Squat Walk', eq:'', src:'coach', add:[], noBand:true, reps:'10 steps each way', load:'Bodyweight.',
+      cues:['Sit into a half squat, chest up, toes forward.','Step sideways and stay low the whole time.','Push the knees out. Do not let them cave in.','10 steps one way, 10 back.'],
+      how:'Same side steps in a half squat, no band. Stay low and slow.',
+      why:'Staying in the squat keeps the side glutes and thighs working. It is a little easier than with a band, so slow it down.',
+      props:[] },
+  ],
+  monsterwalk: [
+    { k:'noband', n:'Low Squat Walk', eq:'', src:'coach', add:[], noBand:true, reps:'10 steps forward, 10 back', load:'Bodyweight.',
+      cues:['Half squat, chest up.','Step forward and out on a diagonal.','Stay low the whole time and push the knees out.','Walk back the same way.'],
+      how:'Same diagonal steps in a half squat, no band.',
+      why:'Keeps the glutes and quads working through the warm-up. Go slower to make up for the missing band.',
+      props:[] },
+  ],
 };
 function varsFor(id){ return (VARS[id] || []).filter(v => !v.eq || v.eq.split('|').some(e => S.settings.equip[e])); }
+/* no booty band? use the no-band version automatically */
+function autoVar(id){ return !S.settings.equip.loop && (VARS[id] || []).some(v => v.noBand) ? 'noband' : null; }
+const hasNoBand = id => (VARS[id] || []).some(v => v.noBand);
 function varOf(id, k){ return k ? (VARS[id] || []).find(v => v.k === k) : null; }
 /* exercise as it should be shown with a variation applied */
 function withVar(ex, k){
   const v = varOf(ex.id, k); if (!v) return ex;
   const m = [...ex.m]; (v.add || []).forEach(a => { if (!m.includes(a)) m.push(a); });
-  return { ...ex, n:v.n, m, props: v.props || ex.props, _v:v };
+  const o = { ...ex, n:v.n, m, props: v.props || ex.props, _v:v };
+  if (v.cues) o.cues = v.cues; if (v.reps) o.reps = v.reps; if (v.load) o.load = v.load; if (v.noBand) o.eq = ex.eq.filter(r => r !== 'loop');
+  return o;
 }
 
 /* ---------- Difficulty levels ----------
@@ -1734,7 +1760,8 @@ if (!S.v2){ if (+S.settings.restSec === 45) S.settings.restSec = 30; S.settings.
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const fmt = s => Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const shuffle = a => { a = [...a]; for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
-const available = ex => ex.eq.every(req => req.split('|').some(e => S.settings.equip[e]));
+const available = ex => ex.eq.every(req => req.split('|').some(e => S.settings.equip[e]) || (req === 'loop' && typeof hasNoBand === 'function' && hasNoBand(ex.id)));
+const EXV = id => withVar(EX[id], autoVar(id));
 function zone2(){
   const age = +S.settings.age, rest = +S.settings.rest;
   if (!age) return null;
@@ -2026,9 +2053,9 @@ function renderWorkout(){
     </div>
     <button class="btn primary big" id="finish">Finish workout</button>`;
   Anim.clear();
-  $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), withVar(EX[w.items[i].id], w.items[i].v)); });
+  $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), withVar(EX[w.items[i].id], w.items[i].v || autoVar(w.items[i].id))); });
   if (w.z2) mountFigure($('#z2fig'), EX[w.z2.id]);
-  $$('.blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
+  $$('.blk-row').forEach(r => mountFigure($('svg.fig', r), EXV(r.dataset.id)));
   $$('.blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
   $$('.blk-row .chk').forEach(b => b.onclick = () => { const r = b.closest('.blk-row'), blk = S.current[r.dataset.b], k = +r.dataset.k; blk.done[k] = !blk.done[k]; save(); renderWorkout(); });
   $$('.blk-go').forEach(b => b.onclick = () => startCoach(b.dataset.b === 'cool' ? 'cool' : null));
@@ -2064,7 +2091,7 @@ function renderWorkout(){
 }
 function holdSec(ex){ const m = String(ex.reps).match(/(\d+)\s*(?:to\s*(\d+)\s*)?sec/); return m ? +(m[1]) : 30; }
 function card(it, i){
-  const ex = withVar(EX[it.id], it.v), all = it.done.every(Boolean), wt = S.weights[ex.id];
+  const ex = withVar(EX[it.id], it.v || autoVar(it.id)), all = it.done.every(Boolean), wt = S.weights[ex.id];
   return `<article class="ex-card ${all?'done':''}" data-i="${i}">
     <button class="open" aria-label="Open ${esc(ex.n)}"><svg class="fig"></svg></button>
     <div class="ex-body">
@@ -2096,7 +2123,7 @@ function blockCard(b, blk){
   return `<article class="blk ${b} ${all?'done':''}">
     <div class="blk-head"><div><span class="tag ${b==='warm'?'warm':'cool'}">${b==='warm'?'Warm-up':'Cool-down'}</span><h4>${b==='warm'?'Get loose':'Stretch it out'} · ${mins} min</h4></div>
     <button class="btn ${all?'':'primary'} blk-go" data-b="${b}">${all ? 'Done ✓' : '▶ Guide me'}</button></div>
-    ${blk.ids.map((id, k) => { const e = EX[id]; return `<div class="blk-row ${blk.done[k]?'on':''}" data-b="${b}" data-k="${k}" data-id="${id}">
+    ${blk.ids.map((id, k) => { const e = EXV(id); return `<div class="blk-row ${blk.done[k]?'on':''}" data-b="${b}" data-k="${k}" data-id="${id}">
       <button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button>
       <button class="bn txt"><b>${esc(e.n)}</b><span>${esc(e.reps)}${e.eq.includes('loop') ? ' · booty band' : ''}</span></button>
       <button class="chk" aria-label="Mark done">${blk.done[k]?'✓':''}</button></div>`; }).join('')}
@@ -2106,7 +2133,7 @@ let guideInt = null;
 function guided(b){
   const blk = S.current[b]; let i = blk.done.findIndex(d => !d); if (i < 0) i = 0;
   const show = () => {
-    const e = EX[blk.ids[i]]; let left = e.time || 60; const total = left;
+    const e = EXV(blk.ids[i]); let left = e.time || 60; const total = left;
     sheet(`<div class="kicker">${b==='warm'?'Warm-up':'Cool-down'} · ${i+1} of ${blk.ids.length}</div><div class="d-fig"><svg class="fig" id="gfig"></svg></div>
       <h3>${esc(e.n)}</h3><div class="dose">${esc(e.reps)}</div><div class="g-t" id="gt">${fmt(left)}</div><div class="bar"><i id="gbar" style="width:100%"></i></div>
       <p class="small muted" id="gside">${e.side ? 'Switch sides at the halfway beep.' : esc(e.cues[0])}</p>
@@ -2648,7 +2675,7 @@ function routineEditor(idx){
 /* ---------- DETAIL ---------- */
 function openDetail(i, exId, pv){
   const it = i != null && S.current ? S.current.items[i] : null; const base = EX[exId || it.id];
-  const vk = pv !== undefined ? pv : (it ? it.v || null : null), ex = withVar(base, vk), vs = varsFor(base.id), v = ex._v;
+  const vk = pv !== undefined ? pv : (it ? it.v || autoVar(base.id) : autoVar(base.id)), ex = withVar(base, vk), vs = varsFor(base.id), v = ex._v;
   const q = encodeURIComponent(ex.n + ' exercise proper form');
   sheet(`
     <div class="d-fig"><svg class="fig" id="dfig"></svg></div>
@@ -2796,7 +2823,7 @@ function repText(ex){ return ex.hold ? `${holdSec(ex)} sec hold${ex.side ? ' eac
 
 function coachSteps(w){
   const st = [];
-  const timed = (blk, k) => { const ex = EX[w[blk].ids[k]]; st.push({ kind:'prep', ex, sec: st.length ? 5 : 10, blk }); st.push({ kind:'timed', ex, sec: ex.time || 60, blk, k }); };
+  const timed = (blk, k) => { const ex = EXV(w[blk].ids[k]); st.push({ kind:'prep', ex, sec: st.length ? 5 : 10, blk }); st.push({ kind:'timed', ex, sec: ex.time || 60, blk, k }); };
   if (w.warm) w.warm.ids.forEach((id, k) => { if (!w.warm.done[k]) timed('warm', k); });
   if (S.settings.coachOrder === 'circuit'){
     /* Circuit: one set of each exercise, then repeat. Short moves between exercises, a full rest after each round.
@@ -2805,7 +2832,7 @@ function coachSteps(w){
     for (let r = 0; r < rounds; r++){
       const todo = w.items.map((it, i) => ({ it, i })).filter(o => o.it.done.length > r && !o.it.done[r]);
       todo.forEach((o, n) => {
-        const ex = withVar(EX[o.it.id], o.it.v), last = st[st.length - 1];
+        const ex = withVar(EX[o.it.id], o.it.v || autoVar(o.it.id)), last = st[st.length - 1];
         if (!last || last.kind !== 'rest') st.push({ kind:'prep', ex, sec: st.length ? 15 : 10 });
         st.push({ kind:'set', ex, i:o.i, k:r, sec: setSec(ex), of: o.it.done.length, round:r+1, rounds });
         const roundEnd = n === todo.length - 1;
@@ -2813,7 +2840,7 @@ function coachSteps(w){
       });
     }
   } else w.items.forEach((it, i) => {
-    const ex = withVar(EX[it.id], it.v);
+    const ex = withVar(EX[it.id], it.v || autoVar(it.id));
     it.done.forEach((d, k) => {
       if (d) return;
       const last = st[st.length - 1];
