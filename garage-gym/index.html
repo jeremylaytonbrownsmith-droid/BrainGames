@@ -276,6 +276,25 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .of-msg.sum{ top:50%; transform:translateY(-50%); align-items:center; text-align:center; padding:18px; }
 .of-score{ font:700 72px Oswald, sans-serif; line-height:1; } .of-score small{ font-size:28px; opacity:.6; }
 .of-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; width:100%; } .of-stats div{ display:flex; flex-direction:column; font-size:12px; opacity:.85; } .of-stats b{ font-size:20px; }
+.of-hud{ display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; margin:8px -4px 0; padding:6px 10px; border-radius:12px; background:linear-gradient(180deg,#232a36,#151a22); border:1px solid #2e3746; font:600 12px Inter, sans-serif; }
+.hud-rk{ display:flex; align-items:center; gap:6px; font:700 13px Oswald, sans-serif; letter-spacing:.06em; text-transform:uppercase; } .hud-pl{ font:600 12px Oswald, sans-serif; letter-spacing:.12em; opacity:.8; } .hud-pl b{ font-size:15px; color:#fff; }
+.hud-sc{ display:flex; align-items:center; justify-content:flex-end; gap:8px; } .hud-sc b{ font:700 20px Oswald, sans-serif; color:#ffd21a; min-width:52px; text-align:right; font-variant-numeric:tabular-nums; }
+.hud-st{ display:inline-flex; align-items:center; gap:2px; font:700 13px Oswald, sans-serif; opacity:.35; } .hud-st .ic{ width:15px; height:15px; } .hud-st.on{ opacity:1; color:#ff8a3a; }
+.of-pop{ position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; animation:ofpop 1.6s ease-out forwards; text-shadow:0 2px 12px rgba(0,0,0,.8); z-index:3; }
+.of-pop b{ display:block; font:700 56px Oswald, sans-serif; line-height:1; } .of-pop span{ display:block; font:700 13px Inter, sans-serif; letter-spacing:.1em; text-transform:uppercase; margin-top:4px; }
+.of-pop.good b{ color:#ffd21a; } .of-pop.bad b{ color:#ff6a5a; } .of-pop.bad span{ color:#ffb3a8; }
+@keyframes ofpop{ 0%{ opacity:0; transform:translate(-50%,-30%) scale(.6); } 15%{ opacity:1; transform:translate(-50%,-50%) scale(1.1); } 25%{ transform:translate(-50%,-50%) scale(1); } 75%{ opacity:1; } 100%{ opacity:0; transform:translate(-50%,-95%) scale(1); } }
+.of-cv.fl-good{ animation:flg .7s ease-out; } .of-cv.fl-bad{ animation:flb .7s ease-out; }
+@keyframes flg{ 0%{ box-shadow:inset 0 0 0 0 rgba(111,227,154,0); } 25%{ box-shadow:inset 0 0 40px 6px rgba(111,227,154,.75); } 100%{ box-shadow:inset 0 0 0 0 rgba(111,227,154,0); } }
+@keyframes flb{ 0%{ box-shadow:inset 0 0 0 0 rgba(255,106,90,0); } 25%{ box-shadow:inset 0 0 40px 6px rgba(255,106,90,.75); } 100%{ box-shadow:inset 0 0 0 0 rgba(255,106,90,0); } }
+.of-rk{ display:flex; align-items:center; gap:10px; width:100%; margin-top:12px; text-align:left; } .of-rkbar{ flex:1; min-width:0; }
+.of-rkt{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; } .of-rkt b{ font:700 16px Oswald, sans-serif !important; letter-spacing:.06em; text-transform:uppercase; } .of-rkt span{ font-size:12px; opacity:.75; }
+.of-bar{ height:8px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:5px; } .of-bar i{ display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,#ffd21a,#ff8a3a); transition:width 1.1s cubic-bezier(.2,.8,.2,1); }
+.of-rkl{ display:flex; justify-content:space-between; margin-top:6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; } .of-rkl span{ opacity:.35; } .of-rkl span.on{ opacity:.95; color:#ffd21a; }
+.card-rk{ margin:6px 0 10px; padding:12px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); }
+.of-up > div{ display:flex; flex-direction:column; } .of-up{ display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,rgba(255,210,26,.18),rgba(255,138,58,.08)); animation:ofup .6s ease-out; text-align:left; } .of-up b{ font:700 26px Oswald, sans-serif !important; color:#ffd21a; text-transform:uppercase; }
+@keyframes ofup{ 0%{ transform:scale(.7); opacity:0; } 60%{ transform:scale(1.06); opacity:1; } 100%{ transform:scale(1); } }
+.rbadge{ flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .of-help{ font-size:14px; text-align:center; opacity:.9; margin:0 0 10px; min-height:2.6em; }
 .of-key{ display:inline-flex; gap:10px; align-items:center; font-size:12px; opacity:.85; margin-top:4px; } .of-key i{ display:inline-block; width:16px; height:3px; border-radius:2px; } .of-key .k1{ background:#5ea0ff; } .of-key .k2{ background:#ffd21a; } .of-key .k3{ background:#fff; }
 .of-bot{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -5587,6 +5606,44 @@ const OFF_LV = {
 };
 const OFS = { plays:[], idx:0, res:[], raf:0, t:0, phase:'idle', t0:0, answerAt:0, view:'line' };
 const rnd = (a, b) => a + Math.random() * (b - a);
+/* career ranks, earned with points from every set */
+const RANKS = [
+  { n:'Grassroots', xp:0,     c:'#3fbf6a', c2:'#1f7a40' },
+  { n:'Regional',   xp:4000,  c:'#d08a4e', c2:'#8a4f22' },
+  { n:'National',   xp:12000, c:'#c9d2dc', c2:'#7a8796' },
+  { n:'PRO',        xp:30000, c:'#ffcf3a', c2:'#b8860b' },
+  { n:'FIFA',       xp:60000, c:'#b98cff', c2:'#5a2fb0' },
+];
+const LVM = { 1:1, 2:1.5, 3:2 };
+function rankOf(xp){ let i = 0; RANKS.forEach((r, k) => { if (xp >= r.xp) i = k; }); const nx = RANKS[i + 1]; return { i, r: RANKS[i], next: nx, pct: nx ? (xp - RANKS[i].xp) / (nx.xp - RANKS[i].xp) : 1 }; }
+function rankBadge(i, size = 36){
+  const R = RANKS[i], star = (cx, cy, r) => Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; return `${(cx + rr * Math.cos(a)).toFixed(2)},${(cy + rr * Math.sin(a)).toFixed(2)}`; }).join(' ');
+  const stars = Array.from({ length: i + 1 }, (_, k) => `<polygon points="${star(18 + (k - i / 2) * 5.4, 29, 2.4)}" fill="#fff"/>`).join('');
+  return `<svg class="rbadge" viewBox="0 0 36 40" width="${size}" height="${size * 40 / 36}" aria-hidden="true"><defs><linearGradient id="rb${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${R.c}"/><stop offset="1" stop-color="${R.c2}"/></linearGradient></defs><path d="M18 1.5 33 7v12c0 9.5-6.4 16.6-15 19.5C9.4 35.6 3 28.5 3 19V7z" fill="url(#rb${i})" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/><path d="M18 5.5 29.5 9.8V19c0 7.4-4.8 13-11.5 15.5C11.3 32 6.5 26.4 6.5 19V9.8z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><path d="M11 16.5h14M18 9.5v14" stroke="rgba(255,255,255,.0)"/><path d="M12.5 21.5 18 12l5.5 9.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M18 12v-2.5l4 1.3-4 1.2" fill="#fff"/>${stars}</svg>`;
+}
+/* points for one call: right calls score, faster and tighter calls score more, streaks multiply */
+function offPoints(r, Q, L, streak){
+  if (!r.ok) return { pts:0, tags:[] };
+  const tags = [], speed = Math.round(Math.max(0, Math.min(1, (1.8 - r.rt) / 1.4)) * 50), tight = Q.kind !== 'vis' && Q.kind !== 'law' && Q.margin != null && Math.abs(Q.margin) < .5 ? 50 : 0;
+  if (speed >= 30) tags.push('Fast'); if (tight) tags.push(Q.margin < 1e-6 ? 'Level call' : 'Tight call');
+  const mult = 1 + Math.min(streak, 5) * .1; if (streak >= 2) tags.push(`Streak x${mult.toFixed(1)}`);
+  return { pts: Math.round((100 + speed + tight) * LVM[L] * mult), tags };
+}
+function offHud(){
+  const h = $('#ofHud'); if (!h) return; const st = offState(), rk = rankOf((st.xp || 0) + OFS.score);
+  h.innerHTML = `<div class="hud-rk">${rankBadge(rk.i, 22)}<span>${rk.r.n}</span></div><div class="hud-pl">PLAY <b>${Math.min(OFS.idx + 1, OFS.plays.length)}</b>/${OFS.plays.length}</div><div class="hud-sc"><span class="hud-st ${OFS.streak >= 2 ? 'on' : ''}">${ic('flame')}${OFS.streak}</span><b id="ofSc">${OFS.score.toLocaleString()}</b></div>`;
+}
+function offPop(total, tags, ok, lost){
+  const box = $('#ofC').parentElement, d = document.createElement('div');
+  d.className = 'of-pop ' + (ok ? 'good' : 'bad');
+  d.innerHTML = ok ? `<b>+${total}</b>${tags.length ? `<span>${tags.join(' · ')}</span>` : ''}` : `<b>0</b><span>${lost ? 'Streak lost' : 'No points'}</span>`;
+  box.appendChild(d); box.classList.remove('fl-good', 'fl-bad'); void box.offsetWidth; box.classList.add(ok ? 'fl-good' : 'fl-bad');
+  setTimeout(() => d.remove(), 1700);
+  // count the score up
+  const el = $('#ofSc'), from = OFS.score - total, t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / 600); if (el) el.textContent = Math.round(from + total * k).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+  if (total) requestAnimationFrame(step);
+}
 
 function offState(){ S.offside = S.offside || { level:3, view:'line', sessions:[] }; return S.offside; }
 
@@ -5802,6 +5859,7 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
   const Z = pose(spd, ph, dir), P = v => ({ x: sx + v.x * s, y: sy - v.y * s });
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, .45 * s); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(sx + .08 * s, sy, .45 * s, .1 * s, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.09)'; [-1, 1].forEach(sd => { ctx.beginPath(); ctx.ellipse(sx + sd * .55 * s, sy + .04 * s, .7 * s, .07 * s, sd * .12, 0, 7); ctx.fill(); });
   const hip = P(Z.hip), sh = P(Z.sh);
   const leg = (k, shade) => {
     const g = Z.legs[k], kn = P(g.kn), ft = P(g.ft), toe = P(g.toe), heel = P(g.heel);
@@ -5874,6 +5932,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   ln(-34, 0, 34, 0); ln(-34, -5, -34, 80); ln(34, -5, 34, 80);
   ln(-20.16, 16.5, 20.16, 16.5); ln(-20.16, 0, -20.16, 16.5); ln(20.16, 0, 20.16, 16.5);
   ln(-9.16, 5.5, 9.16, 5.5); ln(-9.16, 0, -9.16, 5.5); ln(9.16, 0, 9.16, 5.5);
+  { ctx.lineWidth = Math.max(1, .12 * pr(0, 18).s); ctx.beginPath(); for (let k = 0; k <= 24; k++){ const th = (36.87 + k * (106.26 / 24)) * Math.PI / 180, q = pr(9.15 * Math.cos(th), 11 + 9.15 * Math.sin(th)); k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
   { const c = pr(0, 11); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(c.x, c.y, .2 * c.s, .08 * c.s, 0, 0, 7); ctx.fill(); }
   // goal with net
   { const P1 = [pr(-3.66, 0, 0), pr(-3.66, 0, 2.44), pr(3.66, 0, 2.44), pr(3.66, 0, 0)], back = [pr(-3.66, -2, 0), pr(-3.66, -1.6, 2.2), pr(3.66, -1.6, 2.2), pr(3.66, -2, 0)];
@@ -5881,7 +5940,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
     for (let k = 0; k <= 8; k++){ const x = -3.66 + k * 7.32 / 8, a = pr(x, 0, 2.44), b = pr(x, -1.6, 2.2), c = pr(x, -2, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }
     for (let k = 0; k <= 4; k++){ const z = k * 2.44 / 4, a = pr(-3.66, -1.8, z), b = pr(3.66, -1.8, z); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, .12 * P1[1].s); ctx.beginPath(); ctx.moveTo(P1[0].x, P1[0].y); ctx.lineTo(P1[1].x, P1[1].y); ctx.lineTo(P1[2].x, P1[2].y); ctx.lineTo(P1[3].x, P1[3].y); ctx.stroke(); }
-  if (o.lines) offLines(ctx, P, pr);
+  if (o.lines) offLines(ctx, P, pr, o.lineK);
   if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const all = [];
   const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : kit, sp: pspd(p, t), dir: pdir(p, t) }); };
@@ -5890,6 +5949,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
+  { const vg = ctx.createRadialGradient(w / 2, h * .55, Math.min(w, h) * .35, w / 2, h * .55, Math.max(w, h) * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h); }
   if (o.lines && P.kind !== 'vis' && P.dPart && P.aPart) zoomInset(ctx, w, h, P, pr);
 }
 /* magnified view of the two deciding players, drawn in the empty foreground */
@@ -5931,7 +5991,7 @@ function drawTop(ctx, w, h, P, t, o, hide){
   ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 9.15 * sc, Math.PI * .2, Math.PI * .8); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 2, 0, 7); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(pr(-3.66, -2).x, pr(0, -2).y, 7.32 * sc, 2 * sc); ctx.strokeStyle = '#fff'; ctx.strokeRect(pr(-3.66, -2).x, pr(0, -2).y, 7.32 * sc, 2 * sc);
-  if (o.lines) offLines(ctx, P, pr);
+  if (o.lines) offLines(ctx, P, pr, o.lineK);
   if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const top = (p, kit, isRec) => {
     const q = at(p, t), s = pr(q.x, q.y), k = isRec && o.lines ? KIT.rec : kit, v = vel(p, t), ang = Math.hypot(v.vx, v.vy) > .3 ? Math.atan2(v.vy, v.vx) : Math.atan2(p.vy || -1, p.vx), r = .42 * sc;
@@ -5947,23 +6007,28 @@ function drawTop(ctx, w, h, P, t, o, hide){
   P.atts.forEach(a => top(a, KIT.att, a === P.rec)); top(P.passer, KIT.att);
   offBall(ctx, P, t, pr, false);
 }
-function offBall(ctx, P, t, pr, persp){
+function ballAt(P, t){
   let b;
   if (t < 0) { const p = at(P.passer, t); b = { x: p.x + .5, y: p.y - .5 }; }
   else if (P.bk){ const K = P.bk; let j = 0; while (j < K.length - 2 && t > K[j + 1].t) j++; const a = K[j], c = K[j + 1], k = Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))); b = { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k }; }
   else if (P.kind === 'vis'){ const p0 = { x: P.los.x2, y: P.los.y2 }, k = Math.min(1, t / .8); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; if (k >= 1){ const n = Math.min(1, (t - .8) / .3); b = { x: P.target.x, y: -1.6 * n }; } }
   else if (P.two && t >= P.two.t2){ const T = P.two, k = Math.min(1, (t - T.t2) / .6), e = 1 - Math.pow(1 - k, 1.6); b = { x: T.ball.x + (T.target.x - T.ball.x) * e, y: T.ball.y + (T.target.y - T.ball.y) * e }; if (k >= 1){ const r = at(T.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
   else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); const e = 1 - Math.pow(1 - k, 1.6); b = { x: p0.x + (P.target.x - p0.x) * e, y: p0.y + (P.target.y - p0.y) * e }; if (k >= 1){ const r = at(P.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
+  return b;
+}
+function offBall(ctx, P, t, pr, persp){
+  const b = ballAt(P, t);
+  if (t > 0) for (let k = 5; k >= 1; k--){ const q = ballAt(P, t - k * .03); if (Math.hypot(q.x - b.x, q.y - b.y) < .25 * k) continue; const g = pr(q.x, q.y), rr = Math.max(1.6, .11 * g.s * (persp ? 1 : 2.2)); ctx.fillStyle = `rgba(255,255,255,${.22 - k * .035})`; ctx.beginPath(); ctx.arc(g.x, g.y - (persp ? rr : 0), rr, 0, 7); ctx.fill(); }
   const s = pr(b.x, b.y), r = Math.max(2.2, .13 * s.s * (persp ? 1 : 2.2));
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x, s.y + (persp ? 0 : 2), r, r * .45, 0, 0, 7); ctx.fill();
   const cy = s.y - (persp ? r : 0);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .8; ctx.stroke();
   ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(s.x + r * .2, cy - r * .1, r * .35, 0, 7); ctx.fill();
 }
-function offLines(ctx, P, pr){
+function offLines(ctx, P, pr, k = 1){
   // lines run across the part of the pitch around the two players, not the whole width
   const xs = P.dPart && P.aPart ? [Math.max(-34, Math.min(P.dPart.x, P.aPart.x) - 9), Math.min(34, Math.max(P.dPart.x, P.aPart.x) + 9)] : [-34, 34];
-  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(xs[0], y), b = pr(xs[1], y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
+  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(xs[1], y), b = pr(xs[1] + (xs[0] - xs[1]) * k, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); if (k < 1){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(b.x, b.y, 3.5, 0, 7); ctx.fill(); } };
   if (P.kind === 'vis'){ const a = pr(P.los.x1, P.los.y1), b = pr(P.los.x2, P.los.y2); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); seg(P.yD, '#5ea0ff', [8, 5]); return; }
   seg(P.yD, '#5ea0ff', [8, 5]); seg(P.aPart.y, '#ffd21a', [3, 4]);
 }
@@ -5976,12 +6041,13 @@ function markParts(ctx, P, pr){
 /* ---- session ---- */
 function openOffside(){
   const st = offState(), L = st.level;
-  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.view = st.view || 'line';
+  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.score = 0; OFS.streak = 0; OFS.bestStreak = 0; OFS.view = st.view || 'line';
   const el = $('#off'); el.hidden = false; document.body.classList.add('fs-open'); audioUnlock();
   el.innerHTML = `
     <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
       <div class="fs-title">OFFSIDE TRAINER<small id="ofN"></small></div>
       <button class="fs-snd ${soundOn()?'on':''}" id="ofSnd" aria-label="Sound">${sndIc()}</button></div>
+    <div class="of-hud" id="ofHud"></div>
     <div class="of-cv"><canvas id="ofC"></canvas><div class="of-msg" id="ofMsg"></div></div>
     <p class="of-help" id="ofHelp">Judge the receiver's position at the moment of the pass.</p>
     <div class="of-bot" id="ofBot"></div>`;
@@ -5997,7 +6063,7 @@ function playOne(){
   { const ag = $('#ofAgain'); if (ag) ag.remove(); }
   const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = OFS.view, two = !!P.two;
   $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name} · ${P.n} v ${P.n}${two ? ' · 2 touches' : ''}`;
-  $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
+  $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = ''; offHud();
   $('#ofHelp').textContent = P.help ? P.help : vis ? 'A shot is coming. Is there an offside offence, or does the goal stand?'
     : two ? 'Two passes on this play. Judge each one as if play went on.' : 'Watch the pass. Where was the receiver when the ball was played?';
   const btns = k => `<button class="of-b flag" id="ofFlag" disabled>${ic('flag')} Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? (P.onLabel || 'Goal stands') : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
@@ -6010,7 +6076,11 @@ function playOne(){
     if (calls.length < (two ? 2 : 1)){ $('#ofBot').innerHTML = btns(2); bind(); enable(); if (stopped) $('#ofHelp').textContent = 'Now pass 2.'; return; }
     cancelAnimationFrame(OFS.raf); const ag = $('#ofAgain'); if (ag) ag.remove();
     const res = calls.map((c, i) => { const truth = i ? P.two.off : P.off, ok = c.flag === truth; return { ok, kind: ok ? 'ok' : (c.flag ? 'flag' : 'miss'), rt: c.rt }; });
-    res.forEach(r => OFS.res.push(r));
+    let total = 0, tags = [], lost = false;
+    res.forEach((r, i) => { const Q = i ? { kind:P.kind, margin:P.two.margin } : P, pt = offPoints(r, Q, P.L, OFS.streak);
+      if (r.ok){ OFS.streak++; OFS.bestStreak = Math.max(OFS.bestStreak, OFS.streak); } else { if (OFS.streak >= 2) lost = true; OFS.streak = 0; }
+      r.pts = pt.pts; total += pt.pts; pt.tags.forEach(t => { if (!tags.includes(t)) tags.push(t); }); OFS.res.push(r); });
+    OFS.score += total; offHud(); offPop(total, tags, res.some(r => r.ok), lost);
     feedback(P, res);
   };
   const bind = () => { $('#ofFlag').onclick = () => answer(true); $('#ofOn').onclick = () => answer(false); };
@@ -6064,7 +6134,9 @@ function feedback(P, res){
   const views = [P].concat(two ? [{ ...secondView(P), off: P.two.off, margin: P.two.margin, tie: P.two.tie, hand: P.two.hand }] : []);
   const show = k => {
     const Q = views[k], t = k ? P.two.t2 : 0, r = res[k], ex = explain(Q, r.kind, r.rt, vis, k);
-    offDraw(cv, k ? Q : P, t, { view:pv, lines:true, camY:Q.yD });
+    cancelAnimationFrame(OFS.raf); const t0 = performance.now();
+    const sweep = now => { const lk = Math.min(1, (now - t0) / 450); offDraw(cv, k ? Q : P, t, { view:pv, lines:true, lineK: 1 - Math.pow(1 - lk, 3), camY:Q.yD }); if (lk < 1) OFS.raf = requestAnimationFrame(sweep); };
+    OFS.raf = requestAnimationFrame(sweep);
     const head = r.ok ? '✓ Correct' : r.kind === 'flag' ? '✗ Flag error' : '✗ Missed offside';
     const tally = two ? `<em>${res.filter(x => x.ok).length} of 2 right</em>` : '';
     $('#ofMsg').className = 'of-msg show ' + (r.ok ? 'good' : 'bad') + (pv === 'top' ? ' low' : '');
@@ -6088,15 +6160,24 @@ function replay(P){
 function offSummary(){
   const r = OFS.res, n = r.length, ok = r.filter(x => x.ok).length, fe = r.filter(x => x.kind === 'flag').length, me = r.filter(x => x.kind === 'miss').length;
   const rt = r.reduce((a, x) => a + x.rt, 0) / n, st = offState(), L = OFS.plays[0].L;
-  st.sessions.push({ date:today(), level:L, view:OFS.view, n, ok, fe, me, rt:+rt.toFixed(2) }); save();
+  const xp0 = st.xp || 0, before = rankOf(xp0); st.xp = xp0 + OFS.score; const after = rankOf(st.xp), newBest = OFS.score > (st.best || 0); if (newBest) st.best = OFS.score;
+  st.sessions.push({ date:today(), level:L, view:OFS.view, n, ok, fe, me, rt:+rt.toFixed(2), score:OFS.score, streak:OFS.bestStreak }); save();
   const tip = fe > me ? 'Most of your misses were flags on onside players. That is the flash-lag effect. Expert assistants learn to wait a beat and trust the line.'
     : me > fe ? 'Most of your misses were late offsides. Get square to the line before the pass and watch the kick.' : n === ok ? 'Perfect set. Try more plays or switch views.' : 'Your misses were split evenly. Keep training; feedback is what improves accuracy.';
-  $('#ofN').textContent = 'Results';
+  const up = after.i > before.i;
+  $('#ofN').textContent = 'Results'; offHud();
   $('#ofMsg').className = 'of-msg show sum';
-  $('#ofMsg').innerHTML = `<div class="of-score">${ok}<small>/${n}</small></div><div class="of-stats"><div><b>${fe}</b>flag errors</div><div><b>${me}</b>missed offsides</div><div><b>${rt.toFixed(2)} s</b>avg decision</div></div>`;
+  $('#ofMsg').innerHTML = `${up ? `<div class="of-up">${rankBadge(after.i, 54)}<div><em>Promoted</em><b>${after.r.n}</b></div></div>` : ''}
+    <em>Set score${newBest ? ' · New best' : ''}</em><div class="of-score">${OFS.score.toLocaleString()}</div>
+    <div class="of-stats"><div><b>${ok}/${n}</b>right</div><div><b>${OFS.bestStreak}</b>best streak</div><div><b>${rt.toFixed(2)} s</b>avg call</div></div>
+    <div class="of-stats"><div><b>${fe}</b>flag errors</div><div><b>${me}</b>missed offsides</div><div><b>${(st.best || 0).toLocaleString()}</b>best set</div></div>
+    <div class="of-rk">${rankBadge(after.i, 26)}<div class="of-rkbar"><div class="of-rkt"><b>${after.r.n}</b><span>${after.next ? `${(after.next.xp - st.xp).toLocaleString()} to ${after.next.n}` : 'Top rank'}</span></div><div class="of-bar"><i style="width:${Math.round(rankOf(xp0).i === after.i ? rankOf(xp0).pct * 100 : 0)}%"></i></div></div></div>`;
+  requestAnimationFrame(() => setTimeout(() => { const b = $('.of-bar i'); if (b) b.style.width = Math.round(after.pct * 100) + '%'; }, 60));
+  if (up && soundOn()){ try { audioUnlock(); const t = audioCtx.currentTime + .05; [523, 659, 784, 1047].forEach((f, k) => tone(f, t + k * .12, .22, .3, 'triangle')); } catch(e){} }
   $('#ofHelp').textContent = tip;
-  $('#ofBot').innerHTML = `<button class="of-b ghost" id="ofDone">Done</button><button class="of-b go" id="ofAgain">Go again</button>`;
-  $('#ofDone').onclick = closeOffside; $('#ofAgain').onclick = () => { closeOffside(); openOffside(); };
+  { const ag = $('#ofAgain'); if (ag) ag.remove(); }
+  $('#ofBot').innerHTML = `<button class="of-b ghost" id="ofDone">Done</button><button class="of-b go" id="ofGoAgain">Go again</button>`;
+  $('#ofDone').onclick = closeOffside; $('#ofGoAgain').onclick = () => { closeOffside(); openOffside(); };
 }
 
 /* ---- section on the Test tab ---- */
@@ -6106,12 +6187,13 @@ function offsideSection(){
   return `<section class="card offcard">
       <div class="kicker red">Decision training</div>
       <h2>Offside Trainer</h2>
-      <p class="muted">10 plays per set, half offside and half onside, mixed up. Plays start 2 v 2 and build to 3 v 3 and 4 v 4. The runners keep going after the pass, then you call it. Hard sets use tight margins, fast runners and a line stepping up, then hide the play.</p>
+      ${(() => { const rk = rankOf(st.xp || 0); return `<div class="of-rk card-rk">${rankBadge(rk.i, 40)}<div class="of-rkbar"><div class="of-rkt"><b>${rk.r.n}</b><span>${rk.next ? `${((rk.next.xp) - (st.xp || 0)).toLocaleString()} pts to ${rk.next.n}` : 'Top rank'}</span></div><div class="of-bar"><i style="width:${Math.round(rk.pct * 100)}%"></i></div><div class="of-rkl">${RANKS.map((r, k) => `<span class="${k <= rk.i ? 'on' : ''}">${r.n}</span>`).join('')}</div></div></div>${st.best ? `<div class="tbest">Best set: <b>${st.best.toLocaleString()}</b> pts</div>` : ''}`; })()}
+      <p class="muted">10 plays per set, half offside and half onside. Right calls score points. Fast calls, tight calls and streaks score more, and Hard counts double. Points build your rank from Grassroots to FIFA.</p>
       <div class="lvl-row"><span class="kicker">Level</span><div class="lvl" id="ofLv">${[1,2,3].map(n => `<button class="${n===st.level?'on':''}" data-l="${n}">${OFF_LV[n].name}</button>`).join('')}</div></div>
       <div class="lvl-row"><span class="kicker">View</span><div class="lvl two" id="ofVw"><button class="${st.view!=='top'?'on':''}" data-w="line">Sideline view</button><button class="${st.view==='top'?'on':''}" data-w="top">Overhead</button></div></div>
       <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
       ${acc != null ? `<div class="tbest">Recent accuracy at ${OFF_LV[st.level].name}: <b>${acc}%</b></div>` : ''}
-      ${ss.length ? `<div class="of-hist">${ss.map(s => `<div><span>${new Date(s.date+'T12:00').toLocaleDateString('default',{month:'short',day:'numeric'})} · ${OFF_LV[s.level].name}</span><b>${s.ok}/${s.n}</b><small>${s.fe} flag · ${s.me} missed</small></div>`).join('')}</div>` : ''}
+      ${ss.length ? `<div class="of-hist">${ss.map(s => `<div><span>${new Date(s.date+'T12:00').toLocaleDateString('default',{month:'short',day:'numeric'})} · ${OFF_LV[s.level].name}</span><b>${s.ok}/${s.n}</b><small>${s.score != null ? s.score.toLocaleString() + ' pts · ' : ''}${s.fe} flag · ${s.me} missed</small></div>`).join('')}</div>` : ''}
     </section>`;
 }
 function bindOffside(){
