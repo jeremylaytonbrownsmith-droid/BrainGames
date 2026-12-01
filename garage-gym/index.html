@@ -16,6 +16,7 @@
 <style>
 :root{ color-scheme:dark; --bg:#14161a; --panel:#1d2026; --panel2:#252931; --line:#2e333c; --text:#eef0f3; --muted:#9aa3ad; --yellow:#ffc21a; --orange:#ff6a3d; --green:#3ddc84; --red:#ff3b3b; --r:16px; }
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html{ min-height:100%; }
 html,body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
 body{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 80px); }
 button{ font:inherit; color:inherit; cursor:pointer; }
@@ -193,6 +194,15 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .buildbar .btn{ box-shadow:0 8px 24px rgba(0,0,0,.5); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .stepper{ display:flex; align-items:center; background:var(--panel2); border:1px solid var(--line); border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
 .stepper button{ background:none; border:0; width:38px; height:44px; font-size:20px; } .stepper span{ min-width:18px; text-align:center; font-weight:700; }
+.vchips{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+.vchip{ background:#1f232a; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; }
+.vchip.on{ background:var(--yellow); color:#111; border-color:var(--yellow); }
+.vbox{ background:#1a1e24; border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:0 0 12px; }
+.vbox p{ margin:4px 0; }
+.vsrc{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:6px; margin-bottom:4px; }
+.vsrc.study{ background:#14361f; color:#6fe39a; } .vsrc.coach{ background:#2b2f37; color:#c4cad4; }
+.mlist .plus{ font-size:11px; color:var(--yellow); font-weight:600; }
+.tag.var{ background:var(--yellow); color:#111; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -290,6 +300,7 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 <div id="rest"><b id="restT">0:45</b><span class="lbl">Rest. Breathe easy.</span><button id="restAdd">+15</button><button id="restSkip">Skip</button><i id="restFill"></i></div>
 <div id="sheet"><div class="sheet-in"><button id="sheetClose" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
 <div id="toast"></div>
+<div id="vpfix" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:100vh;height:100dvh;pointer-events:none;visibility:hidden"></div>
 <div id="fs" class="fs" hidden></div>
 <script>
 /* Garage Gym exercise library.
@@ -978,6 +989,126 @@ const EQUIPMENT = [
   { id:'trx', name:'TRX straps' }, { id:'band', name:'Wall bands' }, { id:'towel', name:'Towel' }, { id:'wall', name:'Open wall' },
   { id:'loop', name:'Booty band (mini loop)' }, { id:'tread', name:'Treadmill' }, { id:'bike', name:'Recumbent bike' },
 ];
+
+/* ---------- Exercise variations ----------
+   src: 'study' = backed by a published study (named in `ev`)
+        'coach' = standard coaching practice; the base exercise is proven, the tweak is not separately tested */
+const VARS = {
+  bss: [
+    { k:'offset', n:'Offset Bulgarian Split Squat', eq:'db|kb', src:'coach', add:['obliq'],
+      how:'Hold one dumbbell or kettlebell in the hand opposite your front leg. Keep your shoulders level.',
+      why:'Your side glute and obliques have to stop the hips and trunk from tipping toward the weight.',
+      ev:'A 2015 study (Stastny) found the side-glute boost from opposite-hand loading in lunges, but not in split squats. Expect mostly a core and balance challenge here.',
+      props:[{type:'bench',x1:6,x2:66,y:120},{type:'kb',at:'ha1'}] },
+    { k:'goblet', n:'Goblet Bulgarian Split Squat', eq:'db|kb', src:'coach', add:[],
+      how:'Hold one weight at your chest with both hands.',
+      why:'Keeps the torso tall and frees your grip when dumbbells get heavy. Good if your grip gives out before your legs.',
+      props:[{type:'bench',x1:6,x2:66,y:120},{type:'kbc',at:'ha1'}] },
+  ],
+  revlunge: [
+    { k:'offset', n:'Offset Reverse Lunge', eq:'db|kb', src:'study', add:['obliq'],
+      how:'Hold one weight in the hand opposite the front (working) leg. Switch hands when you switch legs.',
+      why:'More work for the side glute that keeps the knee from caving in, plus the obliques.',
+      ev:'Stastny 2015: holding the dumbbell in the opposite hand raised side-glute (gluteus medius) activity in lunges. Same-side loading did not.',
+      props:[{type:'kb',at:'ha1'}] },
+    { k:'goblet', n:'Goblet Reverse Lunge', eq:'db|kb', src:'coach', add:[],
+      how:'Hold one weight at your chest with both hands.',
+      why:'Easier to balance and keeps you upright. A good first step before heavier dumbbells.',
+      props:[{type:'kbc',at:'ha1'}] },
+  ],
+  stepup: [
+    { k:'offset', n:'Offset Step-Up', eq:'db|kb', src:'coach', add:['obliq'],
+      how:'Hold one weight in the hand opposite the leg on the bench.',
+      why:'Same idea as the offset lunge: the working-side glute has to keep the pelvis level as you stand up.',
+      props:[{type:'box',x1:110,x2:176,y:128},{type:'kb',at:'ha1'}] },
+  ],
+  slrdl: [
+    { k:'same', n:'Single-Leg RDL, Same-Side Hand', eq:'db|kb', src:'study', add:[],
+      how:'Hold the weight on the same side as your standing leg.',
+      why:'Easier to balance. Use it while you learn the move, then go back to the opposite hand.',
+      ev:'A 2023 study (Mo et al.) found holding the weight in the opposite hand raised glute and back-muscle activity compared with the same hand. The standard version already uses the opposite hand.',
+      props:[{type:'db',at:'ha1'}] },
+    { k:'kick', n:'Kickstand RDL', eq:'db|kb', src:'coach', add:[],
+      how:'Back foot stays down, toes only, just behind the front heel. About 80 percent of your weight on the front leg.',
+      why:'Most of the single-leg benefit with much less balance needed. Lets you go heavier.',
+      props:[{type:'db',at:'ha1'},{type:'db',at:'ha2'}] },
+  ],
+  goblet: [
+    { k:'pause', n:'Pause Goblet Squat', eq:'', src:'coach', add:[],
+      how:'Hold the bottom position for 3 seconds every rep, then drive up.',
+      why:'Removes the bounce so the quads and glutes do all the work. Use a little less weight.' },
+    { k:'heels', n:'Heels-Elevated Goblet Squat', eq:'', src:'coach', add:[],
+      how:'Put your heels on a small plate or a folded towel.',
+      why:'Lets the knees travel farther forward, which puts more of the work on the quads. Helpful if your ankles are stiff.' },
+  ],
+  kbswing: [
+    { k:'single', n:'Single-Arm Kettlebell Swing', eq:'kb', src:'coach', add:['obliq','forearms'],
+      how:'Swing with one hand. Keep the shoulders square and do not let the trunk twist. Switch hands each set.',
+      why:'Adds an anti-twist core challenge and more grip. Use a lighter bell than your two-hand swing.',
+      props:[{type:'kb',at:'ha1'}] },
+  ],
+  rdl: [
+    { k:'kb', n:'Single Kettlebell RDL', eq:'kb', src:'coach', add:['forearms'],
+      how:'Hold one kettlebell by the horns with both hands in front of your thighs.',
+      why:'Same hamstring and glute work if your dumbbells are in use. Heavier bells build grip too.',
+      props:[{type:'kb',at:'ha1'}] },
+    { k:'kick', n:'Kickstand RDL', eq:'db', src:'coach', add:[],
+      how:'Back foot on its toes just behind the front heel, most of the weight on the front leg.',
+      why:'A step toward the single-leg RDL. More load on one hamstring without the balance challenge.' },
+  ],
+  dbbench: [
+    { k:'single', n:'Single-Arm Dumbbell Bench Press', eq:'db', src:'study', add:['obliq'],
+      how:'Press one dumbbell while the other hand rests on your stomach. Do not let your body roll toward the weight.',
+      why:'Your obliques work hard to keep you from rolling off the bench.',
+      ev:'A 2020 study found uneven bench loads raised external oblique activity on both sides.',
+      props:[{type:'bench',x1:24,x2:112,y:124},{type:'db',at:'ha1'}] },
+  ],
+  dbpress: [
+    { k:'standing', n:'Standing Single-Arm Press', eq:'db|kb', src:'study', add:['abs','obliq','lowback'],
+      how:'Stand tall, press one weight overhead. Squeeze the glutes and do not lean away from the weight.',
+      why:'Turns a shoulder exercise into a shoulder and core exercise.',
+      ev:'Saeterbakken and Fimland (2012) found core muscle activity was higher standing than seated, and higher one arm at a time than two.' },
+  ],
+  farmer: [
+    { k:'rack', n:'Kettlebell Rack Carry', eq:'kb', src:'coach', add:['abs','upback'],
+      how:'Hold the bells at your shoulders, elbows tucked, wrists straight. Walk tall.',
+      why:'Moves the challenge from grip to the abs and upper back.' },
+  ],
+  suitcase: [
+    { k:'overhead', n:'Single-Arm Overhead Carry', eq:'kb|db', src:'coach', add:['sdelt','fdelt'],
+      how:'Lock one light weight overhead, biceps by your ear, ribs down. Walk slowly.',
+      why:'Builds shoulder stability along with the core. Start much lighter than your suitcase carry.' },
+  ],
+  sideplank: [
+    { k:'leg', n:'Side Plank with Leg Lift', eq:'', src:'study', add:['glutes'],
+      how:'From a side plank, lift the top leg about a foot and hold it there.',
+      why:'Adds a lot of work for the side glute (gluteus medius) on both legs.',
+      ev:'Boren 2011 tested 18 glute exercises. The side plank with the top leg lifted produced the highest gluteus medius activity of all of them.' },
+  ],
+  pushup: [
+    { k:'incline', n:'Incline Push-Up (Hands on Bench)', eq:'bench', src:'coach', add:[],
+      how:'Hands on the bench, body in one straight line.',
+      why:'Easier version. Use it to finish your reps with good form.' },
+  ],
+  curl: [
+    { k:'alt', n:'Alternating Curl', eq:'db', src:'coach', add:[],
+      how:'Curl one arm at a time, fully lowering before the other arm goes.',
+      why:'Same biceps work. Helps you control each rep and spot a weaker side.' },
+  ],
+  hipthrust: [
+    { k:'band', n:'Hip Thrust with Booty Band', eq:'loop', src:'coach', add:[],
+      how:'Booty band just above the knees. Push the knees out against it the whole time.',
+      why:'Keeps the knees from caving in and adds side-glute work. Research on how much it adds is mixed.' },
+  ],
+};
+function varsFor(id){ return (VARS[id] || []).filter(v => !v.eq || v.eq.split('|').some(e => S.settings.equip[e])); }
+function varOf(id, k){ return k ? (VARS[id] || []).find(v => v.k === k) : null; }
+/* exercise as it should be shown with a variation applied */
+function withVar(ex, k){
+  const v = varOf(ex.id, k); if (!v) return ex;
+  const m = [...ex.m]; (v.add || []).forEach(a => { if (!m.includes(a)) m.push(a); });
+  return { ...ex, n:v.n, m, props: v.props || ex.props, _v:v };
+}
 
 /* Injury tab: common aches and the simple exercises a PT usually starts with.
    General guidance only. items: [exercise id, dose for this problem]. */
@@ -1701,7 +1832,36 @@ function go(v){
   ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings, mom:renderMom, test:renderTest, rehab:renderRehab })[v]();
   $$('.hdr-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0,0);
+  fixVP();
 }
+
+/* ---------- iOS home-screen viewport repair ----------
+   iOS standalone web apps can get stuck with a short viewport after the
+   keyboard closes, which lifts the bottom nav off the bottom edge.
+   Toggling a full-height element forces WebKit to re-measure. */
+const IS_STANDALONE = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+let vpMax = window.innerHeight, vpT = 0;
+function typing(){ const a = document.activeElement; return a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT'); }
+function vpRefresh(){
+  const y = window.scrollY, el = $('#vpfix');
+  if (el){ el.style.display = 'none'; void el.offsetHeight; el.style.display = 'block'; void el.offsetHeight; }
+  const b = document.body; b.style.display = 'none'; void b.offsetHeight; b.style.display = ''; void b.offsetHeight;
+  window.scrollTo(0, y);
+}
+function fixVP(delay = 0){
+  clearTimeout(vpT);
+  vpT = setTimeout(() => {
+    if (typing()) return;
+    if (window.innerHeight > vpMax) vpMax = window.innerHeight;
+    if (window.innerHeight < vpMax - 4) { vpRefresh(); setTimeout(() => { if (!typing() && window.innerHeight < vpMax - 4) vpRefresh(); }, 250); }
+  }, delay);
+}
+window.addEventListener('resize', () => { if (!typing() && window.innerHeight > vpMax) vpMax = window.innerHeight; fixVP(150); });
+window.addEventListener('orientationchange', () => { vpMax = 0; setTimeout(() => { vpMax = window.innerHeight; }, 400); });
+document.addEventListener('focusout', () => fixVP(160));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fixVP(120); });
+window.addEventListener('pageshow', () => fixVP(120));
+if (window.visualViewport) visualViewport.addEventListener('resize', () => fixVP(200));
 
 /* ---------- HOME ---------- */
 let selected = new Set();
@@ -1784,7 +1944,7 @@ function renderWorkout(){
     </div>
     <button class="btn primary big" id="finish">Finish workout</button>`;
   Anim.clear();
-  $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), EX[w.items[i].id]); });
+  $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), withVar(EX[w.items[i].id], w.items[i].v)); });
   if (w.z2) mountFigure($('#z2fig'), EX[w.z2.id]);
   $$('.blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
   $$('.blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
@@ -1816,11 +1976,11 @@ function renderWorkout(){
 }
 function holdSec(ex){ const m = String(ex.reps).match(/(\d+)\s*(?:to\s*(\d+)\s*)?sec/); return m ? +(m[1]) : 30; }
 function card(it, i){
-  const ex = EX[it.id], all = it.done.every(Boolean), wt = S.weights[ex.id];
+  const ex = withVar(EX[it.id], it.v), all = it.done.every(Boolean), wt = S.weights[ex.id];
   return `<article class="ex-card ${all?'done':''}" data-i="${i}">
     <button class="open" aria-label="Open ${esc(ex.n)}"><svg class="fig"></svg></button>
     <div class="ex-body">
-      <div class="ex-top"><span class="tag">${esc(ex.sub)}</span>${ex.side?'<span class="tag dim">each side</span>':''}</div>
+      <div class="ex-top"><span class="tag">${esc(ex.sub)}</span>${ex.side?'<span class="tag dim">each side</span>':''}${it.v?'<span class="tag var">Variation</span>':(varsFor(it.id).length?'<span class="tag dim">+'+varsFor(it.id).length+' variation'+(varsFor(it.id).length>1?'s':'')+'</span>':'')}</div>
       <h4 class="open">${esc(ex.n)}</h4>
       <div class="dose">${it.done.length} × ${esc(ex.reps)}${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
       <div class="fresh ${lastDone(ex.id) ? '' : 'new'}">${lastLabel(ex.id)}</div>
@@ -1929,7 +2089,7 @@ function finish(){
 }
 function doFinish(w, sets){
   stopZ2(); if (w.test){ S.testRun.running = false; logTest(); } keepAwake(false);
-  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), warm:w.warm ? w.warm.ids : [], cool:w.cool ? w.cool.ids : [], sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null, test: w.test ? { mode:S.testRun.mode, reps:Math.max(0, testState(S.testRun.elapsed).rep - (S.testRun.done?0:1)), of:S.settings.test.reps, run:S.settings.test.run, walk:S.settings.test.walk } : null });
+  S.history.push({ date:today(), focus:w.focus, focusKey:w.focusKey, ids:w.items.map(i => i.id), vars:w.items.map(i => i.v || null), warm:w.warm ? w.warm.ids : [], cool:w.cool ? w.cool.ids : [], sets, z2:w.z2 ? Math.round(w.z2.elapsed/60) : 0, z2id:w.z2 ? w.z2.id : null, test: w.test ? { mode:S.testRun.mode, reps:Math.max(0, testState(S.testRun.elapsed).rep - (S.testRun.done?0:1)), of:S.settings.test.reps, run:S.settings.test.run, walk:S.settings.test.walk } : null });
   S.current = null; save(); go('log'); confetti(); toast('Workout logged. See you tomorrow morning.');
 }
 function addExercise(){
@@ -2178,7 +2338,7 @@ function openTimer(mode){
     </div>
     <div class="fs-bot"><button class="fs-reset" id="fsReset">Reset</button><button class="fs-go" id="fsGo">Start</button></div>`;
   fs.hidden = false; document.body.classList.add('fs-open');
-  try { const de = document.documentElement; if (de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(() => {}); } catch(e){}
+  try { const de = document.documentElement; if (!IS_STANDALONE && de.requestFullscreen && !document.fullscreenElement) de.requestFullscreen().catch(() => {}); } catch(e){}
   $('#fsClose').onclick = closeTimer;
   $('#fsGo').onclick = toggleTest;
   $('#fsReset').onclick = () => confirmBox('Reset the test timer to the start?', () => { resetTest(); });
@@ -2194,7 +2354,7 @@ function openTimer(mode){
 function closeTimer(){
   const fs = $('#fs'); fs.hidden = true; fs.innerHTML = ''; document.body.classList.remove('fs-open');
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
-  logTest(); go(view);
+  logTest(); go(view); fixVP(300);
 }
 function logTest(){
   const r = S.testRun, T = S.settings.test; if (!r || r.logged || r.elapsed < 60) return;
@@ -2398,15 +2558,18 @@ function routineEditor(idx){
   draw();
 }
 /* ---------- DETAIL ---------- */
-function openDetail(i, exId){
-  const it = i != null && S.current ? S.current.items[i] : null; const ex = EX[exId || it.id];
+function openDetail(i, exId, pv){
+  const it = i != null && S.current ? S.current.items[i] : null; const base = EX[exId || it.id];
+  const vk = pv !== undefined ? pv : (it ? it.v || null : null), ex = withVar(base, vk), vs = varsFor(base.id), v = ex._v;
   const q = encodeURIComponent(ex.n + ' exercise proper form');
   sheet(`
     <div class="d-fig"><svg class="fig" id="dfig"></svg></div>
     <div class="d-head"><span class="tag">${ex.sub}</span><h3>${ex.n}</h3><div class="dose">${ex.sets} sets × ${ex.reps}${ex.side?' (each side)':''}</div></div>
+    ${vs.length ? `<div class="kicker">Variations</div><div class="vchips"><button class="vchip ${!vk?'on':''}" data-vk="">Standard</button>${vs.map(x => `<button class="vchip ${vk===x.k?'on':''}" data-vk="${x.k}">${esc(x.n.replace(base.n,'').replace(/^[,\s]+/,'').trim() || x.n)}</button>`).join('')}</div>` : ''}
+    ${v ? `<div class="vbox"><div class="vsrc ${v.src}">${v.src==='study'?'Backed by a study':'Coaching tip'}</div><p class="small"><b>How:</b> ${v.how}</p><p class="small"><b>Why:</b> ${v.why}</p>${v.ev?`<p class="small is-ev"><b>The evidence:</b> ${v.ev}</p>`:''}</div>` : ''}
     <div class="d-grid">
       <div class="d-map">${bodySVG(ex.m)}</div>
-      <div><div class="kicker">Muscles worked</div><ul class="mlist">${ex.m.map((m,k) => `<li class="${k<2?'pri':''}">${MUSCLE_NAMES[m]}</li>`).join('')}</ul>
+      <div><div class="kicker">Muscles worked</div><ul class="mlist">${ex.m.map((m,k) => `<li class="${k<2?'pri':''}">${MUSCLE_NAMES[m]}${v && (v.add||[]).includes(m) && !base.m.includes(m) ? ' <span class="plus">+ this version</span>' : ''}</li>`).join('')}</ul>
       <div class="kicker">Equipment</div><p class="small">${ex.eq.length ? ex.eq.map(r => r.split('|').map(e => EQUIPMENT.find(q => q.id===e).name).join(' or ')).join(', ') : 'Bodyweight only'}</p></div>
     </div>
     <div class="kicker">Load</div><p class="small">${ex.load}</p>
@@ -2414,6 +2577,11 @@ function openDetail(i, exId){
     <div class="kicker">How to do it</div><ol class="cues">${ex.cues.map(c => `<li>${c}</li>`).join('')}</ol>
     <div class="row wrap">${it ? '<button class="btn" id="dSwap">⇄ Swap this one</button>' : ''}<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${q}">▶ Watch a demo</a></div>`);
   mountFigure($('#dfig'), ex);
+  $$('.vchip').forEach(b => b.onclick = () => {
+    const k = b.dataset.vk || null;
+    if (it){ it.v = k; save(); if (view==='workout') renderWorkout(); toast(k ? 'Using ' + varOf(base.id, k).n : 'Back to standard'); }
+    openDetail(i, exId, k);
+  });
   $('#wt').onchange = e => { S.weights[ex.id] = e.target.value; save(); if (view==='workout') renderWorkout(); };
   if (it) $('#dSwap').onclick = () => { closeSheet(); swap(i); };
 }
