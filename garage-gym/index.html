@@ -5465,6 +5465,67 @@ function addSecondPass(P, C, off){
   P.two = { t2, off: real, margin: Math.abs(L2.y - a2.y), tie: Math.abs(L2.y - a2.y) < 1e-6, ball, ballLine, line: L2, aPart: a2, hand: leadPart(r2, t2, true),
             target: (() => { const q = at(r2, t2 + .6); return { x: q.x, y: q.y }; })(), rec: r2 };
 }
+/* More Law 11 situations, shown overhead.
+   rebound: a teammate's shot is saved and rebounds to a player who was offside when the shot was taken -> offside (a save or rebound does not reset it).
+   deflect: a through ball to an offside player ricochets off a defender -> still offside.
+   deliberate: a defender deliberately plays the ball (stops, sets, mis-kicks it) to the offside player -> onside, new phase.
+   throw: the ball comes straight from a throw-in -> no offside. */
+function makeLawPlay(L, sub, n){
+  const side = Math.random() < .5 ? -1 : 1, P = { L, n, kind:'law', sub, defs:[], atts:[], margin:0 };
+  const yD = sub === 'throw' ? rnd(16, 24) : rnd(10, 15), lanes = n === 2 ? [-7, 6] : n === 3 ? [-12, 0, 11] : [-16, -6, 5, 15];
+  const deep = Math.floor(Math.random() * lanes.length);
+  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-2, 2), y: i === deep ? yD : yD + rnd(.6, 3), vx: rnd(-.3, .3), vy: -rnd(0, .8), face:-1, ...look() }));
+  P.gk = { x: rnd(-1.5, 1.5), y: rnd(2, 3.2), vx: 0, vy: 0, face:-1, ...look() };
+  const kf = [];
+  if (sub === 'rebound'){
+    P.off = Math.random() < .5;
+    const S = { x: side * rnd(4, 10), y: rnd(17, 22), vx: 0, vy: -rnd(1, 2.5), ...look() };
+    const A = P.off ? { x: -side * rnd(3, 7), y: yD - rnd(1.2, 2.5), vx: side * .4, vy: -rnd(1, 2.5), ...look() }      // already beyond the line at the shot
+                    : { x: -side * rnd(3, 7), y: yD + rnd(1, 2.2), vx: side * .4, vy: -rnd(6.5, 8), ...look() };       // behind it at the shot, then runs in
+    P.passer = S; P.rec = A; P.atts.push(A);
+    const gk = { x: P.gk.x, y: P.gk.y }, sv = .55, rb = 1.05, A1 = at(A, rb);
+    kf.push({ t:0, x:S.x + .4, y:S.y - .5 }, { t:sv, x:gk.x + side * .4, y:gk.y + .6 }, { t:rb, x:A1.x + .3, y:A1.y - .4 }, { t:rb + .45, x: side * rnd(-2.5, 2.5) * .9, y:-.2 }, { t:rb + .7, x: side * 1.5, y:-1.5 });
+    P.gk.m = { t0:.3, t1:.7, ramp:.15, vx: side * 1.2, vy:0 };
+    P.ticks = [0, sv, rb]; P.stop = rb + 1.1;
+    P.help = 'Shot, save, rebound, goal. Is there an offside offence?'; P.onLabel = 'Goal stands';
+    P.verdict = P.off ? 'Offside: he was offside when the shot was taken' : 'Goal stands: he was onside at the shot';
+    P.why = P.off ? 'Offside is judged when a teammate last played the ball, which was the shot. A save or a rebound off the keeper or the post does not reset it.'
+                  : 'He was behind the line when his teammate shot and only ran past it after. The rebound is fine.';
+  } else if (sub === 'deflect' || sub === 'deliberate'){
+    P.off = sub === 'deflect';
+    const S = { x: side * rnd(2, 8), y: yD + rnd(10, 14), vx: 0, vy: -rnd(1, 2), ...look() };
+    const A = { x: -side * rnd(4, 9), y: yD - rnd(1.2, 2.6), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
+    P.passer = S; P.rec = A; P.atts.push(A);
+    const Dd = P.defs.find((d, i) => i !== deep) || P.defs[0], meet = .45, pt = { x: S.x + (A.x - S.x) * .45, y: S.y + (A.y - S.y) * .45 };
+    // defender at the contact point: sprinting across for a deflection, set and waiting for a deliberate play
+    if (P.off){ Dd.vx = side * -rnd(4, 5.5); Dd.vy = 0; Dd.x = pt.x - Dd.vx * meet; Dd.y = pt.y + .4; Dd.face = side < 0 ? 1 : -1; }
+    else { Dd.vx = 0; Dd.vy = 0; Dd.x = pt.x + .3; Dd.y = pt.y + .5; Dd.m = { t0:.1, t1:.4, ramp:.1, vx: (pt.x - Dd.x) * 2, vy: 0 }; }
+    P.defl = Dd;
+    const hold = P.off ? 0 : .4, out = meet + hold, A2 = at(A, out + .6);
+    kf.push({ t:0, x:S.x + .4, y:S.y - .5 }, { t:meet, x:pt.x, y:pt.y });
+    if (!P.off) kf.push({ t:out, x:pt.x + .1, y:pt.y + .2 });
+    kf.push({ t:out + .6, x:A2.x + .3, y:A2.y - .4 });
+    P.ticks = P.off ? [0, meet] : [0, meet, out]; P.stop = out + 1.3;
+    P.help = 'Through ball, and a defender gets a touch. Offside, or play on?'; P.onLabel = 'Play on';
+    P.verdict = P.off ? 'Offside: a deflection does not reset it' : 'Play on: the defender deliberately played it';
+    P.why = P.off ? 'The ball ricocheted off the defender while he was sprinting across. A deflection is not a deliberate play, so the attacker who was offside at the pass is still offside.'
+                  : 'The defender got set, controlled it and kicked it. A deliberate play by a defender, even a bad one, starts a new phase. The attacker is not penalised.';
+  } else {   // throw-in
+    P.off = false;
+    const T = { x: side * 34.4, y: yD + rnd(-1, 4), vx: 0, vy: 0, face: 1, ...look() };
+    const A = { x: side * rnd(18, 24), y: yD - rnd(1.5, 3.5), vx: -side * .5, vy: -rnd(1, 2.5), ...look() };
+    P.passer = T; P.rec = A; P.atts.push(A);
+    const A1 = at(A, .9); kf.push({ t:0, x:T.x, y:T.y }, { t:.9, x:A1.x + .3, y:A1.y - .4 });
+    P.ticks = [0]; P.stop = 2; P.cx = side * 19;
+    P.help = 'Throw-in. Offside, or play on?'; P.onLabel = 'Play on';
+    P.verdict = 'Play on: no offside from a throw-in';
+    P.why = 'He was past the line, but there is no offside offence when a player receives the ball directly from a throw-in. Same for a goal kick and a corner kick.';
+  }
+  for (let k = 0; k < n - 2; k++) P.atts.push({ x: rnd(-14, 14), y: yD + rnd(1, 6), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() });
+  P.bk = kf; P.yD = Math.min(...P.defs.map(d => leadPart(d, 0).y)); P.dPart = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
+  P.aPart = leadPart(P.rec, 0); P.target = kf[kf.length - 1]; P.before = rnd(1.6, 2.2);
+  return P;
+}
 /* a fair mix: half offside, half onside, shuffled, never more than 3 of the same in a row */
 function offSet(L, count = 10){
   let calls;
@@ -5473,9 +5534,10 @@ function offSet(L, count = 10){
     let run = 1, ok = true; for (let i = 1; i < count; i++){ run = calls[i] === calls[i-1] ? run + 1 : 1; if (run > 3) ok = false; }
     if (ok) break;
   }
-  const vis = L === 1 ? [6] : [4, 8];   // Law 11 involvement plays mixed in
+  const law = L === 1 ? [3, 7] : [2, 4, 6, 8];   // Law 11 situations mixed in
   const second = Array.from({ length:count }, (_, i) => i % 2 === 0).sort(() => Math.random() - .5);
-  return calls.map((off, i) => vis.includes(i) ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3)
+  const pick = off => { const pool = off ? ['vis','rebound','deflect'] : ['vis','rebound','deliberate','throw']; return pool[Math.floor(Math.random() * pool.length)]; };
+  return calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
     : makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined));
 }
 /* velocity can change once (p.m): from t0 it blends over 'ramp' seconds to v + m.v, so players slow, turn and speed up instead of snapping */
@@ -5533,47 +5595,77 @@ function offDraw(cv, P, t, o = {}){
 }
 /* one player seen side-on. s = pixels per metre at his depth, dir = +1 / -1 screen direction he is running */
 function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
-  const L = (x1, y1, x2, y2, wd, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wd); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  // limbs drawn twice: a darker outline, then the colour, so players read clearly against the grass
+  const L = (x1, y1, x2, y2, wd, col) => { ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(1.6, wd + Math.max(1, s * .03)); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wd); ctx.stroke(); };
   const Z = pose(spd, ph, dir), P = v => ({ x: sx + v.x * s, y: sy - v.y * s });
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy, .32 * s, .07 * s, 0, 0, 7); ctx.fill();
+  const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, .45 * s); sg.addColorStop(0, 'rgba(0,0,0,.4)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(sx + .08 * s, sy, .45 * s, .1 * s, 0, 0, 7); ctx.fill();
   const hip = P(Z.hip), sh = P(Z.sh);
   const leg = (k, shade) => {
     const g = Z.legs[k], kn = P(g.kn), ft = P(g.ft), toe = P(g.toe), heel = P(g.heel);
-    const mid = { x: hip.x + (kn.x - hip.x) * .5, y: hip.y + (kn.y - hip.y) * .5 }, sk = { x: kn.x + (ft.x - kn.x) * .25, y: kn.y + (ft.y - kn.y) * .25 };
-    L(mid.x, mid.y, kn.x, kn.y, .14 * s, shade(pl.skin)); L(kn.x, kn.y, sk.x, sk.y, .12 * s, shade(pl.skin));
-    L(sk.x, sk.y, ft.x, ft.y, .13 * s, shade(kit.socks)); L(hip.x, hip.y, mid.x, mid.y, .19 * s, shade(kit.shorts));
-    L(heel.x, heel.y, toe.x, toe.y, .09 * s, '#111');
+    const mid = { x: hip.x + (kn.x - hip.x) * .55, y: hip.y + (kn.y - hip.y) * .55 }, sk = { x: kn.x + (ft.x - kn.x) * .28, y: kn.y + (ft.y - kn.y) * .28 };
+    L(mid.x, mid.y, kn.x, kn.y, .135 * s, shade(pl.skin)); L(kn.x, kn.y, sk.x, sk.y, .115 * s, shade(pl.skin));
+    L(sk.x, sk.y, ft.x, ft.y, .12 * s, shade(kit.socks));
+    L(hip.x, hip.y, mid.x, mid.y, .21 * s, shade(kit.shorts));
+    L(heel.x, heel.y, toe.x, toe.y, .1 * s, '#15171b');
+    if (s > 14){ ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = Math.max(1, .025 * s); ctx.beginPath(); ctx.moveTo(heel.x, heel.y - .035 * s); ctx.lineTo(toe.x - dir * .03 * s, toe.y - .035 * s); ctx.stroke(); }
   };
   const arm = (k, shade) => {
-    const a = Z.arms[k], el = P(a.el), hd = P(a.hd), m = { x: (sh.x + el.x) / 2, y: (sh.y + el.y) / 2 };
-    L(sh.x, sh.y, m.x, m.y, .13 * s, shade(kit.shirt)); L(m.x, m.y, el.x, el.y, .1 * s, shade(pl.skin)); L(el.x, el.y, hd.x, hd.y, .09 * s, shade(pl.skin));
+    const a = Z.arms[k], el = P(a.el), hd = P(a.hd), m = { x: sh.x + (el.x - sh.x) * .55, y: sh.y + (el.y - sh.y) * .55 };
+    L(sh.x, sh.y, m.x, m.y, .14 * s, shade(kit.shirt)); L(m.x, m.y, el.x, el.y, .095 * s, shade(pl.skin)); L(el.x, el.y, hd.x, hd.y, .085 * s, shade(pl.skin));
   };
-  const dark = c => mix(c, '#000', .28), same = c => c;
+  const dark = c => mix(c, '#000', .3), same = c => c;
   leg(1, dark); arm(0, dark);
-  L(hip.x, hip.y - .05 * s, sh.x, sh.y + .04 * s, .34 * s, kit.shirt);
-  L(hip.x - dir * .07 * s, hip.y - .08 * s, sh.x - dir * .07 * s, sh.y + .08 * s, .1 * s, kit.shirt2);
+  // torso: shoulders a little wider than the waist, lit from the floodlights on one side
+  const ux = (sh.x - hip.x), uy = (sh.y - hip.y), ul = Math.hypot(ux, uy) || 1, nx = -uy / ul, ny = ux / ul;
+  const pts = [[hip, .14], [sh, .17]].flatMap(([c, wd], i) => i ? [{ x: c.x - nx * wd * s, y: c.y - ny * wd * s }, { x: c.x + nx * wd * s, y: c.y + ny * wd * s }] : [{ x: c.x + nx * wd * s, y: c.y + ny * wd * s }, { x: c.x - nx * wd * s, y: c.y - ny * wd * s }]);
+  ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath();
+  const tg = ctx.createLinearGradient(hip.x - dir * .18 * s, 0, hip.x + dir * .18 * s, 0); tg.addColorStop(0, kit.shirt2); tg.addColorStop(.55, kit.shirt); tg.addColorStop(1, mix(kit.shirt, '#fff', .18));
+  ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = Math.max(1, s * .025); ctx.stroke();
+  if (s > 26 && pl.num){ ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = `700 ${Math.round(.16 * s)}px Oswald, Impact, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pl.num, (hip.x + sh.x) / 2 - dir * .03 * s, (hip.y + sh.y) / 2); ctx.restore(); }
   leg(0, same);
   const hc = P(Z.head);
-  L(sh.x, sh.y, hc.x, hc.y, .09 * s, pl.skin);
-  ctx.fillStyle = pl.skin; ctx.beginPath(); ctx.arc(hc.x, hc.y, Math.max(1.4, .115 * s), 0, 7); ctx.fill();
-  ctx.fillStyle = pl.hair; ctx.beginPath(); ctx.arc(hc.x - dir * .01 * s, hc.y - .02 * s, Math.max(1.4, .118 * s), Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  L(sh.x, sh.y, hc.x, hc.y, .085 * s, pl.skin);
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(hc.x, hc.y, Math.max(1.8, .125 * s), 0, 7); ctx.fill();
+  ctx.fillStyle = pl.skin; ctx.beginPath(); ctx.arc(hc.x, hc.y, Math.max(1.4, .11 * s), 0, 7); ctx.fill();
+  ctx.fillStyle = pl.hair; ctx.beginPath(); ctx.arc(hc.x - dir * .015 * s, hc.y - .015 * s, Math.max(1.4, .118 * s), Math.PI * (dir > 0 ? .95 : 1.15), Math.PI * (dir > 0 ? 1.85 : 2.05)); ctx.fill();
   arm(1, same);
 }
 function mix(a, b, k){ const p = c => [1,3,5].map(i => parseInt(c.length === 4 ? c[Math.ceil(i/2)].repeat(2) : c.slice(i, i+2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+const TEX = {};
+function tex(){
+  if (TEX.crowd) return TEX;
+  const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; };
+  let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  TEX.crowd = mk(240, 120, (x, w, h) => {
+    x.fillStyle = '#161a22'; x.fillRect(0, 0, w, h);
+    const cols = ['#c9302c','#e8e8e8','#2a5bd7','#f2c14e','#3a3f4b','#8a5a44','#d98c6a','#1f7a4c','#6b2fa0'];
+    for (let r = 0; r < h; r += 3) for (let c = 0; c < w; c += 3){ if (R() < .82){ x.fillStyle = cols[Math.floor(R() * cols.length)]; x.globalAlpha = .35 + R() * .45; x.fillRect(c + R(), r + R(), 2, 2); } }
+    x.globalAlpha = 1; for (let r = 0; r < h; r += 12){ x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, r, w, 1); }
+  });
+  TEX.grass = mk(96, 96, (x, w, h) => { for (let i = 0; i < 900; i++){ x.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; x.fillRect(R() * w, R() * h, 1, 1 + R() * 2); } });
+  return TEX;
+}
 function drawLine(ctx, w, h, P, t, o, hide){
   const yC = o.camY ?? secondLastY(P, t), camX = -40, hor = h * .12, f = w * 2.0, cx = w * .58;
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
-  // stands, crowd and sky
-  let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, '#0d1018'); g.addColorStop(1, '#262d3b'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hor + 2);
-  ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 160; i++){ const x = (i * 97.3) % w, y = hor * .25 + ((i * 53.7) % (hor * .7)); ctx.fillRect(x, y, 2, 2); }
-  // grass with mowing stripes every 5 m
-  ctx.fillStyle = '#2c7a3c'; ctx.fillRect(0, hor, w, h - hor);
-  for (let y = -40; y < 80; y += 5){ quad([pr(-36, y), pr(36, y), pr(36, y + 5), pr(-36, y + 5)], (Math.floor(y / 5) % 2 === 0) ? '#30843f' : '#286f36'); }
-  g = ctx.createLinearGradient(0, hor, 0, h); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(.35, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, hor, w, h - hor);
-  // advertising boards behind the far touchline
-  for (let y = -40; y < 80; y += 6){ const a = pr(38, y, 0), b = pr(38, y + 6, 0), c = pr(38, y + 6, .9), d = pr(38, y, .9); quad([a, b, c, d], ['#14306b','#c21d2f','#0f5f4a','#ffbf1a'][((y / 6) % 4 + 4) % 4]); }
+  const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
+  // night sky and floodlights
+  let g = ctx.createLinearGradient(0, 0, 0, hor * 1.2); g.addColorStop(0, '#05070c'); g.addColorStop(1, '#141a26'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hor + 4);
+  // two tiers of stands behind the far touchline, filled with crowd
+  const tier = (x1, x2, z1, z2) => { const pts = [pr(x1, -80, z1), pr(x1, 140, z1), pr(x2, 140, z2), pr(x2, -80, z2)]; qpath(pts); ctx.save(); ctx.clip(); ctx.fillStyle = ctx.createPattern(X.crowd, 'repeat'); ctx.fill(); const sh = ctx.createLinearGradient(0, pts[2].y, 0, pts[0].y); sh.addColorStop(0, 'rgba(0,0,0,.55)'); sh.addColorStop(1, 'rgba(0,0,0,.05)'); ctx.fillStyle = sh; ctx.fill(); ctx.restore(); };
+  tier(39.5, 58, 1.1, 12); quad([pr(58, -80, 12), pr(58, 140, 12), pr(60, 140, 13.5), pr(60, -80, 13.5)], '#2a303c'); tier(60, 74, 13.5, 24);
+  quad([pr(74, -80, 24), pr(74, 140, 24), pr(70, 140, 28), pr(70, -80, 28)], '#0b0d12');
+  [w * .12, w * .88].forEach(fx => { const r = ctx.createRadialGradient(fx, hor * .1, 2, fx, hor * .1, w * .45); r.addColorStop(0, 'rgba(255,250,230,.55)'); r.addColorStop(.08, 'rgba(255,250,230,.18)'); r.addColorStop(1, 'rgba(255,250,230,0)'); ctx.fillStyle = r; ctx.fillRect(0, 0, w, h * .6); });
+  // grass: mowing stripes, fine texture and floodlight falloff
+  ctx.fillStyle = '#2b7a3b'; quad([pr(-60, -80), pr(-60, 140), pr(39.5, 140), pr(39.5, -80)], '#2b7a3b');
+  for (let y = -40; y < 90; y += 5){ quad([pr(-40, y), pr(36, y), pr(36, y + 5), pr(-40, y + 5)], (Math.floor(y / 5) % 2 === 0) ? '#31873f' : '#287036'); }
+  { const gp = [pr(-60, -80), pr(-60, 140), pr(39.5, 140), pr(39.5, -80)]; qpath(gp); ctx.save(); ctx.clip(); ctx.fillStyle = ctx.createPattern(X.grass, 'repeat'); ctx.fillRect(0, 0, w, h);
+    const lg = ctx.createRadialGradient(w * .5, h * .55, 10, w * .5, h * .55, w * .95); lg.addColorStop(0, 'rgba(255,255,220,.07)'); lg.addColorStop(1, 'rgba(0,0,0,.28)'); ctx.fillStyle = lg; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+  // advertising boards with a lit face
+  for (let y = -40; y < 90; y += 6){ const a = pr(38, y, 0), b = pr(38, y + 6, 0), c = pr(38, y + 6, .9), d = pr(38, y, .9), col = ['#14306b','#c21d2f','#0f5f4a','#e3a512','#202631'][(((y + 40) / 6) % 5 + 5) % 5];
+    quad([a, b, c, d], col); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(c.x, c.y); ctx.lineTo(c.x, c.y + (b.y - c.y) * .25); ctx.lineTo(d.x, d.y + (a.y - d.y) * .25); ctx.fill(); }
   // lines
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineCap = 'butt';
   const ln = (x1, y1, x2, y2) => { const a = pr(x1, y1), b = pr(x2, y2); ctx.lineWidth = Math.max(1, .12 * (a.s + b.s) / 2); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
@@ -5598,13 +5690,14 @@ function drawLine(ctx, w, h, P, t, o, hide){
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
 }
 function drawTop(ctx, w, h, P, t, o, hide){
-  const sc = P.kind === 'vis' ? Math.min(w / 26, (h - 40) / 30) : w / 40, x0 = w/2, yTop = P.kind === 'vis' ? 34 : 14;
+  const lawv = P.kind === 'vis' || P.kind === 'law', sc = lawv ? Math.min(w / (P.cx ? 30 : 22), (h - 40) / 25) : w / 40, x0 = w/2 - (P.cx || 0) * sc, yTop = lawv ? 34 : 14;
   const pr = (x, y) => ({ x: x0 + x * sc, y: yTop + y * sc, s: sc });
   ctx.fillStyle = '#2c7a3c'; ctx.fillRect(0, 0, w, h);
   for (let y = -5; y < 80; y += 5){ const a = pr(0, y); ctx.fillStyle = (Math.floor(y / 5) % 2 === 0) ? '#30843f' : '#286f36'; ctx.fillRect(0, a.y, w, 5 * sc + 1); }
   ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6;
   const rect = (x1, y1, x2, y2) => { const a = pr(x1, y1), b = pr(x2, y2); ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); };
-  ctx.beginPath(); ctx.moveTo(0, pr(0, 0).y); ctx.lineTo(w, pr(0, 0).y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pr(-34, 0).x, pr(0, 0).y); ctx.lineTo(pr(34, 0).x, pr(0, 0).y); ctx.stroke();
+  [-34, 34].forEach(x => { const a = pr(x, 0), b = pr(x, 80); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
   rect(-20.16, 0, 20.16, 16.5); rect(-9.16, 0, 9.16, 5.5);
   ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 9.15 * sc, Math.PI * .2, Math.PI * .8); ctx.stroke();
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 2, 0, 7); ctx.fill();
@@ -5628,6 +5721,7 @@ function drawTop(ctx, w, h, P, t, o, hide){
 function offBall(ctx, P, t, pr, persp){
   let b;
   if (t < 0) { const p = at(P.passer, t); b = { x: p.x + .5, y: p.y - .5 }; }
+  else if (P.bk){ const K = P.bk; let j = 0; while (j < K.length - 2 && t > K[j + 1].t) j++; const a = K[j], c = K[j + 1], k = Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))); b = { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k }; }
   else if (P.kind === 'vis'){ const p0 = { x: P.los.x2, y: P.los.y2 }, k = Math.min(1, t / .8); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; if (k >= 1){ const n = Math.min(1, (t - .8) / .3); b = { x: P.target.x, y: -1.6 * n }; } }
   else if (P.two && t >= P.two.t2){ const T = P.two, k = Math.min(1, (t - T.t2) / .6), e = 1 - Math.pow(1 - k, 1.6); b = { x: T.ball.x + (T.target.x - T.ball.x) * e, y: T.ball.y + (T.target.y - T.ball.y) * e }; if (k >= 1){ const r = at(T.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
   else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); const e = 1 - Math.pow(1 - k, 1.6); b = { x: p0.x + (P.target.x - p0.x) * e, y: p0.y + (P.target.y - p0.y) * e }; if (k >= 1){ const r = at(P.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
@@ -5636,7 +5730,7 @@ function offBall(ctx, P, t, pr, persp){
   const cy = s.y - (persp ? r : 0);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .8; ctx.stroke();
   ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(s.x + r * .2, cy - r * .1, r * .35, 0, 7); ctx.fill();
-  const tf = P.two && t >= P.two.t2 ? t - P.two.t2 : t;
+  const tf = P.ticks ? Math.min(...P.ticks.map(x => t - x).filter(x => x >= 0).concat([9])) : P.two && t >= P.two.t2 ? t - P.two.t2 : t;
   if (tf >= 0 && tf < .15){ t = tf; ctx.strokeStyle = `rgba(255,255,255,${.9 - t * 5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, cy, 8 + t * 140, 0, 7); ctx.stroke(); }
 }
 function offLines(ctx, P, pr){
@@ -5671,12 +5765,12 @@ function openOffside(){
 }
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
 function playOne(){
-  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis', pv = vis ? 'top' : OFS.view, two = !!P.two;
+  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = vis ? 'top' : OFS.view, two = !!P.two;
   $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name} · ${P.n} v ${P.n}${two ? ' · 2 touches' : ''}`;
   $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
-  $('#ofHelp').textContent = vis ? 'Law 11 play, overhead view. A shot is coming. Is there an offside offence, or does the goal stand?'
+  $('#ofHelp').textContent = P.help ? P.help : vis ? 'Law 11 play, overhead view. A shot is coming. Is there an offside offence, or does the goal stand?'
     : two ? 'Two passes on this play. Judge each one as if play went on.' : 'Watch the pass. Where was the receiver when the ball was played?';
-  const btns = k => `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? 'Goal stands' : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
+  const btns = k => `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? (P.onLabel || 'Goal stands') : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
   $('#ofBot').innerHTML = btns(1);
   const calls = [], times = [Infinity, Infinity]; let stopped = false;
   const enable = () => { const k = calls.length; const ready = times[k] < Infinity; $('#ofFlag').disabled = !ready; $('#ofOn').disabled = !ready; };
@@ -5695,8 +5789,9 @@ function playOne(){
   const loop = now => {
     const e = (now - start) / 1000, t = e - tPass;
     if (!p1 && t >= 0){ p1 = true; times[0] = now; offTick(); enable(); }
+    if (P.ticks) P.ticks.forEach((x, i) => { if (i && !P['_tk' + i] && t >= x){ P['_tk' + i] = 1; offTick(); } });
     if (two && !p2 && t >= P.two.t2){ p2 = true; times[1] = now; offTick(); enable(); }
-    const stopAt = vis ? 1.9 : two ? P.two.t2 + 1.4 : C.after, blank = C.blank && !vis;
+    const stopAt = P.stop ? P.stop : vis ? 1.9 : two ? P.two.t2 + 1.4 : C.after, blank = C.blank && !vis;
     if (t >= stopAt){
       stopped = true; offDraw(cv, P, stopAt, { view:pv, blank });
       $('#ofHelp').textContent = blank ? (two ? 'Play hidden. Make both calls.' : 'Play hidden. Make your call.') : 'Make your call.';
@@ -5709,6 +5804,7 @@ function playOne(){
 }
 function offTick(){ if (!soundOn()) return; try { audioUnlock(); const t = audioCtx.currentTime + .01; tone(220, t, .06, .35, 'triangle'); } catch(e){} }
 function explain(Q, kind, rt, vis, which){
+  if (Q.kind === 'law') return { verdict: Q.verdict, text: Q.why };
   const m = Q.margin.toFixed(2), ball = Q.dPart && Q.dPart.n === 'ball';
   const verdict = vis ? (Q.off ? 'Offside: blocked the keeper\'s view' : 'Goal stands: not involved') : Q.tie ? 'Level, so onside' : Q.off ? `Offside by ${m} m` : `Onside by ${m} m`;
   const parts = vis ? '' : ball ? `At this pass the ball was nearer the goal line than the second-last defender, so the ball is the line. ${Q.off ? 'He was ahead of the ball.' : 'Level with or behind the ball is onside.'}`
@@ -5721,7 +5817,7 @@ function explain(Q, kind, rt, vis, which){
   return { verdict, text: [parts, why].filter(Boolean).join(' ') };
 }
 function feedback(P, res){
-  const cv = $('#ofC'), vis = P.kind === 'vis', pv = vis ? 'top' : OFS.view, two = !!P.two;
+  const cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = vis ? 'top' : OFS.view, two = !!P.two;
   const views = [P].concat(two ? [{ ...secondView(P), off: P.two.off, margin: P.two.margin, tie: P.two.tie, hand: P.two.hand }] : []);
   const show = k => {
     const Q = views[k], t = k ? P.two.t2 : 0, r = res[k], ex = explain(Q, r.kind, r.rt, vis, k);
@@ -5730,7 +5826,7 @@ function feedback(P, res){
     const tally = two ? `<em>${res.filter(x => x.ok).length} of 2 right</em>` : '';
     $('#ofMsg').className = 'of-msg show ' + (r.ok ? 'good' : 'bad') + (pv === 'top' ? ' low' : '');
     $('#ofMsg').innerHTML = `${tally}<b>${two ? `Pass ${k + 1}: ` : ''}${head}</b><span>${ex.verdict}${vis ? '' : ' at the pass'} · ${r.rt.toFixed(2)} s</span>`;
-    $('#ofHelp').innerHTML = `${ex.text || (r.rt < .6 ? 'Quick and right.' : 'Right call.')}<br><span class="of-key">${vis ? '<i class="k3"></i>Keeper\'s line of sight <i class="k2"></i>Attacker in question' : `<i class="k1"></i>${Q.dPart.n === 'ball' ? 'The ball' : 'Second-last defender'} <i class="k2"></i>Attacker\'s nearest part`}</span>`;
+    $('#ofHelp').innerHTML = `${ex.text || (r.rt < .6 ? 'Quick and right.' : 'Right call.')}<br><span class="of-key">${P.kind === 'vis' ? '<i class="k3"></i>Keeper\'s line of sight <i class="k2"></i>Attacker in question' : P.kind === 'law' ? '<i class="k1"></i>Second-last defender <i class="k2"></i>Attacker in question' : `<i class="k1"></i>${Q.dPart.n === 'ball' ? 'The ball' : 'Second-last defender'} <i class="k2"></i>Attacker\'s nearest part`}</span>`;
     $$('.of-pass button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
   };
   const last = OFS.idx >= OFS.plays.length - 1;
@@ -5742,7 +5838,7 @@ function feedback(P, res){
 }
 function replay(P){
   // slow motion through the pass and what happened next, then freezes on the pass with the lines drawn
-  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.kind === 'vis' ? 1.3 : P.two ? P.two.t2 + 1 : 1.0, pv = P.kind === 'vis' ? 'top' : OFS.view;
+  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.stop ? P.stop - .2 : P.kind === 'vis' ? 1.3 : P.two ? P.two.t2 + 1 : 1.0, pv = P.kind === 'vis' || P.kind === 'law' ? 'top' : OFS.view;
   const loop = now => { const t = from + (now - start) / 1000 * .4; if (t >= to){ offDraw(cv, P, 0, { view:pv, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:pv, camY: P.two && t > P.two.t2 - .3 ? P.two.line.y : P.yD, lines: false }); OFS.raf = requestAnimationFrame(loop); };
   OFS.raf = requestAnimationFrame(loop);
 }
@@ -5773,7 +5869,6 @@ function offsideSection(){
       <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
       ${acc != null ? `<div class="tbest">Recent accuracy at ${OFF_LV[st.level].name}: <b>${acc}%</b></div>` : ''}
       ${ss.length ? `<div class="of-hist">${ss.map(s => `<div><span>${new Date(s.date+'T12:00').toLocaleDateString('default',{month:'short',day:'numeric'})} · ${OFF_LV[s.level].name}</span><b>${s.ok}/${s.n}</b><small>${s.fe} flag · ${s.me} missed</small></div>`).join('')}</div>` : ''}
-      <p class="small is-ev"><b>The evidence:</b> At the 2002 World Cup, most offside mistakes (86.6%) were flags on onside players, explained by the flash-lag effect. Off-field training with feedback helped assistant referees correct for it.</p>
     </section>`;
 }
 function bindOffside(){
