@@ -439,6 +439,24 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 #toast{ visibility:hidden; position:fixed; left:50%; top:calc(16px + env(safe-area-inset-top)); transform:translate(-50%,-300%); background:#2b3038; border:1px solid #3d444f; padding:10px 16px; border-radius:12px; z-index:70; font-weight:600; font-size:14px; transition:.25s; max-width:90vw; text-align:center; }
 #toast.show{ transform:translate(-50%,0); visibility:visible; }
 @media (min-width:500px){ .tiles{ grid-template-columns:repeat(4,1fr); } .tile-img{ height:58px; } }
+
+/* phone turned sideways: slim bar, more room for content, offside trainer side by side */
+@media (orientation: landscape) and (max-height: 520px){
+  body{ padding-bottom:calc(52px + env(safe-area-inset-bottom)); }
+  .nav{ padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); }
+  .nav button{ flex-direction:row; justify-content:center; gap:7px; padding:8px 0 9px; font-size:13px; max-width:170px; }
+  .nav button svg{ width:20px; height:20px; }
+  header.top{ padding:calc(6px + env(safe-area-inset-top)) 0 6px; }
+  .wrap{ padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
+  .buildbar{ bottom:calc(50px + env(safe-area-inset-bottom)); } #rest{ bottom:calc(58px + env(safe-area-inset-bottom)); }
+  .offx{ display:grid; grid-template-columns:1fr minmax(230px, 34%); grid-template-rows:auto auto 1fr auto auto; column-gap:14px; padding:calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .offx .of-cv{ grid-column:1; grid-row:1 / -1; margin:0; border-radius:14px; }
+  .offx .fs-top, .offx .of-hud, .offx .of-help, .offx .of-bot, .offx .of-again{ grid-column:2; }
+  .offx .fs-top{ grid-row:1; } .offx .of-hud{ grid-row:2; margin:6px 0 0; } .offx .of-help{ grid-row:3; align-self:center; margin:6px 0; font-size:13px; } .offx .of-bot{ grid-row:4; } .offx .of-again{ grid-row:5; margin-top:6px; }
+  .offx .hud-pl{ white-space:nowrap; font-size:11px; } .offx .hud-rk span{ display:none; } .offx .of-hud{ grid-template-columns:auto 1fr auto; } .offx .of-hud{ gap:6px; padding:6px 8px; }
+  .offx .fs-title{ font-size:15px; } .offx .of-b{ height:54px; font-size:19px; }
+  .offx .of-msg.sum{ top:8px; bottom:8px; transform:none; overflow:auto; justify-content:center; }
+}
 </style>
 </head>
 <body>
@@ -5847,6 +5865,7 @@ const KIT = {
   rec:{ shirt:'#ffd21a', shirt2:'#d6a800', shorts:'#f4f4f4', socks:'#ffd21a' },
 };
 function offDraw(cv, P, t, o = {}){
+  OFS.last = [cv, P, t, o];
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = cv._dpr || 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.scale(dpr, dpr);
   const w = W / dpr, h = H / dpr, view = o.view || 'line';
@@ -5907,7 +5926,8 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, t)), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, hor = h * (lawv ? .12 : -.3), f = w * (lawv ? 1.5 : 2.7) * TL, cx = w * .58;
+  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, t)), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : 2.7) * TL, cx = w * .58, Hc = CAM.h * TL * 1.9;
+  const hor = lawv ? h * .12 : h * (w > h ? -.36 : -.3) + (h * .72 * 2.7 * TL - f) * Hc / (-camX);
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h * (lawv ? 1 : TL * 1.9) - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
   const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
@@ -5967,7 +5987,7 @@ function zoomInset(ctx, w, h, P, pr){
   if (below >= Math.min(dh, 120)){ dh = Math.min(dh, below); dy = h - dh - 14; }
   else if (above >= Math.min(dh, 120)){ dh = Math.min(dh, above); dy = mBot; }
   else return;
-  dw = Math.min(w * .9, dh / .62); dx = (w - dw) / 2;
+  dw = Math.min(w * (w > h ? .44 : .9), dh / .62); if (w > h) dh = Math.min(dh, dw * .62); dx = w > h ? w - dw - 12 : (w - dw) / 2; if (w > h && dy !== mBot) dy = h - dh - 12;
   const cx0 = Math.max(0, Math.min(w - cw, mx - cw / 2)), cy0 = Math.max(0, Math.min(h - ch, my - ch / 2));
   const r = 14, rr = () => { ctx.beginPath(); ctx.moveTo(dx + r, dy); ctx.arcTo(dx + dw, dy, dx + dw, dy + dh, r); ctx.arcTo(dx + dw, dy + dh, dx, dy + dh, r); ctx.arcTo(dx, dy + dh, dx, dy, r); ctx.arcTo(dx, dy, dx + dw, dy, r); ctx.closePath(); };
   const sx = cx0 * dpr, sy = cy0 * dpr;
@@ -5979,7 +5999,7 @@ function zoomInset(ctx, w, h, P, pr){
   ctx.fillStyle = 'rgba(10,12,16,.8)'; ctx.fillRect(dx + 10, dy + 10, 118, 22); ctx.fillStyle = '#fff'; ctx.font = '700 11px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('ZOOM · AT THE PASS', dx + 18, dy + 21);
 }
 function drawTop(ctx, w, h, P, t, o, hide){
-  const lawv = P.kind === 'vis' || P.kind === 'law', sc = lawv ? Math.min(w / (P.cx ? 30 : 22), (h - 40) / 25) : w / 40, x0 = w/2 - (P.cx || 0) * sc, yTop = lawv ? 34 : 14;
+  const lawv = P.kind === 'vis' || P.kind === 'law', sc = lawv ? Math.min(w / (P.cx ? 30 : 22), (h - 40) / 25) : Math.min(w / 40, (h - 20) / 32), x0 = w/2 - (P.cx || 0) * sc, yTop = lawv ? 34 : 14;
   const pr = (x, y) => ({ x: x0 + x * sc, y: yTop + y * sc, s: sc });
   ctx.fillStyle = '#2c7a3c'; ctx.fillRect(0, 0, w, h);
   for (let y = -5; y < 80; y += 5){ const a = pr(0, y); ctx.fillStyle = (Math.floor(y / 5) % 2 === 0) ? '#30843f' : '#286f36'; ctx.fillRect(0, a.y, w, 5 * sc + 1); }
@@ -6056,6 +6076,7 @@ function openOffside(){
   const cv = $('#ofC'), box = cv.parentElement, dpr = Math.min(3, window.devicePixelRatio || 1);
   const sz = () => { const r = box.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; cv._dpr = dpr; };
   sz(); OFS.resize = sz;
+  if (!OFS.rz){ OFS.rz = 1; const rz = () => { const o = $('#off'); if (!o || o.hidden || !OFS.resize) return; OFS.resize(); if (OFS.last) offDraw(...OFS.last); }; window.addEventListener('resize', () => setTimeout(rz, 120)); window.addEventListener('orientationchange', () => setTimeout(rz, 450)); }
   playOne();
 }
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
