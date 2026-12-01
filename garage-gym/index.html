@@ -300,6 +300,38 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .pl-today b{ font-size:18px; } .pl-today p{ margin:4px 0 0; } .pl-ic{ font-size:26px; width:36px; text-align:center; flex:none; }
 .pl-week{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin:12px 0 8px; } .pl-week div{ background:#1a1d22; border-radius:10px; padding:6px 2px; text-align:center; display:flex; flex-direction:column; gap:2px; } .pl-week span{ font-size:11px; color:var(--muted); font-weight:700; } .pl-week i{ font-style:normal; font-size:16px; } .pl-week small{ font-size:9.5px; line-height:1.15; color:var(--muted); }
 .pl-home{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:#2a1414; border:1px solid #5a2323; border-radius:14px; padding:10px 12px; margin:0 0 10px; color:var(--text); } .pl-home small{ display:block; color:#ff9a9a; font-size:12px; font-weight:600; } .pl-home b{ font-size:15px; } .pl-home .chev{ margin-left:auto; font-size:22px; color:var(--muted); }
+.nav button{ position:relative; }
+.nav button.on::before{ content:''; position:absolute; top:0; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:currentColor; }
+.nav button[data-v=home].on{ color:#fff; } .nav button[data-v=workout].on{ color:var(--yellow); } .nav button[data-v=test].on{ color:#ff5050; } .nav button[data-v=rehab].on{ color:#5fd3c8; }
+/* section sub-tabs: same shape everywhere, colour says where you are */
+.subtabs{ display:flex; gap:4px; background:#16191e; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 14px; position:sticky; top:calc(env(safe-area-inset-top) + 4px); z-index:5; box-shadow:0 6px 16px rgba(0,0,0,.35); }
+.subtabs button{ flex:1; background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; padding:10px 4px; border-radius:10px; white-space:nowrap; }
+.subtabs.tr button.on{ background:var(--yellow); color:#111; } .subtabs.ref button.on{ background:#e0362c; color:#fff; } .subtabs.rec button.on{ background:#2bb3a6; color:#042220; }
+/* Today */
+.today-h h2{ font-size:28px; margin:2px 0 10px; }
+.wk7{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:12px 0 4px; } .wk7 div{ background:#1a1d22; border:1px solid var(--line); border-radius:10px; padding:6px 0 8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.wk7 span{ font-size:11px; font-weight:700; color:var(--muted); } .wk7 i{ width:18px; height:4px; border-radius:2px; background:#2a2f37; } .wk7 i.g{ background:var(--yellow); } .wk7 i.r{ background:#ff5050; } .wk7 i.t{ background:#5fd3c8; }
+.wk7-key{ display:flex; gap:14px; font-size:11.5px; color:var(--muted); margin:2px 2px 0; } .wk7-key i{ display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:5px; vertical-align:middle; } .wk7-key i.g{ background:var(--yellow); } .wk7-key i.r{ background:#ff5050; } .wk7-key i.t{ background:#5fd3c8; }
+.sec-k{ margin:20px 2px 8px; }
+.tcard{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:16px; padding:14px 14px 14px 12px; margin:0 0 10px; color:var(--text); }
+.tcard small{ display:block; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:2px; } .tcard b{ display:block; font-size:17px; } .tcard em{ display:block; font-style:normal; font-size:13px; color:var(--muted); margin-top:3px; line-height:1.35; }
+.tcard .tc-ic{ font-size:26px; width:36px; text-align:center; flex:none; } .tcard .chev{ margin-left:auto; font-size:24px; color:var(--muted); }
+.tcard.yellow{ border-left-color:var(--yellow); } .tcard.yellow small{ color:var(--yellow); } .tcard.red{ border-left-color:#ff5050; } .tcard.red small{ color:#ff7a7a; } .tcard.teal{ border-left-color:#5fd3c8; } .tcard.teal small{ color:#5fd3c8; }
+.tcard.done{ opacity:.7; } .row.center{ justify-content:center; gap:10px; }
+/* Interval test card spacing */
+.tc-head h4{ font-size:22px; margin:6px 0 10px; }
+.tmode{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; background:#16191e; border:1px solid #4a1e1e; border-radius:12px; padding:4px; margin-bottom:12px; }
+.tmode button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:14px; padding:9px 0; border-radius:9px; } .tmode button.on{ background:#e0362c; color:#fff; }
+.t-set{ display:grid !important; grid-template-columns:repeat(3,1fr); gap:8px !important; margin:0 0 12px !important; }
+.t-set label{ flex-direction:column; align-items:stretch !important; gap:4px !important; } .t-set select{ width:100%; }
+.test-card .tg{ margin-bottom:10px; } .test-card .t-main{ margin:12px 0; } .test-card .row{ margin-top:12px; } .test-card .fullbtn{ margin-top:10px; width:100%; }
+.testcard .redbtn{ width:100%; margin-top:6px; } .tbest{ margin-top:10px; }
+.t-log b small{ font:600 13px Inter, sans-serif; color:var(--muted); }
+/* Test plan card spacing */
+.plancard .row .btn{ white-space:nowrap; width:100%; }
+#test .lvl button.on{ background:#e0362c; color:#fff; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2bb3a6; color:#042220; }
+.plancard .row{ display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:4px; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
+.plancard .pl-week{ margin-top:14px; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -388,11 +420,10 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
   </main>
 </div>
 <nav class="nav">
-  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M8 20v-6h8v6"/></svg>Home</button>
-  <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Workout</button>
-  <button data-v="mom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/></svg>Mom</button>
-  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Referee</button>
-  <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Injury</button>
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Today</button>
+  <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Train</button>
+  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Referee</button>
+  <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Recovery</button>
 </nav>
 <div id="rest"><b id="restT">0:45</b><span class="lbl">Rest. Breathe easy.</span><button id="restAdd">+15</button><button id="restSkip">Skip</button><i id="restFill"></i></div>
 <div id="sheet"><div class="sheet-in"><button id="sheetClose" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
@@ -4286,7 +4317,7 @@ function relevel(L){
   toast(LEVEL_NAMES[L] + (changed ? ` · ${changed} exercise${changed>1?'s':''} changed` : ''));
 }
 function levelBar(){ const L = curLevel(); return `<div class="lvl" role="group" aria-label="Level">${[1,2,3].map(n => `<button class="${n===L?'on':''}" data-lv="${n}">${LEVEL_NAMES[n]}</button>`).join('')}</div>`; }
-function startWorkout(w){ if (!w.warm) warmCool(w); fitTime(w); S.current = w; save(); go('workout'); keepAwake(true); }
+function startWorkout(w){ if (!w.warm) warmCool(w); fitTime(w); S.current = w; S.trainTab = 'w'; save(); go('workout'); keepAwake(true); }
 function swap(i){
   const it = S.current.items[i], ex = EX[it.id];
   const used = new Set(S.current.items.map(p => p.id));
@@ -4301,8 +4332,12 @@ function swap(i){
 
 /* ---------- navigation ---------- */
 let view = 'home';
+/* one sub-tab bar style for every section */
+function subTabs(tone, items, active){ return `<div class="subtabs ${tone}">${items.map(([k, l]) => `<button data-sk="${k}" class="${k === active ? 'on' : ''}">${l}</button>`).join('')}</div>`; }
+function bindSubTabs(fn){ $$('.subtabs button').forEach(b => b.onclick = () => { fn(b.dataset.sk); window.scrollTo(0, 0); }); }
+const rerender = () => ({ home:renderHome, workout:renderWorkout, test:renderTest, rehab:renderRehab })[view]?.();
 function go(v){
-  view = v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  view = v; const nv = v === 'mom' ? 'rehab' : v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
   $$('.screen').forEach(s => { s.hidden = s.id !== v; if (s.id !== v) s.innerHTML = ''; });
   ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings, mom:renderMom, test:renderTest, rehab:renderRehab })[v]();
   $$('.hdr-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -4340,14 +4375,39 @@ if (window.visualViewport) visualViewport.addEventListener('resize', () => fixVP
 
 /* ---------- HOME ---------- */
 let selected = new Set();
+/* ---------- TODAY: one place for everything due today ---------- */
 function renderHome(){
-  const fk = nextFocus(), f = FOCI[fk];
-  const s = streak();
+  const s = streak(), m = S.settings.mods, w = S.current, d = new Date();
+  const hr = d.getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const pd = planState() && m.test ? planDay() : null, pdone = pd && (S.plan.done || {})[dkey(d)];
+  const off = S.offside && S.offside.sessions && S.offside.sessions.length ? S.offside.sessions[S.offside.sessions.length - 1] : null;
+  const wDone = w ? w.items.filter(i => i.done.every(Boolean)).length : 0;
+  // last 7 days: gym, referee and recovery sessions
+  const days = Array.from({ length:7 }, (_, k) => { const x = new Date(Date.now() - (6 - k) * 864e5), key = dkey(x);
+    const has = (arr, f) => (Array.isArray(arr) ? arr : []).some(f);
+    return { x, gym: has(S.history, h => h.date === key), ref: !!((S.plan && (S.plan.done || {})[key]) || has(S.offside && S.offside.sessions, o => o.date === key) || has(S.testLog, t => t.date === key)), rec: has(S.rehab && S.rehab.history, r => r.date === key) || has(S.mom && S.mom.log, l => l.date === key) }; });
   $('#home').innerHTML = `
     ${groupBanner()}
-    ${planHome()}
+    <div class="today-h"><div><div class="kicker">${d.toLocaleDateString('default', { weekday:'long', month:'long', day:'numeric' })}</div><h2>${greet}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</h2></div></div>
     <div class="pills"><span class="pill">🔥 ${s} day streak</span><span class="pill z2">♥ Zone 2: ${z2Text()}</span></div>
-    ${S.current ? `<div class="resume-row"><button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button><button class="resume-x" id="resumeNew" aria-label="Start a different workout">↺</button></div>` : ''}
+    <div class="wk7">${days.map(x => `<div><span>${x.x.toLocaleDateString('default', { weekday:'narrow' })}</span><i class="${x.gym ? 'g' : ''}"></i><i class="${x.ref ? 'r' : ''}"></i><i class="${x.rec ? 't' : ''}"></i></div>`).join('')}</div>
+    <div class="wk7-key"><span><i class="g"></i>Train</span>${m.test ? '<span><i class="r"></i>Referee</span>' : ''}<span><i class="t"></i>Recovery</span></div>
+
+    <div class="kicker sec-k">Today</div>
+    ${pd ? `<button class="tcard red ${pdone ? 'done' : ''}" id="tdPlan"><span class="tc-ic">${PLAN_IC[pd.k]}</span><div><small>Test plan · week ${planInfo().wk} of 8</small><b>${pdone ? '✓ ' : ''}${pd.title}</b><em>${pd.what}</em></div><span class="chev">›</span></button>` : ''}
+    <button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">🏋</span><div><small>Train</small>
+      ${w ? `<b>${esc(w.focus)}</b><em>${wDone} of ${w.items.length} exercises done · about ${estMin(w)} min</em>` : `<b>Pick my workout</b><em>One tap builds a ${S.settings.target} minute session for your level and equipment.</em>`}</div><span class="chev">›</span></button>
+    ${m.test ? `<button class="tcard red" id="tdOff"><span class="tc-ic">🚩</span><div><small>Referee · offside trainer</small><b>10 quick plays</b><em>${off ? `Last set: ${off.ok} of ${off.n} at ${OFF_LV[off.level].name}` : 'Sideline view, real Law 11 situations.'}</em></div><span class="chev">›</span></button>` : ''}
+    <button class="tcard teal" id="tdRec"><span class="tc-ic">✚</span><div><small>Recovery</small><b>${m.mom ? 'Injury plans and postpartum' : 'Something sore?'}</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
+  $('#tdWork').onclick = () => { if (S.current){ S.trainTab = 'w'; go('workout'); } else startWorkout(pickForMe(+S.settings.pickCount)); };
+  if ($('#tdPlan')) $('#tdPlan').onclick = () => { S.testTab = 'plan'; save(); go('test'); };
+  if ($('#tdOff')) $('#tdOff').onclick = () => { S.testTab = 'off'; save(); go('test'); openOffside(); };
+  $('#tdRec').onclick = () => go('rehab');
+}
+function builderHTML(){
+  const fk = nextFocus(), f = FOCI[fk];
+  const s = streak();
+  return `
     <section class="card hero">
       <div class="kicker">Today's workout</div>
       <h2>Pick my exercises for today</h2>
@@ -4368,36 +4428,41 @@ function renderHome(){
         <div class="tile-name">${a.name}</div>
         <div class="tile-sub">${a.id==='cardio' ? 'Treadmill · Bike' : a.subs.slice(0,3).join(' · ')}</div>
       </button>`).join('')}</div>
-    <h3 class="sec">My routines</h3>
-    <div class="routines">${S.routines.map((r,i) => `<div class="routine"><button class="r-go" data-r="${i}"><b>${esc(r.name)}</b><span>${r.ids.map(id => EX[id] ? EX[id].n : '').filter(Boolean).join(', ')}</span></button><button class="r-edit" data-r="${i}" aria-label="Edit routine">✎</button><button class="r-del" data-r="${i}" aria-label="Delete routine">✕</button></div>`).join('') || '<p class="muted">No routines yet.</p>'}</div>
-    <button class="btn newr" id="newRoutine">+ Build your own routine</button>
     <div style="height:${selected.size?80:0}px"></div>
     <div class="buildbar ${selected.size?'show':''}">
       <div class="stepper"><button id="cMinus" aria-label="Fewer">−</button><span id="cVal">${S.settings.count}</span><button id="cPlus" aria-label="More">+</button></div>
       <button class="btn primary grow" id="pickBuild">Build ${[...selected].map(a => AREA[a].name).join(' + ') || ''}</button>
     </div>`;
-  if ($('#plHome')) $('#plHome').onclick = () => { S.testTab = 'fit'; save(); go('test'); };
-  if (S.current){ $('#resume').onclick = () => go('workout'); $('#resumeNew').onclick = newWorkout; }
+}
+function routinesHTML(){
+  return `    <p class="muted small" style="margin:4px 2px 12px">Save your favourite mixes and start them in one tap.</p>
+    <div class="routines">${S.routines.map((r,i) => `<div class="routine"><button class="r-go" data-r="${i}"><b>${esc(r.name)}</b><span>${r.ids.map(id => EX[id] ? EX[id].n : '').filter(Boolean).join(', ')}</span></button><button class="r-edit" data-r="${i}" aria-label="Edit routine">✎</button><button class="r-del" data-r="${i}" aria-label="Delete routine">✕</button></div>`).join('') || '<p class="muted">No routines yet.</p>'}</div>
+    <button class="btn newr" id="newRoutine">+ Build your own routine</button>
+`;
+}
+function bindTrainExtras(){
+
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
-  $$('#home .lvl button').forEach(b => b.onclick = () => { S.settings.level = +b.dataset.lv; save(); $$('#home .lvl button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
-  $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
-  $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
+  $$('#workout .lvl button').forEach(b => b.onclick = () => { S.settings.level = +b.dataset.lv; save(); $$('#workout .lvl button').forEach(x => x.classList.toggle('on', x === b)); });
+  if (document.querySelector('#pMinus')){ $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1); }
+  if (document.querySelector('#pickMe')) $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
+  if (document.querySelector('#autoBuild')) $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
   $$('.tile').forEach(t => t.onclick = () => { toggleArea(t.dataset.a); });
-  $$('#home .bodymap .mus').forEach(m => m.onclick = () => {
+  $$('#workout .bodymap .mus').forEach(m => m.onclick = () => {
     const mid = m.dataset.m.split(' ')[0]; const a = MUSCLE_AREA[mid]; if (!a) return;
     toggleArea(a); toast(`${MUSCLE_NAMES[mid]} → ${AREA[a].name}`);
   });
   $$('.r-go').forEach(b => b.onclick = () => { const r = S.routines[+b.dataset.r]; const ids = r.ids.filter(id => EX[id]);
     const w = build([], 0, r.name, null); w.items = ids.map(id => ({ id, area:EX[id].a[0], done:Array(EX[id].sets).fill(false), sw:0 })); startWorkout(w); });
   $$('.r-edit').forEach(b => b.onclick = () => routineEditor(+b.dataset.r));
-  $('#newRoutine').onclick = () => routineEditor(null);
-  $$('.r-del').forEach(b => b.onclick = () => confirmBox(`Delete the routine "${S.routines[+b.dataset.r].name}"?`, () => { S.routines.splice(+b.dataset.r,1); save(); renderHome(); }));
+  if (document.querySelector('#newRoutine')) $('#newRoutine').onclick = () => routineEditor(null);
+  $$('.r-del').forEach(b => b.onclick = () => confirmBox(`Delete the routine "${S.routines[+b.dataset.r].name}"?`, () => { S.routines.splice(+b.dataset.r,1); save(); rerender(); }));
   const setC = d => { S.settings.count = Math.min(6, Math.max(3, +S.settings.count + d)); save(); $('#cVal').textContent = S.settings.count; };
-  $('#cMinus').onclick = () => setC(-1); $('#cPlus').onclick = () => setC(1);
-  $('#pickBuild').onclick = () => { const areas = [...selected]; const name = areas.map(a => AREA[a].name).join(' + '); selected.clear(); startWorkout(build(areas, +S.settings.count, name, null)); };
+  if (document.querySelector('#cMinus')){ $('#cMinus').onclick = () => setC(-1); $('#cPlus').onclick = () => setC(1); }
+  if (document.querySelector('#pickBuild')) $('#pickBuild').onclick = () => { const areas = [...selected]; const name = areas.map(a => AREA[a].name).join(' + '); selected.clear(); startWorkout(build(areas, +S.settings.count, name, null)); };
+
 }
-function toggleArea(a){ selected.has(a) ? selected.delete(a) : selected.add(a); const y = window.scrollY; renderHome(); window.scrollTo(0,y); }
+function toggleArea(a){ selected.has(a) ? selected.delete(a) : selected.add(a); const y = window.scrollY; rerender(); window.scrollTo(0,y); }
 function highlightFor(set){ return [...set].flatMap(a => a === 'cardio' ? [] : AREAS.find(x => x.id===a).m.concat(a==='legs'?['quads','hams','glutes','calves','adduct']:[], a==='core'?['abs','obliq','lowback']:[], a==='back'?['lats','upback','lowback','traps']:[])); }
 const heartIcon = () => `<svg viewBox="0 0 64 40"><path d="M32,36 C10,22 8,8 20,6 C26,5 30,9 32,13 C34,9 38,5 44,6 C56,8 54,22 32,36 Z" fill="#ff3b3b"/><path d="M8,22 L22,22 L26,14 L31,30 L36,18 L40,22 L56,22" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c]);
@@ -4405,12 +4470,17 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>'
 /* ---------- WORKOUT ---------- */
 function renderWorkout(){
   if (view !== 'workout') return;
-  const w = S.current, el = $('#workout');
-  if (!w){ el.innerHTML = `<div class="empty"><div class="logo-big">${LOGO}</div><h2>No workout yet</h2><p class="muted">Head to Home and build one. It takes one tap.</p><button class="btn primary" onclick="go('home')">Go to Home</button></div>`; playLogo(el); return; }
+  const w = S.current, el = $('#workout'), tab = S.trainTab || 'w';
+  const tabs = subTabs('tr', [['w', "Today's workout"], ['build', 'Build'], ['rt', 'Routines']], tab);
+  const setTab = k => { S.trainTab = k; save(); renderWorkout(); };
+  if (tab === 'build'){ el.innerHTML = tabs + builderHTML(); bindSubTabs(setTab); bindTrainExtras(); return; }
+  if (tab === 'rt'){ el.innerHTML = tabs + routinesHTML(); bindSubTabs(setTab); bindTrainExtras(); return; }
+  if (!w){ el.innerHTML = tabs + `<div class="empty"><div class="logo-big">${LOGO}</div><h2>No workout yet</h2><p class="muted">Let the app pick one for your level, or build your own.</p><div class="row center"><button class="btn primary" id="emPick">Pick for me</button><button class="btn" id="emBuild">Build my own</button></div></div>`;
+    bindSubTabs(setTab); $('#emPick').onclick = () => startWorkout(pickForMe(+S.settings.pickCount)); $('#emBuild').onclick = () => setTab('build'); playLogo(el); return; }
   const blkDone = b => b && b.ids.length && b.done.every(Boolean) ? 1 : 0, blkN = b => b && b.ids.length ? 1 : 0;
   const doneN = w.items.filter(i => i.done.every(Boolean)).length + (w.z2 && w.z2.elapsed >= w.z2.min*60 ? 1 : 0) + blkDone(w.warm) + blkDone(w.cool) + (w.test && S.testRun.done ? 1 : 0);
   const total = w.items.length + (w.z2 ? 1 : 0) + blkN(w.warm) + blkN(w.cool) + (w.test ? 1 : 0);
-  el.innerHTML = `
+  el.innerHTML = tabs + `
     <div class="w-top"><button class="btn primary coachgo" id="coachGo">▶ Start trainer</button><button class="btn newwk" id="newWk">↺ New workout</button></div>
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
@@ -4453,6 +4523,7 @@ function renderWorkout(){
   if (w.z2) bindZ2();
   if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
+  bindSubTabs(k => { S.trainTab = k; save(); renderWorkout(); });
   $('#newWk').onclick = newWorkout;
   $$('#workout .lvl button').forEach(b => b.onclick = () => { const L = +b.dataset.lv; if (L !== curLevel() || (S.current.level||2) !== L) relevel(L); });
   $('#coachGo').onclick = () => askOrder();
@@ -4612,10 +4683,10 @@ function testCard(){
     : `<div class="tg"><div class="tg-r"><span>RUN</span><b>75 m in ${T.run} s</b><small>${m.runMs.toFixed(1)} m/s pace</small></div><div class="tg-w"><span>WALK</span><b>25 m in ${T.walk} s</b><small>${m.walkMs.toFixed(2)} m/s pace</small></div></div>
       <p class="small">Each lap of a 400 m track is 4 reps. Cones at 0, 75 and 100 m make it easy to check.</p>`;
   return `<article class="test-card ${st.done?'done':''}">
-    <div class="z2-top"><div><span class="tag hot">FIFA interval test</span><h4>${mode==='tread'?'Treadmill':mode==='bike'?'Recumbent bike':'Track'} version</h4></div>
-      <div class="z2-sw">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button data-tm="${k}" class="${mode===k?'on':''}">${l}</button>`).join('')}</div></div>
-    <div class="t-set"><label>Run <select id="tRun">${[13,14,15,16,17].map(n => `<option ${+T.run===n?'selected':''}>${n}</option>`).join('')}</select> s</label>
-      <label>Walk <select id="tWalk">${[15,18,20,22].map(n => `<option ${+T.walk===n?'selected':''}>${n}</option>`).join('')}</select> s</label>
+    <div class="tc-head"><span class="tag hot">FIFA interval test</span><h4>${mode==='tread'?'Treadmill':mode==='bike'?'Recumbent bike':'Track'} version</h4></div>
+    <div class="tmode">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button data-tm="${k}" class="${mode===k?'on':''}">${l}</button>`).join('')}</div>
+    <div class="t-set"><label>Run (sec)<select id="tRun">${[13,14,15,16,17].map(n => `<option ${+T.run===n?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label>Walk (sec)<select id="tWalk">${[15,18,20,22].map(n => `<option ${+T.walk===n?'selected':''}>${n}</option>`).join('')}</select></label>
       <label>Reps <select id="tReps">${[8,12,20,24,32,40].map(n => `<option value="${n}" ${+T.reps===n?'selected':''}>${n}${n===40?' (full)':''}</option>`).join('')}</select></label></div>
     ${tgt}
     <div class="t-main"><svg id="tfig" class="fig"></svg>
@@ -4877,7 +4948,7 @@ function renderMom(){
   if (!M.session || M.session.phase !== M.phase) momSession(M.phase);
   const ids = M.session.ids, mins = Math.round(ids.reduce((n,id) => n + (EX[id].time||60), 0)/60);
   const done = M.history.length, last = M.history[M.history.length-1];
-  $('#mom').innerHTML = `
+  $('#mom').innerHTML = subTabs('rec', [['inj','Injury'], ['mom','Postpartum']], 'mom') + `
     <section class="card momhero">
       <div class="kicker pink">For Mom</div>
       <h2>Postpartum workouts</h2>
@@ -4916,6 +4987,7 @@ function renderMom(){
   $$('.mph').forEach(b => b.onclick = () => { M.phase = +b.dataset.p; save(); renderMom(); });
   $('#mShuffle').onclick = () => { momSession(M.phase); renderMom(); };
   $('#mStart').onclick = () => momPlayer(ids);
+  bindSubTabs(k => { if (k === 'inj') go('rehab'); });
 }
 function playerSheet(ids, o){
   let i = 0, left, total, paused = false;
@@ -4949,10 +5021,12 @@ function finishMom(ids){
 function renderTest(){
   const T = S.settings.test, m = testMath(T), log = [...S.testLog].reverse().slice(0, 6);
   const best = S.testLog.filter(t => t.of === 40).reduce((b, t) => Math.max(b, t.reps), 0);
-  const tab = S.testTab === 'off' ? 'off' : 'fit';
-  const tabs = `<div class="lvl two reftabs"><button class="${tab==='fit'?'on':''}" data-tt="fit">Fitness test</button><button class="${tab==='off'?'on':''}" data-tt="off">Offside trainer</button></div>`;
-  if (tab === 'off'){ $('#test').innerHTML = tabs + offsideSection(); bindOffside(); $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); }); return; }
-  $('#test').innerHTML = tabs + planSection() + `
+  const tab = ['plan','fit','off'].includes(S.testTab) ? S.testTab : 'plan';
+  const tabs = subTabs('ref', [['plan','Test plan'], ['fit','Interval test'], ['off','Offside']], tab);
+  const setTab = k => { S.testTab = k; save(); renderTest(); };
+  if (tab === 'off'){ $('#test').innerHTML = tabs + offsideSection(); bindOffside(); bindSubTabs(setTab); return; }
+  if (tab === 'plan'){ $('#test').innerHTML = tabs + planSection(); bindPlan(); bindSubTabs(setTab); return; }
+  $('#test').innerHTML = tabs + `
     <section class="card testcard">
       <div class="kicker red">Referee fitness</div>
       <h2>FIFA Interval Test</h2>
@@ -4966,10 +5040,9 @@ function renderTest(){
       <div class="seg3">${[['track','Track'],['tread','Treadmill'],['bike','Bike']].map(([k,l]) => `<button class="tstart" data-m="${k}">${l}</button>`).join('')}</div>
     </section>
     <section class="card"><div class="kicker red">Recent attempts</div>
-      ${log.length ? log.map(t => `<div class="t-log"><b>${t.reps} of ${t.of}</b><span>${new Date(t.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${t.mode==='tread'?'Treadmill':t.mode==='bike'?'Bike':'Track'} · ${t.run}/${t.walk} s</span></div>`).join('') : '<p class="small muted">Tests you run for more than a minute are saved here.</p>'}
+      ${log.length ? log.map(t => `<div class="t-log"><b>${t.reps}<small> of ${t.of}</small></b><span>${new Date(t.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${t.mode==='tread'?'Treadmill':t.mode==='bike'?'Bike':'Track'} ${t.run ? '· ' + t.run + '/' + t.walk + ' s' : ''}</span></div>`).join('') : '<p class="small muted">Tests you run for more than a minute are saved here.</p>'}
     </section>`;
-  bindTest(); bindPlan();
-  $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); });
+  bindTest(); bindSubTabs(setTab);
   $('#openTimer').onclick = () => openTimer();
   $$('.tstart').forEach(b => b.onclick = () => startTest(b.dataset.m));
 }
@@ -4980,7 +5053,7 @@ function renderRehab(){
   const spot = R0.spots.includes(S.rehab.spot) ? S.rehab.spot : 'all';
   const list = ISSUES.filter(x => x.r === R0.id && (spot === 'all' || x.spot === spot));
   const acute = S.rehab.acute;
-  $('#rehab').innerHTML = `
+  $('#rehab').innerHTML = (S.settings.mods.mom ? subTabs('rec', [['inj','Injury'], ['mom','Postpartum']], 'inj') : '') + `
     <section class="card rehabhero">
       <div class="kicker teal">Injury & aches</div>
       <h2>What's bugging you?</h2>
@@ -5009,6 +5082,7 @@ function renderRehab(){
       <details class="is-flags"><summary>See a PT or doctor if</summary><ul class="small">${x.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>
     </section>`).join('')}
     <p class="small muted center rdisc">General guidance for common aches, not a diagnosis. Keep pain at 3 out of 10 or less during and the day after. If it is getting worse or not better in 2 to 3 weeks, see a physical therapist or doctor.</p>`;
+  bindSubTabs(k => { if (k === 'mom') go('mom'); });
   Anim.clear();
   $$('#rehab .blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
   $$('#rehab .blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
@@ -5044,7 +5118,7 @@ function routineEditor(idx){
     $$('[data-up]').forEach(b => b.onclick = () => { const k = +b.dataset.up; [ids[k-1], ids[k]] = [ids[k], ids[k-1]]; draw(); });
     $$('[data-rm]').forEach(b => b.onclick = () => { ids.splice(+b.dataset.rm, 1); draw(); });
     $('#rCancel').onclick = closeSheet;
-    $('#rSave').onclick = () => { const nr = { name:name.trim(), ids }; if (idx != null) S.routines[idx] = nr; else S.routines.push(nr); save(); closeSheet(); renderHome(); toast('Routine saved'); };
+    $('#rSave').onclick = () => { const nr = { name:name.trim(), ids }; if (idx != null) S.routines[idx] = nr; else S.routines.push(nr); save(); closeSheet(); rerender(); toast('Routine saved'); };
   };
   draw();
 }
@@ -6025,11 +6099,11 @@ function planSection(){
     </section>`;
 }
 function planButtons(s){
-  if (s.k === 'reps' || s.k === 'test') return `<button class="btn redbtn" id="plRun">▶ Open timer, ${s.reps} reps</button>`;
+  if (s.k === 'reps' || s.k === 'test') return `<button class="btn redbtn" id="plRun">▶ Timer · ${s.reps} reps</button>`;
   if (s.k === 'long') return `<button class="btn redbtn" id="plRun">▶ Start intervals</button>`;
-  if (s.k === 'speed') return `<button class="btn redbtn" id="plRun">▶ Start sprint timer</button>`;
-  if (s.k === 'z2') return `<button class="btn redbtn" id="plRun">▶ Start ${s.min} min Zone 2</button>`;
-  if (s.k === 'gym') return `<button class="btn redbtn" id="plRun">▶ Build strength workout</button>`;
+  if (s.k === 'speed') return `<button class="btn redbtn" id="plRun">▶ Sprint timer</button>`;
+  if (s.k === 'z2') return `<button class="btn redbtn" id="plRun">▶ ${s.min} min Zone 2</button>`;
+  if (s.k === 'gym') return `<button class="btn redbtn" id="plRun">▶ Build workout</button>`;
   return '';
 }
 function bindPlan(){
