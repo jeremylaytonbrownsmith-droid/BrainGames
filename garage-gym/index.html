@@ -261,6 +261,12 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .shurl{ font-size:11.5px; color:var(--muted); word-break:break-all; text-align:center; margin-bottom:10px; }
 textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
 .ob-steps{ font-size:14px; line-height:1.5; padding-left:20px; margin:10px 0 16px; } .ob-steps li{ margin-bottom:6px; } .ios-share{ display:inline-block; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
+.plancard label{ display:grid; gap:4px; font-size:13px; color:var(--muted); font-weight:600; margin:10px 0; } .plancard .redbtn{ margin-top:4px; }
+.pl-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; } .pl-head h2{ margin:2px 0 6px; } .pl-head span{ color:var(--muted); font-size:13px; font-weight:600; white-space:nowrap; }
+.pl-today{ display:flex; gap:12px; align-items:flex-start; background:#1a1d22; border:1px solid var(--line); border-radius:14px; padding:12px; margin:12px 0 10px; } .pl-today.done{ border-color:#2f5a3c; background:#10261a; }
+.pl-today b{ font-size:18px; } .pl-today p{ margin:4px 0 0; } .pl-ic{ font-size:26px; width:36px; text-align:center; flex:none; }
+.pl-week{ display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin:12px 0 8px; } .pl-week div{ background:#1a1d22; border-radius:10px; padding:6px 2px; text-align:center; display:flex; flex-direction:column; gap:2px; } .pl-week span{ font-size:11px; color:var(--muted); font-weight:700; } .pl-week i{ font-style:normal; font-size:16px; } .pl-week small{ font-size:9.5px; line-height:1.15; color:var(--muted); }
+.pl-home{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:#2a1414; border:1px solid #5a2323; border-radius:14px; padding:10px 12px; margin:0 0 10px; color:var(--text); } .pl-home small{ display:block; color:#ff9a9a; font-size:12px; font-weight:600; } .pl-home b{ font-size:15px; } .pl-home .chev{ margin-left:auto; font-size:22px; color:var(--muted); }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -4306,6 +4312,7 @@ function renderHome(){
   const s = streak();
   $('#home').innerHTML = `
     ${groupBanner()}
+    ${planHome()}
     <div class="pills"><span class="pill">🔥 ${s} day streak</span><span class="pill z2">♥ Zone 2: ${z2Text()}</span></div>
     ${S.current ? `<div class="resume-row"><button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button><button class="resume-x" id="resumeNew" aria-label="Start a different workout">↺</button></div>` : ''}
     <section class="card hero">
@@ -4336,6 +4343,7 @@ function renderHome(){
       <div class="stepper"><button id="cMinus" aria-label="Fewer">−</button><span id="cVal">${S.settings.count}</span><button id="cPlus" aria-label="More">+</button></div>
       <button class="btn primary grow" id="pickBuild">Build ${[...selected].map(a => AREA[a].name).join(' + ') || ''}</button>
     </div>`;
+  if ($('#plHome')) $('#plHome').onclick = () => { S.testTab = 'fit'; save(); go('test'); };
   if (S.current){ $('#resume').onclick = () => go('workout'); $('#resumeNew').onclick = newWorkout; }
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
   $$('#home .lvl button').forEach(b => b.onclick = () => { S.settings.level = +b.dataset.lv; save(); $$('#home .lvl button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -4800,7 +4808,7 @@ function openTimer(mode){
 function closeTimer(){
   const fs = $('#fs'); fs.hidden = true; fs.innerHTML = ''; document.body.classList.remove('fs-open');
   try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
-  logTest(); go(view); fixVP(300);
+  logTest(); planRestoreReps(); go(view); fixVP(300);
 }
 function logTest(){
   const r = S.testRun, T = S.settings.test; if (!r || r.logged || r.elapsed < 60) return;
@@ -4911,7 +4919,7 @@ function renderTest(){
   const tab = S.testTab === 'off' ? 'off' : 'fit';
   const tabs = `<div class="lvl two reftabs"><button class="${tab==='fit'?'on':''}" data-tt="fit">Fitness test</button><button class="${tab==='off'?'on':''}" data-tt="off">Offside trainer</button></div>`;
   if (tab === 'off'){ $('#test').innerHTML = tabs + offsideSection(); bindOffside(); $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); }); return; }
-  $('#test').innerHTML = tabs + `
+  $('#test').innerHTML = tabs + planSection() + `
     <section class="card testcard">
       <div class="kicker red">Referee fitness</div>
       <h2>FIFA Interval Test</h2>
@@ -4927,7 +4935,7 @@ function renderTest(){
     <section class="card"><div class="kicker red">Recent attempts</div>
       ${log.length ? log.map(t => `<div class="t-log"><b>${t.reps} of ${t.of}</b><span>${new Date(t.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${t.mode==='tread'?'Treadmill':t.mode==='bike'?'Bike':'Track'} · ${t.run}/${t.walk} s</span></div>`).join('') : '<p class="small muted">Tests you run for more than a minute are saved here.</p>'}
     </section>`;
-  bindTest();
+  bindTest(); bindPlan();
   $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); });
   $('#openTimer').onclick = () => openTimer();
   $$('.tstart').forEach(b => b.onclick = () => startTest(b.dataset.m));
@@ -5722,6 +5730,158 @@ function bindOffside(){
   $$('#ofLv button').forEach(b => b.onclick = () => { st.level = +b.dataset.l; save(); renderTest(); });
   $$('#ofVw button').forEach(b => b.onclick = () => { st.view = b.dataset.w; save(); renderTest(); });
   $('#ofGo').onclick = openOffside;
+}
+
+/* ---------- 8-week Interval Test plan ----------
+   Two hard interval days a week for 8 weeks: in a 2018 trial, 8 weeks of intervals twice a week improved fitness about as much as three times.
+   Long intervals (2 min or more) over 4 to 12 weeks gave the biggest gains in a 2019 meta-analysis.
+   No sprinting on back-to-back days, an easy week 4, and a taper in week 8. */
+const PLAN = {
+  reps:  { 1:[2,10], 2:[2,12], 3:[3,10], 4:[2,8], 5:[2,15], 6:[2,20], 7:[1,40], 8:[1,15] },
+  long:  { 1:[3,3], 2:[4,3], 3:[4,4], 4:[2,4], 5:[4,4], 6:[5,4], 7:[4,4], 8:[2,3] },
+  speed: { 1:4, 2:6, 3:6, 4:4, 5:6, 6:8, 7:6, 8:3 },
+};
+const dayMs = 864e5, dkey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, dparse = s => new Date(s + 'T12:00');
+function planState(){ return S.plan && S.plan.test ? S.plan : null; }
+function planInfo(when = new Date()){
+  const p = planState(); if (!p) return null;
+  const test = dparse(p.test), start = new Date(test - 56 * dayMs), now = dparse(dkey(when));
+  const left = Math.round((test - now) / dayMs), wk = Math.min(8, Math.max(1, Math.floor((now - start) / dayMs / 7) + 1));
+  return { p, test, start, now, left, wk, before: now < start, after: left < 0 };
+}
+/* what to do on a given date */
+function planDay(when = new Date()){
+  const I = planInfo(when); if (!I) return null;
+  const { wk, left } = I, dow = dparse(dkey(when)).getDay();
+  const T = S.settings.test, R = PLAN.reps[wk], Lg = PLAN.long[wk], Sp = PLAN.speed[wk];
+  const S_ = (k, title, what, extra = {}) => ({ k, title, what, wk, ...extra });
+  if (I.before) return S_('base', 'Build your base', 'The plan starts ' + I.start.toLocaleDateString('default', { month:'short', day:'numeric' }) + '. Until then: 2 strength days and 2 or 3 Zone 2 sessions a week.');
+  if (I.after) return S_('done', 'Test is done', 'How did it go? Log your result on the test timer, then set a new test date.');
+  // taper: counts back from test day
+  if (left === 0) return S_('test', 'Test day', `${T.reps} reps, ${T.run} s run and ${T.walk} s walk. Warm up for 15 minutes with easy jogging and 3 short build-ups. You are ready.`, { reps:T.reps, sets:1 });
+  if (left === 1) return S_('rest', 'Rest', 'No training. Hydrate, eat a normal dinner with carbs, and get to bed early.');
+  if (left === 2) return S_('z2', 'Easy jog and strides', '20 minutes easy, then 4 relaxed strides of about 60 m. Stay fresh.', { min:20 });
+  if (left === 3) return S_('rest', 'Rest or walk', 'Rest, or an easy 20 minute walk.');
+  if (left === 4) return S_('reps', 'Sharpener', `1 set of 15 test reps at your test speed (${T.run} s run, ${T.walk} s walk). Short and sharp.`, { reps:15, sets:1 });
+  if (left <= 6 && wk === 8) return S_('z2', 'Zone 2', '30 minutes at an easy, conversational pace.', { min:30 });
+  switch (dow){
+    case 1: return S_('reps', 'Test reps', wk === 7 ? `Full practice test: all 40 reps at test speed. This tells you where you stand.` : `${R[0]} sets of ${R[1]} test reps at test speed (${T.run} s run, ${T.walk} s walk). Walk 4 minutes between sets.`, { reps:R[1], sets:R[0] });
+    case 2: return S_('gym', 'Strength + Zone 2', 'A Garage Gym strength session, then 15 minutes of Zone 2 on the bike or treadmill.');
+    case 3: return S_('long', 'Long intervals', `${Lg[0]} × ${Lg[1]} min hard, about 90 percent effort, with 3 min easy jogging between. Warm up 10 minutes first.`, { n:Lg[0], hard:Lg[1] * 60, easy:180 });
+    case 4: return S_('z2', 'Zone 2', `${wk >= 3 && wk !== 4 ? 40 : 30} minutes at an easy, conversational pace.`, { min: wk >= 3 && wk !== 4 ? 40 : 30 });
+    case 5: return S_('speed', 'Speed', `${Sp} × 40 m sprints, walking back slowly, 60 s per rep. Then 5 minutes of side shuffles and backpedals.`, { n:Sp });
+    case 6: return S_('gym', 'Match or strength', 'Refereeing today? That is your session. If not, do a Garage Gym strength workout.');
+    default: return S_('rest', 'Rest', 'Full rest. Walk, stretch, sleep.');
+  }
+}
+const PLAN_IC = { reps:'⏱', long:'🔥', speed:'⚡', z2:'♥', gym:'🏋', rest:'😴', test:'🏁', base:'🧱', done:'✓' };
+
+function planSection(){
+  const I = planInfo();
+  if (!I) return `<section class="card plancard"><div class="kicker red">Pass your fitness test</div><h2>8-week test plan</h2>
+      <p class="muted">Enter your test date. The plan counts back 8 weeks and tells you what to do each day: test reps, long intervals, speed, Zone 2, strength and rest, with an easy week and a taper.</p>
+      <label>Test date<input type="date" id="plDate" value="${esc((S.profile && S.profile.testDate) || '')}"></label>
+      <button class="btn redbtn" id="plGo">Start my plan</button>
+      <p class="small is-ev"><b>The evidence:</b> In a 2018 trial, 8 weeks of intervals twice a week improved fitness about as much as three times a week. Longer intervals of 2 minutes or more, done for 4 to 12 weeks, gave the biggest gains in a 2019 review.</p></section>`;
+  const today = planDay(), done = (I.p.done || {})[dkey(new Date())];
+  const week = Array.from({ length:7 }, (_, k) => { const d = new Date(Date.now() + k * dayMs), s = planDay(d); return { d, s }; });
+  const pct = Math.max(0, Math.min(100, (56 - I.left) / 56 * 100));
+  return `<section class="card plancard"><div class="kicker red">Pass your fitness test</div>
+      <div class="pl-head"><h2>${I.after ? 'Plan complete' : I.before ? 'Plan starts soon' : `Week ${I.wk} of 8`}</h2><span>${I.left >= 0 ? `${I.left} day${I.left === 1 ? '' : 's'} to test` : 'Test done'}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="pl-today ${done ? 'done' : ''}"><div class="pl-ic">${PLAN_IC[today.k]}</div><div><div class="kicker">Today</div><b>${today.title}</b><p class="small">${today.what}</p></div></div>
+      <div class="row wrap">${planButtons(today)}${['rest','base','done'].includes(today.k) ? '' : `<button class="btn ${done ? '' : 'ghost'}" id="plDone">${done ? '✓ Done' : 'Mark done'}</button>`}</div>
+      <div class="pl-week">${week.slice(1).map(({ d, s }) => `<div><span>${d.toLocaleDateString('default', { weekday:'short' })}</span><i>${PLAN_IC[s.k]}</i><small>${s.title}</small></div>`).join('')}</div>
+      <p class="small muted">Test day ${I.test.toLocaleDateString('default', { weekday:'short', month:'short', day:'numeric' })} · <button class="linkbtn" id="plEdit">Change date</button> · <button class="linkbtn" id="plEnd">End plan</button></p>
+    </section>`;
+}
+function planButtons(s){
+  if (s.k === 'reps' || s.k === 'test') return `<button class="btn redbtn" id="plRun">▶ Open timer, ${s.reps} reps</button>`;
+  if (s.k === 'long') return `<button class="btn redbtn" id="plRun">▶ Start intervals</button>`;
+  if (s.k === 'speed') return `<button class="btn redbtn" id="plRun">▶ Start sprint timer</button>`;
+  if (s.k === 'z2') return `<button class="btn redbtn" id="plRun">▶ Start ${s.min} min Zone 2</button>`;
+  if (s.k === 'gym') return `<button class="btn redbtn" id="plRun">▶ Build strength workout</button>`;
+  return '';
+}
+function bindPlan(){
+  const go = $('#plGo');
+  if (go){ go.onclick = () => { const v = $('#plDate').value; if (!v){ toast('Pick your test date'); return; } S.plan = { test:v, made:today(), done:{} }; S.profile = S.profile || {}; S.profile.testDate = v; save(); renderTest(); toast('Plan set. Here is today.'); }; return; }
+  if (!planState()) return;
+  const s = planDay();
+  if ($('#plDone')) $('#plDone').onclick = () => { const k = dkey(new Date()); S.plan.done = S.plan.done || {}; S.plan.done[k] = !S.plan.done[k]; save(); renderTest(); };
+  $('#plEdit').onclick = () => { sheet(`<h3>Change test date</h3><input type="date" class="txt" id="plNew" value="${esc(S.plan.test)}"><div class="row"><button class="btn" id="plNo">Cancel</button><button class="btn primary grow" id="plOk">Save</button></div>`);
+    $('#plNo').onclick = closeSheet; $('#plOk').onclick = () => { const v = $('#plNew').value; if (v){ S.plan.test = v; S.profile.testDate = v; save(); } closeSheet(); renderTest(); }; };
+  $('#plEnd').onclick = () => confirmBox('End your test plan?', () => { S.plan = null; save(); renderTest(); });
+  const run = $('#plRun'); if (!run) return;
+  run.onclick = () => {
+    if (s.k === 'reps' || s.k === 'test'){
+      const T = S.settings.test; if (!T.stdReps) T.stdReps = T.reps; T.reps = s.reps;
+      S.testRun = { ...S.testRun, elapsed:0, running:false, done:false, logged:false }; save(); openTimer();
+      if (s.sets > 1) toast(`Set 1 of ${s.sets}. Walk 4 min between sets.`);
+    } else if (s.k === 'long'){
+      const ph = [{ l:'WARM UP', sec:600, c:'prep', cue:'Easy jog, build gradually.' }];
+      for (let i = 0; i < s.n; i++){ ph.push({ l:`HARD ${i+1} of ${s.n}`, sec:s.hard, c:'work', cue:'About 90 percent effort. Hard but steady.' }); if (i < s.n - 1) ph.push({ l:'EASY', sec:s.easy, c:'rest', cue:'Easy jog. Breathe.' }); }
+      ph.push({ l:'COOL DOWN', sec:300, c:'cool', cue:'Walk or easy jog.' });
+      planTimer('Long intervals', ph);
+    } else if (s.k === 'speed'){
+      const ph = [{ l:'WARM UP', sec:480, c:'prep', cue:'Easy jog, then 3 build-ups.' }];
+      for (let i = 0; i < s.n; i++){ ph.push({ l:`SPRINT ${i+1} of ${s.n}`, sec:8, c:'work', cue:'40 m all out.' }); ph.push({ l:'WALK BACK', sec:52, c:'rest', cue:'Walk back slowly.' }); }
+      ph.pop(); ph.push({ l:'COOL DOWN', sec:300, c:'cool', cue:'Side shuffles, backpedals, then walk.' });
+      planTimer('Speed', ph);
+    } else if (s.k === 'z2'){
+      planTimer('Zone 2', [{ l:'ZONE 2', sec:s.min * 60, c:'work', cue: zone2() ? 'Heart rate ' + z2Text() : 'Easy pace. You can still talk in full sentences.' }]);
+    } else if (s.k === 'gym'){
+      startWorkout(pickForMe(+S.settings.pickCount));
+    }
+  };
+}
+/* restore the user's own test length after a plan session */
+function planRestoreReps(){ const T = S.settings.test; if (T.stdReps){ T.reps = T.stdReps; delete T.stdReps; save(); } }
+
+/* simple full-screen phase timer, reusing the trainer screen */
+const PT = { ph:[], i:0, left:0, int:null, paused:false, last:0 };
+function planTimer(title, ph){
+  PT.ph = ph; PT.i = 0; PT.left = ph[0].sec; PT.paused = false; PT.title = title;
+  audioUnlock(); keepAwake(true);
+  const el = $('#coach'); el.hidden = false; document.body.classList.add('fs-open');
+  ptDraw(true); clearInterval(PT.int); PT.last = Date.now(); PT.int = setInterval(ptTick, 250);
+}
+function ptTick(){
+  const now = Date.now(), dt = (now - PT.last) / 1000; PT.last = now; if (PT.paused) return;
+  const before = PT.left; PT.left -= dt;
+  [3, 2, 1].forEach(t => { if (before > t && PT.left <= t) cueBeep(1); });
+  if (PT.left <= 0){ cueBeep(2); if (PT.i >= PT.ph.length - 1){ ptEnd(); return; } PT.i++; PT.left = PT.ph[PT.i].sec; ptDraw(true); return; }
+  ptDraw(false);
+}
+function ptDraw(full){
+  const el = $('#coach'), p = PT.ph[PT.i], total = PT.ph.reduce((n, x) => n + x.sec, 0), done = PT.ph.slice(0, PT.i).reduce((n, x) => n + x.sec, 0) + (p.sec - PT.left);
+  if (full){
+    el.className = 'fs coach ' + p.c;
+    el.innerHTML = `<div class="fs-top"><button class="fs-x" id="ptX" aria-label="Close">✕</button><div class="fs-title">${esc(PT.title.toUpperCase())}<small id="ptLeft"></small></div><span style="width:48px"></span></div>
+      <div class="co-bar"><i id="ptBar"></i></div>
+      <div class="co-mid"><div class="fs-ph co-ph">${p.l}</div><div class="co-t" id="ptT"></div><p class="co-cue">${esc(p.cue)}</p>${PT.ph[PT.i+1] ? `<div class="co-info">Next: ${PT.ph[PT.i+1].l.toLowerCase()} ${fmt(PT.ph[PT.i+1].sec)}</div>` : ''}</div>
+      <div class="co-bot"><button class="co-sm" id="ptP">${PT.paused ? '▶' : '❚❚'}</button><button class="fs-go co-go" id="ptN">Skip ⟩</button></div>`;
+    $('#ptX').onclick = () => { PT.paused = true; confirmBox('Stop this session?', ptClose, () => { PT.paused = false; PT.last = Date.now(); }); };
+    $('#ptP').onclick = () => { PT.paused = !PT.paused; PT.last = Date.now(); $('#ptP').textContent = PT.paused ? '▶' : '❚❚'; };
+    $('#ptN').onclick = () => { PT.left = 0.01; };
+  }
+  $('#ptT').textContent = fmt(Math.max(0, Math.ceil(PT.left)));
+  $('#ptBar').style.width = (done / total * 100) + '%';
+  $('#ptLeft').textContent = `${Math.max(1, Math.round((total - done) / 60))} min left`;
+}
+function ptEnd(){
+  clearInterval(PT.int); PT.int = null; cueBeep(3);
+  const k = dkey(new Date()); S.plan = S.plan || null; if (S.plan){ S.plan.done = S.plan.done || {}; S.plan.done[k] = true; save(); }
+  $('#coach').innerHTML = `<div class="co-end"><div class="co-big">✓</div><h2>Session done</h2><p class="muted">Marked done in your plan.</p><button class="fs-go" id="ptOk">Back</button></div>`;
+  $('#ptOk').onclick = ptClose;
+}
+function ptClose(){ clearInterval(PT.int); PT.int = null; keepAwake(false); const el = $('#coach'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
+
+/* small reminder on Home */
+function planHome(){
+  if (!planState() || !S.settings.mods.test) return '';
+  const s = planDay(), I = planInfo(), done = (S.plan.done || {})[dkey(new Date())];
+  return `<button class="pl-home" id="plHome"><span class="pl-ic">${PLAN_IC[s.k]}</span><div><small>Test plan · ${I.left >= 0 ? I.left + ' days to go' : 'done'}</small><b>${done ? '✓ ' : ''}Today: ${s.title}</b></div><span class="chev">›</span></button>`;
 }
 
 /* ---------- Setup, modules, groups, sharing, about, backup ---------- */
