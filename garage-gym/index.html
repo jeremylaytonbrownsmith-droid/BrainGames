@@ -18,7 +18,8 @@
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html{ min-height:100%; }
 html,body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.45 Inter, system-ui, -apple-system, Segoe UI, sans-serif; }
-body{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 80px); }
+/* iPhone home-screen apps lift the fixed bottom bar on pages shorter than the screen; keeping every page at least screen height stops that */
+body{ min-height:calc(100vh + 1px); min-height:calc(100lvh + 1px); box-sizing:border-box; padding-bottom:calc(84px + env(safe-area-inset-bottom)); background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 80px); }
 button{ font:inherit; color:inherit; cursor:pointer; }
 a{ color:var(--yellow); }
 h1,h2,h3,h4{ font-family:Oswald, Impact, 'Arial Narrow', sans-serif; letter-spacing:.02em; margin:0; }
@@ -316,6 +317,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .tcard{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:16px; padding:14px 14px 14px 12px; margin:0 0 10px; color:var(--text); }
 .tcard small{ display:block; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:2px; } .tcard b{ display:block; font-size:17px; } .tcard em{ display:block; font-style:normal; font-size:13px; color:var(--muted); margin-top:3px; line-height:1.35; }
 .tcard .tc-ic{ font-size:26px; width:36px; text-align:center; flex:none; } .tcard .chev{ margin-left:auto; font-size:24px; color:var(--muted); }
+.tcard.pink{ border-left-color:#ff7eb6; } .tcard.pink small{ color:#ff9cc8; }
 .tcard.yellow{ border-left-color:var(--yellow); } .tcard.yellow small{ color:var(--yellow); } .tcard.red{ border-left-color:#ff5050; } .tcard.red small{ color:#ff7a7a; } .tcard.teal{ border-left-color:#5fd3c8; } .tcard.teal small{ color:#5fd3c8; }
 .tcard.done{ opacity:.7; } .row.center{ justify-content:center; gap:10px; }
 /* Interval test card spacing */
@@ -4398,11 +4400,13 @@ function renderHome(){
     <button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">🏋</span><div><small>Train</small>
       ${w ? `<b>${esc(w.focus)}</b><em>${wDone} of ${w.items.length} exercises done · about ${estMin(w)} min</em>` : `<b>Pick my workout</b><em>One tap builds a ${S.settings.target} minute session for your level and equipment.</em>`}</div><span class="chev">›</span></button>
     ${m.test ? `<button class="tcard red" id="tdOff"><span class="tc-ic">🚩</span><div><small>Referee · offside trainer</small><b>10 quick plays</b><em>${off ? `Last set: ${off.ok} of ${off.n} at ${OFF_LV[off.level].name}` : 'Sideline view, real Law 11 situations.'}</em></div><span class="chev">›</span></button>` : ''}
-    <button class="tcard teal" id="tdRec"><span class="tc-ic">✚</span><div><small>Recovery</small><b>${m.mom ? 'Injury plans and postpartum' : 'Something sore?'}</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
+    ${m.mom ? `<button class="tcard pink" id="tdMom"><span class="tc-ic">🤱</span><div><small>Mom · postpartum</small><b>Today's gentle session</b><em>Breathing, pelvic floor and core, short walks.</em></div><span class="chev">›</span></button>` : ''}
+    <button class="tcard teal" id="tdRec"><span class="tc-ic">✚</span><div><small>Recovery</small><b>Something sore?</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
   $('#tdWork').onclick = () => { if (S.current){ S.trainTab = 'w'; go('workout'); } else startWorkout(pickForMe(+S.settings.pickCount)); };
   if ($('#tdPlan')) $('#tdPlan').onclick = () => { S.testTab = 'plan'; save(); go('test'); };
   if ($('#tdOff')) $('#tdOff').onclick = () => { S.testTab = 'off'; save(); go('test'); openOffside(); };
   $('#tdRec').onclick = () => go('rehab');
+  if ($('#tdMom')) $('#tdMom').onclick = () => go('mom');
 }
 function builderHTML(){
   const fk = nextFocus(), f = FOCI[fk];
@@ -6202,7 +6206,9 @@ const ROLES = [['ref','Referee'],['ar','Assistant referee'],['youth','Youth refe
     if (existing && !st.mods) st.mods = { mom:true, rehab:true, test:true };
   }
   st.mods = st.mods || { mom:false, rehab:true, test:true };
-  if (st.mods.mom) S.momUser = true;   // the Mom tab is private: only shows for people who already have it
+  // the Mom section is private: it shows for people who already use it, or who open the app with ?mom=1
+  try { if (new URLSearchParams(location.search).get('mom') === '1'){ S.momUser = true; st.mods.mom = true; } } catch(e){}
+  if (st.mods.mom || (S.mom && (S.mom.birth || (S.mom.log || []).length))) S.momUser = true;
   if (!S.momUser) st.mods.mom = false;
   S.profile = S.profile || { role:'' };
   // group link: ?group=slug&name=Triangle%20Referees&run=15&walk=18&reps=40
