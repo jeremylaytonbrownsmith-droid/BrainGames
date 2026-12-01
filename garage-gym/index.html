@@ -224,6 +224,7 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .mode-opts{ display:flex; flex-direction:column; gap:10px; margin-top:8px; }
 .mode{ text-align:left; background:#1f232a; border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--text); display:flex; flex-direction:column; gap:3px; }
 .mode b{ font-size:16px; } .mode span{ font-size:13px; color:var(--muted); } .mode.on{ border-color:var(--yellow); box-shadow:0 0 0 1px var(--yellow) inset; }
+.main-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 2px; } .main-h .main-k{ margin:0; } .blk-go2{ padding:10px 16px; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -695,8 +696,8 @@ const EXERCISES = [
 { id:'birddog', n:'Bird Dog', a:['core','back'], sub:'Lower back', m:['lowback','glutes','abs'], eq:[],
   sets:3, reps:'8 each side', load:'Bodyweight.',
   cues:['Hands under shoulders, knees under hips.','Reach one arm forward and the opposite leg back.','Keep the hips level and back flat.','Return and switch sides.'],
-  A:{ hip:[92,108], t:90, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-120, ft2:-120, ua1:0, fa1:0, ha2:[140,156] },
-  B:{ hip:[92,108], t:90, th1:0, sh1:-90, th2:-90, sh2:-90, ft1:-120, ft2:-100, ua1:92, fa1:92, ha2:[140,156] } },
+  A:{ hip:[92,108], t:86, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-88, ft2:-88, ua1:0, fa1:0, ua2:0, fa2:0 },
+  B:{ hip:[92,108], t:86, hn:10, th1:0, sh1:-90, th2:-90, sh2:-90, ft1:-88, ft2:-100, ua1:92, fa1:92, ua2:0, fa2:0 } },
 
 /* ---------------- ZONE 2 CARDIO ---------------- */
 { id:'treadmill', n:'Incline Treadmill Walk', a:['cardio'], sub:'Zone 2', m:['heart','calves','glutes','hams'], eq:['tread'], cardio:true,
@@ -827,8 +828,8 @@ const EXERCISES = [
 { id:'catcow', n:'Cat-Cow', a:['warmup','cooldown'], sub:'Spine mobility', m:['lowback','abs','upback'], eq:[], time:60,
   sets:1, reps:'8 slow breaths', load:'Bodyweight.',
   cues:['Hands under shoulders, knees under hips.','Breathe in, drop the belly and lift the chest (cow).','Breathe out, round the back toward the ceiling (cat).','Move slowly with your breath.'],
-  A:{ hip:[92,108], t:84, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-120, ft2:-120, ha1:[142,156], ha2:[140,156] },
-  B:{ hip:[92,103], t:97, th1:-4, sh1:-88, th2:-4, sh2:-88, ft1:-120, ft2:-120, ha1:[142,156], ha2:[140,156] } },
+  A:{ hip:[92,108], t:86, arch:-6, hn:38, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-88, ft2:-88, ua1:0, fa1:0, ua2:0, fa2:0 },
+  B:{ hip:[92,106], t:88, arch:9, hn:-45, th1:0, sh1:-90, th2:0, sh2:-90, ft1:-88, ft2:-88, ua1:0, fa1:0, ua2:0, fa2:0 } },
 { id:'wpullapart', n:'Band Pull-Apart', a:['warmup'], sub:'Shoulders', m:['rdelt','upback'], eq:['band'], time:45,
   sets:1, reps:'15 easy', load:'Lightest band.',
   cues:['Arms straight out at shoulder height.','Pull the band apart to your chest.','Squeeze the shoulder blades.','Easy pace, just waking up the shoulders.'],
@@ -1338,7 +1339,7 @@ function ik(root, tgt, a, b, sign){
 }
 function solvePose(p){
   const J = {}; J.hip = { x:p.hip[0], y:p.hip[1] };
-  J.sh = seg(J.hip, 180-p.t, LEN.t); J.head = seg(J.sh, 180-p.t, LEN.n+LEN.hr);
+  J.sh = seg(J.hip, 180-p.t, LEN.t); J.head = seg(J.sh, 180-p.t+(p.hn||0), LEN.n+LEN.hr);
   for (const i of [1,2]){
     if (p['ha'+i]) { const r = ik(J.sh, p['ha'+i], LEN.ua, LEN.fa, p['ea'+i] ?? 1); J['el'+i]=r[0]; J['ha'+i]=r[1]; }
     else { J['el'+i] = seg(J.sh, p['ua'+i], LEN.ua); J['ha'+i] = seg(J['el'+i], p['fa'+i], LEN.fa); }
@@ -1537,8 +1538,9 @@ class Figure {
       const fx = -uy, fy = ux; // front direction
       const pt = (p, s, w, o=0) => `${(p.x+ux*o+nx*w*s).toFixed(1)},${(p.y+uy*o+ny*w*s).toFixed(1)}`;
       const ch = { x:J.sh.x-ux*9, y:J.sh.y-uy*9 };
-      this.torsoP.setAttribute('d', `M${pt(J.hip,1,5.5)} L${pt(ch,1,5)} Q${pt(J.sh,1,4.5,3)} ${pt(J.sh,0,0,3)} Q${pt(J.sh,-1,4.5,3)} ${pt(ch,-1,6.5)} L${pt(J.hip,-1,6)} Q${pt(J.hip,0,0,-5)} ${pt(J.hip,1,5.5)} Z`);
-      const nk = { x:J.sh.x+ux*5, y:J.sh.y+uy*5 };
+      const ar = p.arch||0, mid = { x:(J.hip.x+ch.x)/2 - nx*ar*2, y:(J.hip.y+ch.y)/2 - ny*ar*2 };
+      this.torsoP.setAttribute('d', `M${pt(J.hip,1,5.5)} Q${pt(mid,1,5.5)} ${pt(ch,1,5)} Q${pt(J.sh,1,4.5,3)} ${pt(J.sh,0,0,3)} Q${pt(J.sh,-1,4.5,3)} ${pt(ch,-1,6.5)} Q${pt(mid,-1,6.5)} ${pt(J.hip,-1,6)} Q${pt(J.hip,0,0,-5)} ${pt(J.hip,1,5.5)} Z`);
+      const hl = Math.hypot(J.head.x-J.sh.x, J.head.y-J.sh.y)||1, nk = { x:J.sh.x+(J.head.x-J.sh.x)/hl*5, y:J.sh.y+(J.head.y-J.sh.y)/hl*5 };
       this.neck.setAttribute('x1', J.sh.x.toFixed(1)); this.neck.setAttribute('y1', J.sh.y.toFixed(1)); this.neck.setAttribute('x2', nk.x.toFixed(1)); this.neck.setAttribute('y2', nk.y.toFixed(1));
       const hx = J.head.x, hy = J.head.y;
       this.nose.setAttribute('d', `M${(hx+fx*7+ux*2).toFixed(1)},${(hy+fy*7+uy*2).toFixed(1)} L${(hx+fx*11.5-ux*1).toFixed(1)},${(hy+fy*11.5-uy*1).toFixed(1)} L${(hx+fx*7-ux*3).toFixed(1)},${(hy+fy*7-uy*3).toFixed(1)} Z`);
@@ -1959,7 +1961,7 @@ function renderWorkout(){
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
-    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? '<div class="kicker main-k">Main workout</div>' : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
+    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? `<div class="main-h"><div class="kicker main-k">Main workout</div>${w.items.some(i => !i.done.every(Boolean)) ? '<button class="btn primary blk-go2" id="mainGo">▶ Guide me</button>' : ''}</div>` : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
     <div class="w-actions">
       <button class="btn" id="addOne">+ Add exercise</button>
       <button class="btn" id="saveR">Save as routine</button>
@@ -1972,7 +1974,8 @@ function renderWorkout(){
   $$('.blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
   $$('.blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
   $$('.blk-row .chk').forEach(b => b.onclick = () => { const r = b.closest('.blk-row'), blk = S.current[r.dataset.b], k = +r.dataset.k; blk.done[k] = !blk.done[k]; save(); renderWorkout(); });
-  $$('.blk-go').forEach(b => b.onclick = () => guided(b.dataset.b));
+  $$('.blk-go').forEach(b => b.onclick = () => startCoach(b.dataset.b === 'cool' ? 'cool' : null));
+  if ($('#mainGo')) $('#mainGo').onclick = () => startCoach('main');
   $$('.ex-card .open').forEach(b => b.onclick = () => openDetail(+b.closest('.ex-card').dataset.i));
   $$('.ex-card .swap').forEach(b => b.onclick = e => { e.stopPropagation(); swap(+b.closest('.ex-card').dataset.i); });
   $$('.ex-card .holdgo').forEach(b => b.onclick = e => {
@@ -1995,7 +1998,7 @@ function renderWorkout(){
   if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#newWk').onclick = newWorkout;
-  $('#coachGo').onclick = startCoach;
+  $('#coachGo').onclick = () => startCoach();
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
@@ -2773,14 +2776,15 @@ const blkName = b => b === 'warm' ? 'warm-up' : 'cool-down';
 const spoken = s => s.replace(/×/g, 'by').replace(/\bsec\b/g, 'seconds').replace(/\blb\b/g, 'pounds');
 
 /* ---- start / stop ---- */
-function startCoach(){
+function startCoach(from){
   const w = S.current; if (!w) return;
   CO.steps = coachSteps(w); CO.idx = 0; CO.doneShown = false;
+  if (from === 'cool' || from === 'main'){ const j = CO.steps.findIndex((s, n) => from === 'cool' ? s.blk === 'cool' : !s.blk && (s.kind === 'set' || (s.kind === 'prep' && CO.steps[n+1] && CO.steps[n+1].kind === 'set'))); if (j > 0) CO.idx = j; }
   if (!CO.steps.length){ toast('Everything is already checked off.'); return; }
   w.mode = 'coach'; save();
   audioUnlock(); keepAwake(true);
   const el = $('#coach'); el.hidden = false; document.body.classList.add('fs-open');
-  coachEnter(true);
+  coachEnter(CO.idx === 0);
   clearInterval(CO.int); CO.last = Date.now(); CO.int = setInterval(coachTick, 250);
 }
 function closeCoach(){
@@ -2834,8 +2838,9 @@ function coachBack(){
 }
 function coachFinish(){
   clearInterval(CO.int); CO.int = null; CO.doneShown = true;
-  coachSay('That is the whole workout. Great job this morning. Tap log workout to save it.');
-  $('#coach').innerHTML = `<div class="co-end"><div class="co-big">✓</div><h2>Workout complete</h2><p class="muted">Every set is checked off.</p>
+  const w = S.current, all = w.items.every(i => i.done.every(Boolean)) && (!w.warm || w.warm.done.every(Boolean)) && (!w.cool || w.cool.done.every(Boolean));
+  cueBeep(3);
+  $('#coach').innerHTML = `<div class="co-end"><div class="co-big">✓</div><h2>${all ? 'Workout complete' : 'Section done'}</h2><p class="muted">${all ? 'Every set is checked off.' : 'Some items earlier in the list are not checked off yet.'}</p>
     <button class="fs-go" id="coLog">Log workout</button><button class="btn ghost" id="coStay">Back to the list</button></div>`;
   confetti();
   $('#coLog').onclick = () => { closeCoach(); finish(); };
