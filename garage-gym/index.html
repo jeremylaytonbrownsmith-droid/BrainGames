@@ -225,6 +225,11 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .mode{ text-align:left; background:#1f232a; border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--text); display:flex; flex-direction:column; gap:3px; }
 .mode b{ font-size:16px; } .mode span{ font-size:13px; color:var(--muted); } .mode.on{ border-color:var(--yellow); box-shadow:0 0 0 1px var(--yellow) inset; }
 .main-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:6px 0 2px; } .main-h .main-k{ margin:0; } .blk-go2{ padding:10px 16px; }
+.lvl-row{ display:flex; align-items:center; gap:12px; margin:12px 0 4px; } .lvl-row .kicker{ margin:0; }
+.lvl{ flex:1; display:grid; grid-template-columns:repeat(3,1fr); background:#1a1d22; border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
+.lvl button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:14px; padding:9px 0; border-radius:9px; }
+.lvl button.on{ background:var(--yellow); color:#111; }
+.tag.lv1{ background:#14361f; color:#6fe39a; } .tag.lv2{ background:#3a3214; color:#ffd36a; } .tag.lv3{ background:#3d1717; color:#ff8a8a; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -1133,6 +1138,38 @@ function withVar(ex, k){
   return { ...ex, n:v.n, m, props: v.props || ex.props, _v:v };
 }
 
+/* ---------- Difficulty levels ----------
+   1 = easy (stable, two-legged or supported, lighter), 2 = medium, 3 = hard (single-leg, explosive, more balance or load).
+   Harder versions of a movement are progressions of the easier ones, the way a PT or coach moves you up. */
+const LEVEL = {
+  // feet
+  towel:1, shortfoot:1, toeyoga:1, heelraise:1, tibraise:1, bandankle:1, balance:1, heelwalk:1, soleus:2, slcalf:3, calfstretch:2,
+  // legs
+  wallsit:1, trxsquat:1, kickback:1, kbdeadlift:1, sumo:2, goblet:2, stepup:2, revlunge:2, rdl:2, hipthrust:2, trxham:3,
+  slbridge:2, bss:3, slrdl:3, kbswing:3, slhipthrust:3, jumplunge:3, kneedrive:3, thruster:3,
+  // chest
+  bandpress:1, trxpress:2, pushup:2, dbbench:2, incline:2, dbfly:2, declinepush:3,
+  // back
+  bandlat:1, superman:1, straightarm:1, facepull:1, trxrow:2, dbrow:2, bentrow:2, pullover:2, renegade:3,
+  // shoulders
+  pullapart:1, extrot:1, latraise:1, shrug:1, reardelt:2, trxy:2, dbpress:2, arnold:3,
+  // arms
+  trxcurl:1, pushdown:1, tkickback:1, curl:2, hammer:2, inclinecurl:2, ohext:2, skull:2, benchdip:3, farmer:2,
+  // core
+  deadbug:1, birddog:1, pallof:1, plank:2, sideplank:2, suitcase:2, trxtuck:3,
+};
+const LEVEL_NAMES = { 1:'Easy', 2:'Medium', 3:'Hard' };
+const lvlOf = id => LEVEL[id] || 2;
+const curLevel = () => +S.settings.level || 2;
+/* best match first: same level, then one step away, then the rest */
+function byLevel(list, L = curLevel()){
+  const d = e => Math.abs(lvlOf(e.id) - L);
+  const best = Math.min(...list.map(d));
+  return list.filter(e => d(e) === best);
+}
+/* sets by level: easy 2 sets, medium and hard keep the exercise's sets */
+function setsFor(ex, L = curLevel()){ return L === 1 ? Math.min(ex.sets, 2) : ex.sets; }
+
 /* Injury tab: common aches and the simple exercises a PT usually starts with.
    General guidance only. items: [exercise id, dose for this problem]. */
 const REGIONS = [
@@ -1755,12 +1792,13 @@ function build(areas, count, focusName, focusKey){
       const tiers = [e => e.a[0] === area && e.sub === sub, e => e.a.includes(area) && e.sub === sub, e => e.a[0] === area, e => e.a.includes(area)].map(t => pool.filter(e => ok(e) && t(e)));
       let c = tiers.map(t => t.filter(e => !RECENT.has(e.id))).find(t => t.length) || tiers.find(t => t.length) || [];
       if (!c.length){ if (guard > 60) break; continue; }
+      { const wide = tiers.slice(0, 3).flat().filter(e => !RECENT.has(e.id)); const lv = byLevel(c); if (lvlOf(lv[0].id) !== curLevel()){ const alt = wide.filter(e => lvlOf(e.id) === curLevel()); if (alt.length) c = alt; else c = lv; } else c = lv; }
       const ex = c[Math.floor(Math.random()*c.length)];
-      picks.push({ id:ex.id, area, done:Array(ex.sets).fill(false), sw:0 });
+      picks.push({ id:ex.id, area, done:Array(setsFor(ex)).fill(false), sw:0 });
     }
     if (S.settings.feet && !strengthAreas.includes('feet') && picks.length >= 3 && !picks.some(p => EX[p.id].a.includes('feet'))){
       const f = shuffle(pool.filter(e => e.a.includes('feet') && !picks.some(p => p.id === e.id)))[0];
-      if (f) picks[picks.length-1] = { id:f.id, area:'feet', done:Array(f.sets).fill(false), sw:0 };
+      if (f) picks[picks.length-1] = { id:f.id, area:'feet', done:Array(setsFor(f)).fill(false), sw:0 };
     }
   }
   let z2 = null;
@@ -1769,7 +1807,7 @@ function build(areas, count, focusName, focusKey){
     let m = S.settings.z2machine; if (!S.settings.equip[m === 'treadmill' ? 'tread' : 'bike']) m = S.settings.equip.tread ? 'treadmill' : (S.settings.equip.bike ? 'bike' : null);
     if (m) z2 = { id:m, min:20, elapsed:0, running:false };
   }
-  return { focus:focusName, focusKey, items:picks, z2, started:Date.now() };
+  return { focus:focusName, focusKey, items:picks, z2, level:curLevel(), started:Date.now() };
 }
 function pickForMe(n){
   const last = S.history[S.history.length-1];
@@ -1836,6 +1874,24 @@ function newWorkout(){
   if ($('#nwFinish')) $('#nwFinish').onclick = () => { closeSheet(); doFinish(S.current, S.current.items.reduce((n,i) => n + i.done.filter(Boolean).length, 0)); };
   $('#nwCancel').onclick = closeSheet;
 }
+function relevel(L){
+  S.settings.level = L; const w = S.current; if (!w) { save(); return; }
+  w.level = L; const used = new Set(w.items.map(p => p.id)), R = recentIds(3);
+  let changed = 0;
+  w.items.forEach((it, i) => {
+    if (it.done.some(Boolean)) return;
+    const ex = EX[it.id];
+    if (lvlOf(it.id) !== L){
+      const pool = EXERCISES.filter(e => !e.cardio && available(e) && e.a.includes(it.area) && !e.a.includes('warmup') && !e.a.includes('cooldown') && !used.has(e.id) && lvlOf(e.id) === L);
+      const same = pool.filter(e => e.sub === ex.sub), c = (same.length ? same : pool).sort((a,b) => (R.has(a.id)?1:0) - (R.has(b.id)?1:0));
+      if (c.length){ const nx = c[Math.floor(Math.random() * Math.min(3, c.length))]; used.delete(it.id); used.add(nx.id); w.items[i] = { id:nx.id, area:it.area, done:Array(setsFor(nx, L)).fill(false), sw:0 }; changed++; return; }
+    }
+    it.done = Array(setsFor(ex, L)).fill(false);
+  });
+  fitTime(w); save(); renderWorkout();
+  toast(LEVEL_NAMES[L] + (changed ? ` · ${changed} exercise${changed>1?'s':''} changed` : ''));
+}
+function levelBar(){ const L = curLevel(); return `<div class="lvl" role="group" aria-label="Level">${[1,2,3].map(n => `<button class="${n===L?'on':''}" data-lv="${n}">${LEVEL_NAMES[n]}</button>`).join('')}</div>`; }
 function startWorkout(w){ if (!w.warm) warmCool(w); fitTime(w); S.current = w; save(); go('workout'); keepAwake(true); }
 function swap(i){
   const it = S.current.items[i], ex = EX[it.id];
@@ -1843,9 +1899,9 @@ function swap(i){
   let c = EXERCISES.filter(e => !e.cardio && available(e) && e.a.includes(it.area) && e.sub === ex.sub && !used.has(e.id));
   if (!c.length) c = EXERCISES.filter(e => !e.cardio && available(e) && e.a.includes(it.area) && !used.has(e.id));
   if (!c.length){ toast('No other options for this area with your equipment'); return; }
-  { const R = recentIds(3); c.sort((a,b) => (R.has(a.id)?1:0) - (R.has(b.id)?1:0) || a.n.localeCompare(b.n)); }
+  { const R = recentIds(3), L = curLevel(); c.sort((a,b) => Math.abs(lvlOf(a.id)-L) - Math.abs(lvlOf(b.id)-L) || (R.has(a.id)?1:0) - (R.has(b.id)?1:0) || a.n.localeCompare(b.n)); }
   const nx = c[it.sw % c.length];
-  S.current.items[i] = { id:nx.id, area:it.area, done:Array(nx.sets).fill(false), sw:it.sw+1 };
+  S.current.items[i] = { id:nx.id, area:it.area, done:Array(setsFor(nx)).fill(false), sw:it.sw+1 };
   save(); renderWorkout(); toast('Swapped to ' + nx.n);
 }
 
@@ -1900,6 +1956,7 @@ function renderHome(){
       <div class="kicker">Today's workout</div>
       <h2>Pick my exercises for today</h2>
       <p class="muted">One tap builds a ${S.settings.target} minute session: warm-up, a balanced mix across your whole body${S.settings.feet ? ' with one foot drill' : ''}${S.settings.z2 ? ', a Zone 2 finisher that fills the rest of the time' : ''}, then a short stretch.</p>
+      <div class="lvl-row"><span class="kicker">Level</span>${levelBar()}</div>
       <div class="row"><div class="stepper"><button id="pMinus" aria-label="Fewer">−</button><span id="pVal">${S.settings.pickCount}</span><button id="pPlus" aria-label="More">+</button></div>
       <button class="btn primary grow" id="pickMe">Pick for me</button></div>
       <details class="focus"><summary>Or pick a focus day</summary>
@@ -1925,6 +1982,7 @@ function renderHome(){
     </div>`;
   if (S.current){ $('#resume').onclick = () => go('workout'); $('#resumeNew').onclick = newWorkout; }
   const setP = d => { S.settings.pickCount = Math.min(6, Math.max(3, +S.settings.pickCount + d)); save(); $('#pVal').textContent = S.settings.pickCount; };
+  $$('#home .lvl button').forEach(b => b.onclick = () => { S.settings.level = +b.dataset.lv; save(); $$('#home .lvl button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#pMinus').onclick = () => setP(-1); $('#pPlus').onclick = () => setP(1);
   $('#pickMe').onclick = () => startWorkout(pickForMe(+S.settings.pickCount));
   $('#autoBuild').onclick = () => { const k = $('#focusPick').value; startWorkout(build(FOCI[k].areas, +S.settings.count, FOCI[k].name, k)); };
@@ -1960,6 +2018,7 @@ function renderWorkout(){
     <div class="w-head"><div><div class="kicker">Today</div><h2>${esc(w.focus)}</h2></div><div class="prog"><b>${doneN}</b>/${total}<small>about ${estMin(w)} min</small></div></div>
     ${w.focusKey==='pick' && !w.items.some(i => i.done.some(Boolean)) ? '<button class="btn reroll" id="reroll">↻ Pick a different set</button>' : ''}
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
+    ${w.items.length ? `<div class="lvl-row"><span class="kicker">Level</span>${levelBar()}</div>` : ''}
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
     <div class="list">${blockCard('warm', w.warm)}${w.items.length ? `<div class="main-h"><div class="kicker main-k">Main workout</div>${w.items.some(i => !i.done.every(Boolean)) ? '<button class="btn primary blk-go2" id="mainGo">▶ Guide me</button>' : ''}</div>` : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
     <div class="w-actions">
@@ -1998,6 +2057,7 @@ function renderWorkout(){
   if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#newWk').onclick = newWorkout;
+  $$('#workout .lvl button').forEach(b => b.onclick = () => { const L = +b.dataset.lv; if (L !== curLevel() || (S.current.level||2) !== L) relevel(L); });
   $('#coachGo').onclick = () => askOrder();
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
@@ -2010,7 +2070,7 @@ function card(it, i){
   return `<article class="ex-card ${all?'done':''}" data-i="${i}">
     <button class="open" aria-label="Open ${esc(ex.n)}"><svg class="fig"></svg></button>
     <div class="ex-body">
-      <div class="ex-top"><span class="tag">${esc(ex.sub)}</span>${ex.side?'<span class="tag dim">each side</span>':''}${it.v?'<span class="tag var">Variation</span>':(varsFor(it.id).length?'<span class="tag dim">+'+varsFor(it.id).length+' variation'+(varsFor(it.id).length>1?'s':'')+'</span>':'')}</div>
+      <div class="ex-top"><span class="tag">${esc(ex.sub)}</span><span class="tag lv${lvlOf(it.id)}">${LEVEL_NAMES[lvlOf(it.id)]}</span>${ex.side?'<span class="tag dim">each side</span>':''}${it.v?'<span class="tag var">Variation</span>':(varsFor(it.id).length?'<span class="tag dim">+'+varsFor(it.id).length+' variation'+(varsFor(it.id).length>1?'s':'')+'</span>':'')}</div>
       <h4 class="open">${esc(ex.n)}</h4>
       <div class="dose">${it.done.length} × ${esc(ex.reps)}${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
       <div class="fresh ${lastDone(ex.id) ? '' : 'new'}">${lastLabel(ex.id)}</div>
