@@ -170,6 +170,7 @@ body.fs-open{ overflow:hidden; }
 } .logo.big{ width:min(62vw, 300px); height:min(62vw, 300px); }
 .sp-name{ font:700 clamp(30px, 9vw, 52px) Oswald, Impact, sans-serif; letter-spacing:.08em; color:#fff; opacity:0; animation:spname .6s 1.35s ease forwards; }
 @keyframes spname{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+.fl-link{ display:block; text-align:center; margin-top:10px; font-size:13px; font-weight:600; color:#ffb3b3; text-decoration:none; }
 .tbest{ margin-top:10px; font-size:14px; color:#ffb3b3; } .tbest b{ color:#fff; }
 .t-log{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--line); gap:10px; } .t-log:first-of-type{ border-top:0; } .t-log b{ font:700 20px Oswald, sans-serif; } .t-log span{ font-size:12.5px; color:var(--muted); text-align:right; }
 .teal{ color:#5fd3c8 !important; } .tealbtn{ background:#2bb3a6; border-color:#2bb3a6; color:#042220; } .tealbar{ background:linear-gradient(90deg,#7de3da,#2bb3a6) !important; }
@@ -2804,6 +2805,7 @@ const ICONS = {
   moon:     '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   finish:   '<path d="M5 21V4"/><path d="M5 4h14v9H5"/><path d="M5 8.5h14M9.5 4v9M14 4v9"/>',
   base:     '<rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/><rect x="8" y="7" width="8" height="6" rx="1"/>',
+  share:    '<path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   check:    '<path d="M4.5 12.5l5 5 10-11"/>',
   flag:     '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   stroller: '<path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/>',
@@ -5724,7 +5726,7 @@ function offPoints(r, Q, L, streak){
   return { pts: Math.round((100 + speed + tight) * LVM[L] * mult), tags };
 }
 function offHud(){
-  const h = $('#ofHud'); if (!h) return; const st = offState(), rk = rankOf((st.xp || 0) + OFS.score);
+  const h = $('#ofHud'); if (!h) return; const st = offState(), rk = rankOf((st.xp || 0) + (OFS.banked ? 0 : OFS.score));
   h.innerHTML = `<div class="hud-rk">${rankBadge(rk.i, 22)}<span>${rk.r.n}</span></div><div class="hud-pl">PLAY <b>${Math.min(OFS.idx + 1, OFS.plays.length)}</b>/${OFS.plays.length}</div><div class="hud-sc"><span class="hud-st ${OFS.streak >= 2 ? 'on' : ''}">${ic('flame')}${OFS.streak}</span><b id="ofSc">${OFS.score.toLocaleString()}</b></div>`;
 }
 function offPop(total, tags, ok, lost){
@@ -6258,11 +6260,11 @@ function markParts(ctx, P, pr){
 /* ---- session ---- */
 function openOffside(){
   const st = offState(), L = st.level;
-  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.score = 0; OFS.streak = 0; OFS.bestStreak = 0; OFS.view = st.view || 'line';
+  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.score = 0; OFS.streak = 0; OFS.bestStreak = 0; OFS.banked = false; OFS.view = st.view || 'line';
   const el = $('#off'); el.hidden = false; document.body.classList.add('fs-open'); audioUnlock();
   el.innerHTML = `
     <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
-      <div class="fs-title">OFFSIDE TRAINER<small id="ofN"></small></div>
+      <div class="fs-title">${typeof OFS_TITLE !== 'undefined' ? OFS_TITLE : 'OFFSIDE TRAINER'}<small id="ofN"></small></div>
       <button class="fs-snd ${soundOn()?'on':''}" id="ofSnd" aria-label="Sound">${sndIc()}</button></div>
     <div class="of-hud" id="ofHud"></div>
     <div class="of-cv"><canvas id="ofC"></canvas><div class="of-msg" id="ofMsg"></div></div>
@@ -6379,7 +6381,7 @@ function replay(P){
 function offSummary(){
   const r = OFS.res, n = r.length, ok = r.filter(x => x.ok).length, fe = r.filter(x => x.kind === 'flag').length, me = r.filter(x => x.kind === 'miss').length;
   const rt = r.reduce((a, x) => a + x.rt, 0) / n, st = offState(), L = OFS.plays[0].L;
-  const xp0 = st.xp || 0, before = rankOf(xp0); st.xp = xp0 + OFS.score; const after = rankOf(st.xp), newBest = OFS.score > (st.best || 0); if (newBest) st.best = OFS.score;
+  const xp0 = st.xp || 0, before = rankOf(xp0); st.xp = xp0 + OFS.score; OFS.banked = true; const after = rankOf(st.xp), newBest = OFS.score > (st.best || 0); if (newBest) st.best = OFS.score;
   st.sessions.push({ date:today(), level:L, view:OFS.view, n, ok, fe, me, rt:+rt.toFixed(2), score:OFS.score, streak:OFS.bestStreak }); save();
   const tip = fe > me ? 'Most of your misses were flags on onside players. That is the flash-lag effect. Expert assistants learn to wait a beat and trust the line.'
     : me > fe ? 'Most of your misses were late offsides. Get square to the line before the pass and watch the kick.' : n === ok ? 'Perfect set. Try more plays or switch views.' : 'Your misses were split evenly. Keep training; feedback is what improves accuracy.';
@@ -6391,7 +6393,7 @@ function offSummary(){
     <div class="of-stats"><div><b>${ok}/${n}</b>right</div><div><b>${OFS.bestStreak}</b>best streak</div><div><b>${rt.toFixed(2)} s</b>avg call</div></div>
     <div class="of-stats"><div><b>${fe}</b>flag errors</div><div><b>${me}</b>missed offsides</div><div><b>${(st.best || 0).toLocaleString()}</b>best set</div></div>
     <div class="of-rk">${rankBadge(after.i, 26)}<div class="of-rkbar"><div class="of-rkt"><b>${after.r.n}</b><span>${after.next ? `${(after.next.xp - st.xp).toLocaleString()} to ${after.next.n}` : 'Top rank'}</span></div><div class="of-bar"><i style="width:${Math.round(rankOf(xp0).i === after.i ? rankOf(xp0).pct * 100 : 0)}%"></i></div></div></div>`;
-  requestAnimationFrame(() => setTimeout(() => { const b = $('.of-bar i'); if (b) b.style.width = Math.round(after.pct * 100) + '%'; }, 60));
+  requestAnimationFrame(() => setTimeout(() => { const b = $('#ofMsg .of-bar i'); if (b) b.style.width = Math.round(after.pct * 100) + '%'; }, 60));
   if (up && soundOn()){ try { audioUnlock(); const t = audioCtx.currentTime + .05; [523, 659, 784, 1047].forEach((f, k) => tone(f, t + k * .12, .22, .3, 'triangle')); } catch(e){} }
   $('#ofHelp').textContent = tip;
   { const ag = $('#ofAgain'); if (ag) ag.remove(); }
@@ -6411,6 +6413,7 @@ function offsideSection(){
       <div class="lvl-row"><span class="kicker">Level</span><div class="lvl" id="ofLv">${[1,2,3].map(n => `<button class="${n===st.level?'on':''}" data-l="${n}">${OFF_LV[n].name}</button>`).join('')}</div></div>
       <div class="lvl-row"><span class="kicker">View</span><div class="lvl two" id="ofVw"><button class="${st.view!=='top'?'on':''}" data-w="line">Sideline view</button><button class="${st.view==='top'?'on':''}" data-w="top">Overhead</button></div></div>
       <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
+      ${typeof OFS_TITLE === 'undefined' ? '<a class="fl-link" href="../flashlag/">Share the standalone version: FlashLag ›</a>' : ''}
       ${acc != null ? `<div class="tbest">Recent accuracy at ${OFF_LV[st.level].name}: <b>${acc}%</b></div>` : ''}
       ${ss.length ? `<div class="of-hist">${ss.map(s => `<div><span>${new Date(s.date+'T12:00').toLocaleDateString('default',{month:'short',day:'numeric'})} · ${OFF_LV[s.level].name}</span><b>${s.ok}/${s.n}</b><small>${s.score != null ? s.score.toLocaleString() + ' pts · ' : ''}${s.fe} flag · ${s.me} missed</small></div>`).join('')}</div>` : ''}
     </section>`;
