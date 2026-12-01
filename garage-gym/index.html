@@ -5460,7 +5460,7 @@ function makeVisPlay(L, off, n){
   const deep = Math.floor(Math.random() * lanes.length);
   lanes.forEach((x, i) => defs.push({ x: x + rnd(-2, 2), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.3, .3), vy: -rnd(0, 1), face:-1, ...look() }));
   const atts = [A]; if (n > 2) atts.push({ x: sh.x + (sh.x > 0 ? -1 : 1) * rnd(7, 12), y: yD + rnd(1, 4), vx: rnd(-.5, .5), vy: -rnd(3, 5), ...look() });
-  return { L, off, n, kind:'vis', margin: 0, defs, atts, rec: A, gk, passer: sh, yD, target: { x: corner, y: 0 }, before: rnd(1.8, 2.4), los: { x1: gk.x, y1: gk.y, x2: bx, y2: by } };
+  return { L, off, n, kind:'vis', camFix: 9, margin: 0, defs, atts, rec: A, gk, passer: sh, yD, target: { x: corner, y: 0 }, before: rnd(1.8, 2.4), los: { x1: gk.x, y1: gk.y, x2: bx, y2: by } };
 }
 /* Hard plays have a second touch: the receiver controls, then passes again. Judge both passes.
    At the second pass the line is the second-last defender or the ball, whichever is nearer the goal line. */
@@ -5540,6 +5540,7 @@ function makeLawPlay(L, sub, n){
   for (let k = 0; k < n - 2; k++) P.atts.push({ x: rnd(-14, 14), y: yD + rnd(1, 6), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() });
   P.bk = kf; P.yD = Math.min(...P.defs.map(d => leadPart(d, 0).y)); P.dPart = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
   P.aPart = leadPart(P.rec, 0); P.target = kf[kf.length - 1]; P.before = rnd(1.6, 2.2);
+  P.camFix = sub === 'rebound' ? 9 : sub === 'throw' ? P.yD : P.yD + 3;
   return P;
 }
 /* a fair mix: half offside, half onside, shuffled, never more than 3 of the same in a row */
@@ -5663,7 +5664,7 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const yC = o.camY ?? secondLastY(P, t), camX = -40, hor = h * .12, f = w * 2.0, cx = w * .58;
+  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, t)), camX = -40, hor = h * .12, f = w * (lawv ? 1.5 : 2.0), cx = w * .58;
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
   const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
@@ -5746,8 +5747,6 @@ function offBall(ctx, P, t, pr, persp){
   const cy = s.y - (persp ? r : 0);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .8; ctx.stroke();
   ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(s.x + r * .2, cy - r * .1, r * .35, 0, 7); ctx.fill();
-  const tf = P.ticks ? Math.min(...P.ticks.map(x => t - x).filter(x => x >= 0).concat([9])) : P.two && t >= P.two.t2 ? t - P.two.t2 : t;
-  if (tf >= 0 && tf < .15){ t = tf; ctx.strokeStyle = `rgba(255,255,255,${.9 - t * 5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, cy, 8 + t * 140, 0, 7); ctx.stroke(); }
 }
 function offLines(ctx, P, pr){
   const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(-34, y), b = pr(34, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
@@ -5782,10 +5781,10 @@ function openOffside(){
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
 function playOne(){
   { const ag = $('#ofAgain'); if (ag) ag.remove(); }
-  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = vis ? 'top' : OFS.view, two = !!P.two;
+  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = OFS.view, two = !!P.two;
   $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name} · ${P.n} v ${P.n}${two ? ' · 2 touches' : ''}`;
   $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
-  $('#ofHelp').textContent = P.help ? P.help : vis ? 'Law 11 play, overhead view. A shot is coming. Is there an offside offence, or does the goal stand?'
+  $('#ofHelp').textContent = P.help ? P.help : vis ? 'A shot is coming. Is there an offside offence, or does the goal stand?'
     : two ? 'Two passes on this play. Judge each one as if play went on.' : 'Watch the pass. Where was the receiver when the ball was played?';
   const btns = k => `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? (P.onLabel || 'Goal stands') : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
   $('#ofBot').innerHTML = btns(1);
@@ -5847,7 +5846,7 @@ function explain(Q, kind, rt, vis, which){
   return { verdict, text: [parts, why].filter(Boolean).join(' ') };
 }
 function feedback(P, res){
-  const cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = vis ? 'top' : OFS.view, two = !!P.two;
+  const cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = OFS.view, two = !!P.two;
   const views = [P].concat(two ? [{ ...secondView(P), off: P.two.off, margin: P.two.margin, tie: P.two.tie, hand: P.two.hand }] : []);
   const show = k => {
     const Q = views[k], t = k ? P.two.t2 : 0, r = res[k], ex = explain(Q, r.kind, r.rt, vis, k);
@@ -5868,7 +5867,7 @@ function feedback(P, res){
 }
 function replay(P){
   // slow motion through the pass and what happened next, then freezes on the pass with the lines drawn
-  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.stop ? P.stop - .2 : P.kind === 'vis' ? 1.3 : P.two ? P.two.t2 + 1 : 1.0, pv = P.kind === 'vis' || P.kind === 'law' ? 'top' : OFS.view;
+  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.stop ? P.stop - .2 : P.kind === 'vis' ? 1.3 : P.two ? P.two.t2 + 1 : 1.0, pv = OFS.view;
   const loop = now => { const t = from + (now - start) / 1000 * .4; if (t >= to){ offDraw(cv, P, 0, { view:pv, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:pv, camY: P.two && t > P.two.t2 - .3 ? P.two.line.y : P.yD, lines: false }); OFS.raf = requestAnimationFrame(loop); };
   OFS.raf = requestAnimationFrame(loop);
 }
