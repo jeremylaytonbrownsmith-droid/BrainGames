@@ -3325,7 +3325,75 @@ const EXERCISES = [
   view:'front',
   A:{ us1:.32, us2:.32, ha1:[95,31], ha2:[105,31], ea1:1, ea2:-1 }, B:{ us1:1, us2:1, ha1:[37,31], ha2:[163,31], ea1:1, ea2:-1 },
   props:[{type:'bandh'}] },
+/* dynamic running drills: track-style warm-up, cross-lateral and coordination */
+{ id:'askip', n:'A-Skip', a:['warmup'], sub:'Running drill', m:['hipflex','calves','glutes','heart'], eq:[], time:45, tempo:.5,
+  sets:1, reps:'2 × 15 m', load:'Bodyweight. Needs about 15 m of space, or skip in place.',
+  cues:['Skip forward: knee up to hip height, toes pulled up.','Drive the foot down under your hip and pop off the ground.','Opposite arm swings forward, elbow at 90.','Stay tall. Quick, light contacts.'],
+  K:[ { hip:[100,72], th1:85, sh1:0, ft1:112, th2:-3, sh2:-4, ft2:78, ua2:55, fa2:145, ua1:-42, fa1:40 },
+      { hip:[100,78], th1:12, sh1:-2, ft1:96, th2:-8, sh2:-10, ft2:88, ua1:6, fa1:80, ua2:6, fa2:80 },
+      { hip:[100,72], th2:85, sh2:0, ft2:112, th1:-3, sh1:-4, ft1:78, ua1:55, fa1:145, ua2:-42, fa2:40 },
+      { hip:[100,78], th2:12, sh2:-2, ft2:96, th1:-8, sh1:-10, ft1:88, ua1:6, fa1:80, ua2:6, fa2:80 } ] },
+{ id:'bskip', n:'B-Skip', a:['warmup'], sub:'Running drill', m:['hams','hipflex','glutes','heart'], eq:[], time:45, tempo:.5,
+  sets:1, reps:'2 × 15 m', load:'Bodyweight. Learn the A-Skip first.',
+  cues:['Start like an A-Skip: knee up, toes up.','Kick the lower leg out in front.','Paw the foot back down under your hip, like scraping the ground.','Opposite arm swings with the leg. Stay tall.'],
+  K:[ { hip:[100,72], th1:85, sh1:0, ft1:112, th2:-3, sh2:-4, ft2:78, ua2:55, fa2:145, ua1:-42, fa1:40 },
+      { hip:[100,73], th1:72, sh1:68, ft1:150, th2:-3, sh2:-4, ft2:80, ua2:50, fa2:130, ua1:-38, fa1:40 },
+      { hip:[100,78], th1:8, sh1:-8, ft1:92, th2:-8, sh2:-10, ft2:88, ua1:6, fa1:80, ua2:6, fa2:80 },
+      { hip:[100,72], th2:85, sh2:0, ft2:112, th1:-3, sh1:-4, ft1:78, ua1:55, fa1:145, ua2:-42, fa2:40 },
+      { hip:[100,73], th2:72, sh2:68, ft2:150, th1:-3, sh1:-4, ft1:80, ua1:50, fa1:130, ua2:-38, fa2:40 },
+      { hip:[100,78], th2:8, sh2:-8, ft2:92, th1:-8, sh1:-10, ft1:88, ua1:6, fa1:80, ua2:6, fa2:80 } ] },
+{ id:'highknee', n:'High Knees', a:['warmup'], sub:'Running drill', m:['hipflex','calves','abs','heart'], eq:[], time:30, tempo:.45,
+  sets:1, reps:'2 × 15 sec', load:'Bodyweight. In place or moving forward.',
+  cues:['Run in place, driving each knee to hip height.','Stay on the balls of the feet.','Pump the arms, elbows at 90.','Tall posture, quick feet.'],
+  K:[ { hip:[100,74], th1:88, sh1:-8, ft1:100, th2:-2, sh2:-3, ft2:80, ua2:60, fa2:150, ua1:-45, fa1:35 },
+      { hip:[100,74], th2:88, sh2:-8, ft2:100, th1:-2, sh1:-3, ft1:80, ua1:60, fa1:150, ua2:-45, fa2:35 } ] },
+{ id:'buttkick', n:'Butt Kicks', a:['warmup'], sub:'Running drill', m:['hams','quads','heart'], eq:[], time:30, tempo:.45,
+  sets:1, reps:'2 × 15 sec', load:'Bodyweight. In place or moving forward.',
+  cues:['Jog and flick each heel up toward your glutes.','Knees point down, not forward.','Quick, light feet.','Pump the arms.'],
+  K:[ { hip:[100,75], t:4, th1:-6, sh1:-138, ft1:-70, th2:-2, sh2:-4, ft2:80, ua2:50, fa2:140, ua1:-40, fa1:30 },
+      { hip:[100,75], t:4, th2:-6, sh2:-138, ft2:-70, th1:-2, sh1:-4, ft1:80, ua1:50, fa1:140, ua2:-40, fa2:30 } ] },
+{ id:'frankenstein', n:'Straight-Leg Kicks', a:['warmup'], sub:'Cross-lateral', m:['hams','hipflex','abs'], eq:[], time:45, tempo:.7,
+  sets:1, reps:'10 each leg, walking', load:'Bodyweight. Also called Frankenstein walks.',
+  cues:['Walk forward and kick one straight leg up.','Reach the opposite hand toward the toes.','Only kick as high as you can keep the leg straight.','Stay tall, then step and switch.'],
+  K:[ { hip:[100,77], th1:78, sh1:78, ft1:160, th2:0, sh2:0, ft2:88, ua2:96, fa2:96, ua1:-30, fa1:-20 },
+      { hip:[100,77], th1:8, sh1:4, ft1:90, th2:-8, sh2:-8, ft2:88, ua1:8, fa1:10, ua2:8, fa2:10 },
+      { hip:[100,77], th2:78, sh2:78, ft2:160, th1:0, sh1:0, ft1:88, ua1:96, fa1:96, ua2:-30, fa2:-20 },
+      { hip:[100,77], th2:8, sh2:4, ft2:90, th1:-8, sh1:-8, ft1:88, ua1:8, fa1:10, ua2:8, fa2:10 } ] },
+{ id:'carioca', n:'Carioca', a:['warmup'], sub:'Cross-lateral', m:['adduct','glutes','abs','heart'], eq:[], time:45, tempo:.6, view:'front',
+  sets:1, reps:'2 × 15 m each way', load:'Bodyweight. Needs side-to-side space.',
+  cues:['Move sideways, arms out for balance.','Back foot crosses in front with a high knee, then steps out.','Next it crosses behind, then steps out.','Hips twist, shoulders stay facing forward.'],
+  K:[ { hip:[100,78], an1:[84,F], an2:[116,F], ua1:-70, fa1:-80, ua2:70, fa2:80 },
+      { hip:[96,76], shy:2, an1:[86,F], an2:[90,128], ka2:1, ua1:-70, fa1:-80, ua2:70, fa2:80 },
+      { hip:[92,78], an1:[76,F], an2:[102,F], ua1:-70, fa1:-80, ua2:70, fa2:80 },
+      { hip:[96,78], shy:-2, an1:[90,F-4], an2:[84,F], ft1:-60, ua1:-70, fa1:-80, ua2:70, fa2:80 } ] },
+{ id:'shuffle', n:'Lateral Shuffle', a:['warmup'], sub:'Agility', m:['adduct','glutes','quads','heart'], eq:[], time:45, tempo:.5, view:'front',
+  sets:1, reps:'2 × 10 m each way', load:'Bodyweight. Like a defender sliding with an attacker.',
+  cues:['Athletic stance: knees bent, chest up, weight on the balls of the feet.','Push off the trail foot and slide sideways.','Feet never cross or click together.','Stay low the whole way.'],
+  K:[ { hip:[100,92], an1:[80,F], an2:[120,F], us1:.7, us2:.7, ha1:[90,64], ha2:[110,64], ea1:1, ea2:-1 },
+      { hip:[95,90], an1:[82,F-8], an2:[108,F], us1:.7, us2:.7, ha1:[85,62], ha2:[105,62], ea1:1, ea2:-1 },
+      { hip:[90,92], an1:[70,F], an2:[110,F], us1:.7, us2:.7, ha1:[80,64], ha2:[100,64], ea1:1, ea2:-1 },
+      { hip:[95,90], an1:[82,F], an2:[108,F-8], us1:.7, us2:.7, ha1:[85,62], ha2:[105,62], ea1:1, ea2:-1 } ] },
+{ id:'crosscrawl', n:'Cross-Body Knee to Hand', a:['warmup'], sub:'Cross-lateral', m:['abs','obliques','hipflex'], eq:[], time:45, tempo:.7, view:'front',
+  sets:1, reps:'10 each side', load:'Bodyweight. March in place or walk forward.',
+  cues:['Stand tall, arms relaxed.','Lift one knee up and across toward the middle of your body.','Reach the opposite hand down to tap the knee.','Switch sides with a steady rhythm, like a slow march.'],
+  K:[ { hip:[100,77], an1:[92,F], an2:[108,F] },
+      { hip:[100,78], t:-6, an1:[92,F], an2:[100,118], ka2:1, ha1:[101,100], ea1:-1, ua2:40, fa2:30 },
+      { hip:[100,77], an1:[92,F], an2:[108,F] },
+      { hip:[100,78], t:6, an1:[100,118], ka1:-1, an2:[108,F], ha2:[99,100], ea2:1, ua1:-40, fa1:-30 } ] },
 /* ---------------- COOL-DOWN ---------------- */
+{ id:'kneehug', n:'Walking Knee Hug', a:['cooldown'], sub:'Glutes & hips', m:['glutes','hams','hipflex'], eq:[], time:45, tempo:.9,
+  sets:1, reps:'8 each leg, walking slowly', load:'Bodyweight. Rise onto the toes of the standing foot if balance allows.',
+  cues:['Step forward and pull one knee up to your chest.','Hold the shin with both hands for a second.','Stand tall, do not round forward.','Step and switch legs.'],
+  K:[ { hip:[100,77], th1:120, sh1:-10, ft1:96, ha1:[126,68], ha2:[129,74], th2:0, sh2:0, ft2:86 },
+      { hip:[100,77], th1:10, sh1:6, ft1:90, th2:-10, sh2:-12, ft2:90, ua1:6, fa1:10, ua2:-6, fa2:0 },
+      { hip:[100,77], th2:120, sh2:-10, ft2:96, ha1:[129,74], ha2:[126,68], th1:0, sh1:0, ft1:86 },
+      { hip:[100,77], th2:10, sh2:6, ft2:90, th1:-10, sh1:-12, ft1:90, ua1:-6, fa1:0, ua2:6, fa2:10 } ] },
+{ id:'hamscoop', n:'Walking Hamstring Scoop', a:['cooldown'], sub:'Hamstrings', m:['hams','calves','lowback'], eq:[], time:45, tempo:.9,
+  sets:1, reps:'8 each leg, walking slowly', load:'Bodyweight.',
+  cues:['Step one heel forward, toes up, leg straight.','Hinge at the hips with a flat back.','Sweep both hands down and forward past the toes, like scooping sand.','Stand up, step and switch.'],
+  K:[ { hip:[100,77], th1:0, sh1:0, ft1:90, th2:0, sh2:0, ft2:90, ua1:150, fa1:160, ua2:150, fa2:160 },
+      { hip:[92,84], t:52, an1:[132,F], ft1:160, th2:-4, sh2:-4, ft2:90, ua1:28, fa1:40, ua2:28, fa2:40 },
+      { hip:[92,84], t:58, an1:[132,F], ft1:160, th2:-4, sh2:-4, ft2:90, ua1:80, fa1:96, ua2:80, fa2:96 } ] },
 { id:'quadstretch', n:'Standing Quad Stretch', a:['cooldown'], sub:'Quads', m:['quads','hipflex'], eq:['wall'], time:60, side:true, hold:true,
   sets:1, reps:'30 sec each leg', load:'Bodyweight. Hand on the wall.',
   cues:['Hand on the wall, grab your ankle behind you.','Pull the heel toward your glute, knees together.','Tuck the hips slightly to feel it in the front of the thigh.','Hold and breathe, then switch.'],
@@ -4139,7 +4207,7 @@ const Anim = {
     const dt = (t - this.last)/1000; this.last = t;
     for (const f of this.figs){
       if (!f.svg.isConnected){ this.figs.delete(f); continue; }
-      const dur = f.ex.spin ? 2.2 : f.ex.crank ? 1.2 : (f.ex.K ? f.ex.K.length*1.25 : (f.ex.hold ? 4 : 2.8));
+      const dur = f.ex.spin ? 2.2 : f.ex.crank ? 1.2 : (f.ex.K ? f.ex.K.length*1.25 : (f.ex.hold ? 4 : 2.8)) * (f.ex.tempo || 1);
       f.phase = (f.phase + dt/dur) % 1; f.render(f.phase);
     }
     if (this.figs.size) requestAnimationFrame(tt => this.tick(tt)); else this.running = false;
@@ -4344,19 +4412,21 @@ function warmCool(w){
   let warm = [];
   if (S.settings.warm){
     warm.push(ok('easywalk') ? 'easywalk' : 'march');
+    warm = warm.concat(pick(['askip','bskip','highknee','buttkick','frankenstein','carioca','shuffle','crosscrawl'], 2, warm));   // two dynamic drills
     const L = ['latwalk','monsterwalk','bandbridge','legswing','airsquat','anklecircle'], U = ['armcircle','wpullapart','inchworm','catcow'];
-    const nL = lower && upper ? 2 : (lower ? 3 : 0), nU = 3 - nL;
+    const nL = lower && upper ? 2 : (lower ? 2 : 0), nU = 3 - nL - (lower && !upper ? 1 : 0);
     warm = warm.concat(pick(L, nL, warm)); warm = warm.concat(pick(U, nU, warm));
-    if (warm.length < 4) warm = warm.concat(pick(L.concat(U), 4 - warm.length, warm));
+    if (warm.length < 6) warm = warm.concat(pick(L.concat(U), 6 - warm.length, warm));
   }
   let cool = [];
   if (S.settings.cool){
+    cool = cool.concat(pick(lower ? ['kneehug','hamscoop'] : ['kneehug'], 1, cool));   // walk it out first
     if (lower) cool = cool.concat(pick(['quadstretch','hipflexor'],1,cool));
     if (lower && (w.z2 || areas.has('feet'))) cool = cool.concat(pick(['calfstretch','downdog'],1,cool));
     else if (lower) cool = cool.concat(pick(['hamstretch','figure4'],1,cool));
     if (upper) cool = cool.concat(pick(['chestwall','cobra'],1,cool));
-    cool = cool.slice(0,2);
-    if (cool.length < 2) cool = cool.concat(pick(['catcow','cobra','downdog','figure4'], 2 - cool.length, cool));
+    cool = cool.slice(0,3);
+    if (cool.length < 3) cool = cool.concat(pick(['catcow','cobra','downdog','figure4'], 3 - cool.length, cool));
     cool = cool.concat(pick(['childpose'],1,cool));
   }
   w.warm = { ids:warm, done:warm.map(() => false) };
