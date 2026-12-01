@@ -1975,7 +1975,7 @@ function renderWorkout(){
   $$('.blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
   $$('.blk-row .chk').forEach(b => b.onclick = () => { const r = b.closest('.blk-row'), blk = S.current[r.dataset.b], k = +r.dataset.k; blk.done[k] = !blk.done[k]; save(); renderWorkout(); });
   $$('.blk-go').forEach(b => b.onclick = () => startCoach(b.dataset.b === 'cool' ? 'cool' : null));
-  if ($('#mainGo')) $('#mainGo').onclick = () => startCoach('main');
+  if ($('#mainGo')) $('#mainGo').onclick = () => askOrder('main');
   $$('.ex-card .open').forEach(b => b.onclick = () => openDetail(+b.closest('.ex-card').dataset.i));
   $$('.ex-card .swap').forEach(b => b.onclick = e => { e.stopPropagation(); swap(+b.closest('.ex-card').dataset.i); });
   $$('.ex-card .holdgo').forEach(b => b.onclick = e => {
@@ -1998,7 +1998,7 @@ function renderWorkout(){
   if (w.test) bindTest();
   if ($('#reroll')) $('#reroll').onclick = () => { const z = S.current.z2; const nw = pickForMe(S.current.items.length || +S.settings.pickCount); if (z && nw.z2) nw.z2 = { ...z }; warmCool(nw); fitTime(nw); S.current = nw; save(); renderWorkout(); toast('New workout picked'); };
   $('#newWk').onclick = newWorkout;
-  $('#coachGo').onclick = () => startCoach();
+  $('#coachGo').onclick = () => askOrder();
   $('#addOne').onclick = addExercise;
   $('#saveR').onclick = () => inputBox('Name this routine', w.focus, name => { if (!name) return; S.routines.push({ name, ids:w.items.map(i => i.id) }); save(); toast('Routine saved'); });
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
@@ -2649,6 +2649,7 @@ function renderSettings(){
       <div class="opt"><span>Start with a warm-up</span><input type="checkbox" id="sWarm" ${st.warm?'checked':''}></div>
       <div class="opt"><span>End with a cool-down stretch</span><input type="checkbox" id="sCool" ${st.cool?'checked':''}></div>
       <div class="opt"><span>Beeps and whistle (trainer and interval test)</span><input type="checkbox" id="sSound" ${st.test.sound!==false?'checked':''}></div>
+      <label>Trainer order<select id="sCoachO"><option value="straight" ${st.coachOrder!=='circuit'?'selected':''}>One exercise at a time</option><option value="circuit" ${st.coachOrder==='circuit'?'selected':''}>Circuit (one set of each, repeat)</option></select></label>
       <label>Trainer rest between sets<select id="sCoachR"><option value="ev" ${st.coachRest!=='mine'?'selected':''}>Research-based (45 to 75 s)</option><option value="mine" ${st.coachRest==='mine'?'selected':''}>Use my rest time (${st.restSec} s)</option></select></label>
       <div class="opt"><span>Voice calls during interval test</span><input type="checkbox" id="sVoice" ${st.test.voice?'checked':''}></div>
       <div class="opt"><span>Always include a foot / PT drill</span><input type="checkbox" id="sFeet" ${st.feet?'checked':''}></div>
@@ -2666,7 +2667,7 @@ function renderSettings(){
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
-  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target'); $('#sCoachR').onchange = e => { st.coachRest = e.target.value; save(); };
+  bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target'); $('#sCoachR').onchange = e => { st.coachRest = e.target.value; save(); }; $('#sCoachO').onchange = e => { st.coachOrder = e.target.value; save(); };
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
   $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
@@ -2739,7 +2740,21 @@ function coachSteps(w){
   const st = [];
   const timed = (blk, k) => { const ex = EX[w[blk].ids[k]]; st.push({ kind:'prep', ex, sec: st.length ? 5 : 10, blk }); st.push({ kind:'timed', ex, sec: ex.time || 60, blk, k }); };
   if (w.warm) w.warm.ids.forEach((id, k) => { if (!w.warm.done[k]) timed('warm', k); });
-  w.items.forEach((it, i) => {
+  if (S.settings.coachOrder === 'circuit'){
+    /* Circuit: one set of each exercise, then repeat. Short moves between exercises, a full rest after each round.
+       Zhang et al. 2025 (meta-analysis): alternating exercises gives similar strength and muscle gains in less time. */
+    const rounds = Math.max(0, ...w.items.map(it => it.done.length));
+    for (let r = 0; r < rounds; r++){
+      const todo = w.items.map((it, i) => ({ it, i })).filter(o => o.it.done.length > r && !o.it.done[r]);
+      todo.forEach((o, n) => {
+        const ex = withVar(EX[o.it.id], o.it.v), last = st[st.length - 1];
+        if (!last || last.kind !== 'rest') st.push({ kind:'prep', ex, sec: st.length ? 15 : 10 });
+        st.push({ kind:'set', ex, i:o.i, k:r, sec: setSec(ex), of: o.it.done.length, round:r+1, rounds });
+        const roundEnd = n === todo.length - 1;
+        st.push({ kind:'rest', ex, sec: roundEnd ? (S.settings.coachRest === 'mine' ? +S.settings.restSec || 45 : 75) : 20, move: !roundEnd, roundEnd, round:r+1, rounds });
+      });
+    }
+  } else w.items.forEach((it, i) => {
     const ex = withVar(EX[it.id], it.v);
     it.done.forEach((d, k) => {
       if (d) return;
@@ -2853,15 +2868,15 @@ function coachDraw(full){
   const el = $('#coach'); if (!el || el.hidden) return;
   const s = CO.steps[CO.idx], ex = s.ex, w = S.current;
   const mainLeft = CO.steps.slice(CO.idx).reduce((n, x) => n + x.sec, 0) - (s.sec - Math.max(0, CO.left));
-  const ph = s.kind === 'timed' ? (s.blk === 'warm' ? ['WARM-UP','work'] : ['COOL-DOWN','cool']) : s.kind === 'prep' && s.blk ? ['NEXT', 'prep'] : PHASE[s.kind];
+  const ph = s.kind === 'rest' && s.move ? ['MOVE','rest'] : s.kind === 'timed' ? (s.blk === 'warm' ? ['WARM-UP','work'] : ['COOL-DOWN','cool']) : s.kind === 'prep' && s.blk ? ['NEXT', 'prep'] : PHASE[s.kind];
   const showEx = s.kind === 'rest' ? (CO.steps[CO.idx + 1] || s).ex : ex;
   const wt = S.weights[ex.id];
-  const info = s.kind === 'set' ? `Set ${s.k + 1} of ${s.of} · ${esc(repText(ex))}${wt ? ` · ${esc(wt)} lb` : ''}`
-    : s.kind === 'rest' ? (CO.steps[CO.idx + 1] ? `Next: ${esc(CO.steps[CO.idx + 1].ex.n)}${CO.steps[CO.idx + 1].kind === 'set' ? ` · set ${CO.steps[CO.idx + 1].k + 1} of ${CO.steps[CO.idx + 1].of}` : ''}` : '')
+  const info = s.kind === 'set' ? `${s.round ? `Round ${s.round} of ${s.rounds}` : `Set ${s.k + 1} of ${s.of}`} · ${esc(repText(ex))}${wt ? ` · ${esc(wt)} lb` : ''}`
+    : s.kind === 'rest' ? (CO.steps[CO.idx + 1] ? `Next: ${esc(CO.steps[CO.idx + 1].ex.n)}${CO.steps[CO.idx + 1].kind === 'set' ? (CO.steps[CO.idx + 1].round ? ` · round ${CO.steps[CO.idx + 1].round} of ${CO.steps[CO.idx + 1].rounds}` : ` · set ${CO.steps[CO.idx + 1].k + 1} of ${CO.steps[CO.idx + 1].of}`) : ''}` : '')
     : s.kind === 'prep' ? esc(s.blk ? repText(ex) : `${S.current.items.find(it => withVar(EX[it.id], it.v).n === ex.n)?.done.length || ''} sets × ${repText(ex)}`)
     : s.kind === 'z2' ? esc(z2Text ? (zone2() ? 'Heart rate ' + z2Text() : 'Easy pace, you can still talk') : '')
     : esc(repText(ex));
-  const cue = s.kind === 'rest' ? 'Shake it out. Sip some water.' : s.kind === 'set' && ex.side && CO.left < s.sec / 2 ? 'Second side.' : s.kind === 'timed' && ex.side && CO.left < s.sec / 2 ? 'Second side.' : (ex._v ? ex._v.how : ex.cues[0]);
+  const cue = s.kind === 'rest' ? (s.move ? 'Set up for the next exercise.' : s.roundEnd && s.round < s.rounds ? `Round ${s.round} done. Rest, then round ${s.round + 1}.` : 'Shake it out. Sip some water.') : s.kind === 'set' && ex.side && CO.left < s.sec / 2 ? 'Second side.' : s.kind === 'timed' && ex.side && CO.left < s.sec / 2 ? 'Second side.' : (ex._v ? ex._v.how : ex.cues[0]);
   const workBtn = s.kind === 'set' || s.kind === 'timed';
   if (full){
     el.className = 'fs coach ' + ph[1];
@@ -2882,7 +2897,7 @@ function coachDraw(full){
         <button class="co-sm" id="coBack" aria-label="Back">⟨</button>
         <button class="co-sm" id="coPause">${CO.paused ? '▶' : '❚❚'}</button>
         ${s.kind === 'rest' ? '<button class="co-sm" id="coAdd">+15</button>' : ''}
-        <button class="fs-go co-go" id="coNext">${workBtn ? 'Done ✓' : s.kind === 'rest' ? 'Skip rest' : s.kind === 'z2' ? 'End Zone 2' : 'Start now'}</button>
+        <button class="fs-go co-go" id="coNext">${workBtn ? 'Done ✓' : s.kind === 'rest' ? (s.move ? 'Ready' : 'Skip rest') : s.kind === 'z2' ? 'End Zone 2' : 'Start now'}</button>
       </div>`;
     mountFigure($('#coFig'), showEx);
     $('#coX').onclick = () => { CO.paused = true; confirmBox('Leave the trainer? Your checked sets are saved.', closeCoach, () => { CO.paused = false; CO.last = Date.now(); }); };
@@ -2899,6 +2914,19 @@ function coachDraw(full){
   $('#coStep').textContent = `about ${Math.max(1, Math.round(mainLeft / 60))} min left`;
 }
 
+/* ---- order: straight sets or circuit ---- */
+function askOrder(from){
+  const o = S.settings.coachOrder === 'circuit' ? 'circuit' : 'straight';
+  sheet(`<h3>How should the trainer order it?</h3>
+    <div class="mode-opts">
+      <button class="mode ${o==='straight'?'on':''}" id="oStraight"><b>One exercise at a time</b><span>All sets of one exercise, then move on. Example: step-ups ×3, then rows ×3.</span></button>
+      <button class="mode ${o==='circuit'?'on':''}" id="oCircuit"><b>Circuit</b><span>One set of each exercise, then repeat the round. Example: step-ups, rows, plank, then again. Keeps your heart rate up.</span></button>
+    </div>`);
+  const go = v => { S.settings.coachOrder = v; save(); closeSheet(); startCoach(from); };
+  $('#oStraight').onclick = () => go('straight');
+  $('#oCircuit').onclick = () => go('circuit');
+}
+
 /* ---- the "how do you want to train?" question ---- */
 function askMode(onSelf){
   sheet(`<h3>How do you want to train today?</h3>
@@ -2907,7 +2935,7 @@ function askMode(onSelf){
       <button class="mode on" id="mCoach"><b>Train with my trainer</b><span>Guided, start to finish. Timers, rests and beeps tell you what to do next.</span></button>
     </div>`);
   $('#mSelf').onclick = () => { S.current.mode = 'self'; save(); closeSheet(); if (onSelf) onSelf(); };
-  $('#mCoach').onclick = () => { closeSheet(); startCoach(); };
+  $('#mCoach').onclick = () => { closeSheet(); setTimeout(() => askOrder(), 250); };
 }
 
 </script>
