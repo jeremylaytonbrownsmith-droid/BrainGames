@@ -137,7 +137,20 @@ body.fs-open{ overflow:hidden; }
 .hdr-icons{ display:flex; gap:8px; } .hdr-btn{ width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--panel); color:var(--muted); display:flex; align-items:center; justify-content:center; } .hdr-btn svg{ width:21px; height:21px; } .hdr-btn.on{ color:var(--yellow); border-color:#4a3d12; }
 #splash{ position:fixed; inset:0; z-index:100; background:#000; display:flex; align-items:center; justify-content:center; transition:opacity .5s ease; }
 #splash.out{ opacity:0; pointer-events:none; }
-.sp-in{ text-align:center; } .logo.big{ width:min(62vw, 300px); height:min(62vw, 300px); }
+.sp-in{ text-align:center; position:relative; --L:min(62vw, 300px); --B:min(13vw, 62px); }
+.sp-ball{ position:absolute; left:50%; top:calc(var(--L) * .93 - var(--B)); width:var(--B); height:var(--B); margin-left:calc(var(--B) / -2); opacity:0; transform:scale(.3); animation:ballout 1.35s 1.2s forwards; }
+.sp-ball svg{ width:100%; height:100%; display:block; animation:spin 1.35s 1.2s linear forwards; filter:drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+@keyframes spin{ to{ transform:rotate(600deg); } }
+@keyframes ballout{
+  0%{ opacity:0; transform:translate(0,calc(var(--B) * -.3)) scale(.3); animation-timing-function:ease-out; }
+  8%{ opacity:1; }
+  30%{ transform:translate(calc(var(--L) * .16), calc(var(--B) * -1.7)) scale(.75); animation-timing-function:ease-in; }
+  52%{ transform:translate(calc(var(--L) * .3), 0) scale(.92, .86); animation-timing-function:ease-out; }
+  68%{ transform:translate(calc(var(--L) * .4), calc(var(--B) * -.8)) scale(.96); animation-timing-function:ease-in; }
+  80%{ transform:translate(calc(var(--L) * .47), 0) scale(1, .92); animation-timing-function:ease-out; }
+  90%{ transform:translate(calc(var(--L) * .52), calc(var(--B) * -.25)) scale(1); animation-timing-function:ease-in; }
+  100%{ opacity:1; transform:translate(calc(var(--L) * .57), 0) scale(1); }
+} .logo.big{ width:min(62vw, 300px); height:min(62vw, 300px); }
 .sp-name{ font:700 clamp(30px, 9vw, 52px) Oswald, Impact, sans-serif; letter-spacing:.08em; color:#fff; opacity:0; animation:spname .6s 1.35s ease forwards; }
 @keyframes spname{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
 .tbest{ margin-top:10px; font-size:14px; color:#ffb3b3; } .tbest b{ color:#fff; }
@@ -240,6 +253,8 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .of-msg.good b{ color:#6fe39a; } .of-msg.bad b{ color:#ff7a6a; }
 .of-msg em{ font-style:normal; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.75; }
 .of-pass{ grid-column:1/-1; }
+.of-again{ display:block; margin:8px auto 0; background:none; border:1px solid rgba(255,255,255,.25); color:#fff; border-radius:999px; padding:8px 18px; font-weight:700; font-size:14px; }
+.of-again:disabled{ opacity:.3; }
 .of-b small{ display:block; font:700 11px Inter, sans-serif; letter-spacing:.08em; text-transform:uppercase; opacity:.85; margin-top:2px; }
 .of-msg.low{ top:auto; bottom:12px; }
 .of-msg.sum{ top:50%; transform:translateY(-50%); align-items:center; text-align:center; padding:18px; }
@@ -5125,9 +5140,10 @@ function splash(){
   const sp = $('#splash'); if (!sp) return;
   let gone = false; const end = () => { if (gone) return; gone = true; sp.classList.add('out'); setTimeout(() => sp.remove(), 600); playLogo(); };
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ end(); return; }
-  sp.innerHTML = `<div class="sp-in">${LOGO.replace('class="logo"','class="logo big"')}<div class="sp-name">GARAGE GYM</div></div>`;
+  const ball = `<svg viewBox="-50 -50 100 100"><circle r="47" fill="#fff" stroke="#111" stroke-width="3"/><polygon points="0,-17 16,-5 10,14 -10,14 -16,-5" fill="#111"/>${[0,72,144,216,288].map(a => `<g transform="rotate(${a})"><polygon points="0,-47 11,-38 7,-28 -7,-28 -11,-38" fill="#111"/><line x1="0" y1="-17" x2="0" y2="-28" stroke="#111" stroke-width="3"/></g>`).join('')}</svg>`;
+  sp.innerHTML = `<div class="sp-in">${LOGO.replace('class="logo"','class="logo big"')}<div class="sp-ball">${ball}</div><div class="sp-name">GARAGE GYM</div></div>`;
   requestAnimationFrame(() => playLogo(sp));
-  sp.onclick = end; setTimeout(end, 2300);
+  sp.onclick = end; setTimeout(end, 2900);
 }
 function playLogo(root = document){ $$('.logo', root).forEach(l => { l.classList.remove('play'); void l.getBoundingClientRect(); l.classList.add('play'); }); }
 
@@ -5765,6 +5781,7 @@ function openOffside(){
 }
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
 function playOne(){
+  { const ag = $('#ofAgain'); if (ag) ag.remove(); }
   const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = vis ? 'top' : OFS.view, two = !!P.two;
   $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name} · ${P.n} v ${P.n}${two ? ' · 2 touches' : ''}`;
   $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
@@ -5778,26 +5795,39 @@ function playOne(){
     const k = calls.length; if (times[k] === Infinity) return;
     calls.push({ flag, rt: (performance.now() - times[k]) / 1000 });
     if (calls.length < (two ? 2 : 1)){ $('#ofBot').innerHTML = btns(2); bind(); enable(); if (stopped) $('#ofHelp').textContent = 'Now pass 2.'; return; }
-    cancelAnimationFrame(OFS.raf);
+    cancelAnimationFrame(OFS.raf); const ag = $('#ofAgain'); if (ag) ag.remove();
     const res = calls.map((c, i) => { const truth = i ? P.two.off : P.off, ok = c.flag === truth; return { ok, kind: ok ? 'ok' : (c.flag ? 'flag' : 'miss'), rt: c.rt }; });
     res.forEach(r => OFS.res.push(r));
     feedback(P, res);
   };
   const bind = () => { $('#ofFlag').onclick = () => answer(true); $('#ofOn').onclick = () => answer(false); };
   bind();
-  const start = performance.now(), tPass = P.before; let p1 = false, p2 = false;
+  let start = performance.now(), p1 = false, p2 = false; const tPass = P.before; P.watched = 0;
   const loop = now => {
     const e = (now - start) / 1000, t = e - tPass;
-    if (!p1 && t >= 0){ p1 = true; times[0] = now; offTick(); enable(); }
+    if (!p1 && t >= 0){ p1 = true; if (calls.length === 0) times[0] = now; offTick(); enable(); }
     if (P.ticks) P.ticks.forEach((x, i) => { if (i && !P['_tk' + i] && t >= x){ P['_tk' + i] = 1; offTick(); } });
-    if (two && !p2 && t >= P.two.t2){ p2 = true; times[1] = now; offTick(); enable(); }
+    if (two && !p2 && t >= P.two.t2){ p2 = true; if (calls.length <= 1) times[1] = now; offTick(); enable(); }
     const stopAt = P.stop ? P.stop : vis ? 1.9 : two ? P.two.t2 + 1.4 : C.after, blank = C.blank && !vis;
     if (t >= stopAt){
       stopped = true; offDraw(cv, P, stopAt, { view:pv, blank });
       $('#ofHelp').textContent = blank ? (two ? 'Play hidden. Make both calls.' : 'Play hidden. Make your call.') : 'Make your call.';
+      $('#ofAgain').disabled = false;
       return;
     }
     offDraw(cv, P, t, { view:pv });
+    OFS.raf = requestAnimationFrame(loop);
+  };
+  // watch the same play again before answering (it does not show the answer)
+  const again = document.createElement('button'); again.className = 'of-again'; again.id = 'ofAgain'; again.textContent = '↺ Watch again'; again.disabled = true;
+  $('#ofBot').after(again);
+  again.onclick = () => {
+    cancelAnimationFrame(OFS.raf); P.watched++; again.disabled = true; stopped = false;
+    Object.keys(P).filter(k => k.startsWith('_tk')).forEach(k => delete P[k]);
+    if (calls.length === 0) times[0] = Infinity; if (calls.length <= 1) times[1] = Infinity;
+    $('#ofFlag').disabled = true; $('#ofOn').disabled = true;
+    $('#ofHelp').textContent = 'Watching again. Same play.';
+    start = performance.now() - (tPass - 1) * 1000; p1 = false; p2 = false;   // starts 1 s before the pass
     OFS.raf = requestAnimationFrame(loop);
   };
   OFS.raf = requestAnimationFrame(loop);
@@ -5825,7 +5855,7 @@ function feedback(P, res){
     const head = r.ok ? '✓ Correct' : r.kind === 'flag' ? '✗ Flag error' : '✗ Missed offside';
     const tally = two ? `<em>${res.filter(x => x.ok).length} of 2 right</em>` : '';
     $('#ofMsg').className = 'of-msg show ' + (r.ok ? 'good' : 'bad') + (pv === 'top' ? ' low' : '');
-    $('#ofMsg').innerHTML = `${tally}<b>${two ? `Pass ${k + 1}: ` : ''}${head}</b><span>${ex.verdict}${vis ? '' : ' at the pass'} · ${r.rt.toFixed(2)} s</span>`;
+    $('#ofMsg').innerHTML = `${P.watched ? `<em>Watched ${P.watched + 1} times</em>` : ''}${tally}<b>${two ? `Pass ${k + 1}: ` : ''}${head}</b><span>${ex.verdict}${vis ? '' : ' at the pass'} · ${r.rt.toFixed(2)} s</span>`;
     $('#ofHelp').innerHTML = `${ex.text || (r.rt < .6 ? 'Quick and right.' : 'Right call.')}<br><span class="of-key">${P.kind === 'vis' ? '<i class="k3"></i>Keeper\'s line of sight <i class="k2"></i>Attacker in question' : P.kind === 'law' ? '<i class="k1"></i>Second-last defender <i class="k2"></i>Attacker in question' : `<i class="k1"></i>${Q.dPart.n === 'ball' ? 'The ball' : 'Second-last defender'} <i class="k2"></i>Attacker\'s nearest part`}</span>`;
     $$('.of-pass button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
   };
