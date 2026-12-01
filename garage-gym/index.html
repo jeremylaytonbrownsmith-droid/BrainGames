@@ -230,6 +230,36 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .lvl button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:14px; padding:9px 0; border-radius:9px; }
 .lvl button.on{ background:var(--yellow); color:#111; }
 .tag.lv1{ background:#14361f; color:#6fe39a; } .tag.lv2{ background:#3a3214; color:#ffd36a; } .tag.lv3{ background:#3d1717; color:#ff8a8a; }
+.reftabs{ margin:4px 0 12px; }
+.lvl.two{ grid-template-columns:1fr 1fr; }
+.offx{ z-index:55; background:#0f1216; }
+.of-cv{ position:relative; flex:1; min-height:0; margin:10px -16px 8px; overflow:hidden; background:#000; }
+.of-cv canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.of-msg{ position:absolute; left:12px; right:12px; top:12px; display:none; flex-direction:column; gap:2px; padding:10px 14px; border-radius:12px; background:rgba(10,12,16,.82); backdrop-filter:blur(4px); }
+.of-msg.show{ display:flex; } .of-msg b{ font:700 22px Oswald, sans-serif; letter-spacing:.03em; } .of-msg span{ font-size:14px; opacity:.9; }
+.of-msg.good b{ color:#6fe39a; } .of-msg.bad b{ color:#ff7a6a; }
+.of-msg.sum{ top:50%; transform:translateY(-50%); align-items:center; text-align:center; padding:18px; }
+.of-score{ font:700 72px Oswald, sans-serif; line-height:1; } .of-score small{ font-size:28px; opacity:.6; }
+.of-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; width:100%; } .of-stats div{ display:flex; flex-direction:column; font-size:12px; opacity:.85; } .of-stats b{ font-size:20px; }
+.of-help{ font-size:14px; text-align:center; opacity:.9; margin:0 0 10px; min-height:2.6em; }
+.of-key{ display:inline-flex; gap:10px; align-items:center; font-size:12px; opacity:.85; margin-top:4px; } .of-key i{ display:inline-block; width:16px; height:3px; border-radius:2px; } .of-key .k1{ background:#5ea0ff; } .of-key .k2{ background:#ffd21a; }
+.of-bot{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.of-b{ height:68px; border-radius:16px; border:0; font:700 22px Oswald, sans-serif; letter-spacing:.04em; color:#fff; }
+.of-b:disabled{ opacity:.35; } .of-b.flag{ background:#e0362c; } .of-b.on{ background:#1f9d55; } .of-b.go{ background:var(--yellow); color:#111; } .of-b.ghost{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); }
+.of-hist{ display:flex; flex-direction:column; gap:6px; margin:12px 0 4px; } .of-hist div{ display:grid; grid-template-columns:1fr auto; font-size:13px; } .of-hist small{ grid-column:1/-1; color:var(--muted); }
+.offcard .lvl-row{ margin:8px 0; } .offcard .redbtn{ width:100%; margin-top:8px; }
+.nav button[hidden]{ display:none; }
+.grp{ display:flex; gap:10px; align-items:center; background:#2a2410; border:1px solid #5a4a12; border-radius:14px; padding:10px 12px; margin:4px 0 10px; } .grp-ic{ font-size:22px; color:var(--yellow); } .grp b{ display:block; font-size:14px; } .grp small{ color:var(--muted); font-size:12px; }
+.ob-dots{ display:flex; gap:6px; justify-content:center; margin-bottom:8px; } .ob-dots i{ width:28px; height:4px; border-radius:2px; background:#2b3038; } .ob-dots i.on{ background:var(--yellow); }
+.ob-logo{ width:72px; margin:4px auto 0; } .ob-logo svg{ width:100%; height:auto; }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px; } .chip{ background:#1f232a; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:9px 14px; font-weight:600; font-size:14px; } .chip.on{ background:var(--yellow); color:#111; border-color:var(--yellow); }
+.three{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .three label{ font-size:12.5px; color:var(--muted); font-weight:600; display:grid; gap:4px; } .three input{ width:100%; min-width:0; }
+.eqgrid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .eqc{ display:flex; gap:8px; align-items:center; background:#1a1d22; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:13px; } .eqc input{ width:18px; height:18px; accent-color:var(--yellow); flex:none; }
+.ob-tip{ background:#10261a; border:1px solid #2f5a3c; border-radius:12px; padding:10px 12px; margin:14px 0 4px; display:flex; flex-direction:column; gap:3px; font-size:13px; } .ob-tip span{ color:#c9e9d3; }
+.qrbox{ background:#fff; border-radius:14px; padding:10px; width:min(240px,70vw); margin:12px auto 6px; } .qrbox svg{ display:block; width:100%; height:auto; }
+.shurl{ font-size:11.5px; color:var(--muted); word-break:break-all; text-align:center; margin-bottom:10px; }
+textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; }
+.ob-steps{ font-size:14px; line-height:1.5; padding-left:20px; margin:10px 0 16px; } .ob-steps li{ margin-bottom:6px; } .ios-share{ display:inline-block; border:1px solid var(--line); border-radius:6px; padding:0 6px; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -321,16 +351,2315 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M8 20v-6h8v6"/></svg>Home</button>
   <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Workout</button>
   <button data-v="mom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/></svg>Mom</button>
-  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Test</button>
+  <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Referee</button>
   <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Injury</button>
 </nav>
 <div id="rest"><b id="restT">0:45</b><span class="lbl">Rest. Breathe easy.</span><button id="restAdd">+15</button><button id="restSkip">Skip</button><i id="restFill"></i></div>
 <div id="sheet"><div class="sheet-in"><button id="sheetClose" aria-label="Close">✕</button><div id="sheetBody"></div></div></div>
 <div id="coach" class="fs coach" hidden></div>
+<div id="off" class="fs offx" hidden></div>
 <div id="toast"></div>
 <div id="vpfix" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:100vh;height:100dvh;pointer-events:none;visibility:hidden"></div>
 <div id="fs" class="fs" hidden></div>
 <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
 /* Garage Gym exercise library.
    Poses: hip:[x,y] position, t = torso lean (0 upright, + forward),
    limb angles in degrees from straight down (+ toward the front / right).
@@ -1975,6 +4304,7 @@ function renderHome(){
   const fk = nextFocus(), f = FOCI[fk];
   const s = streak();
   $('#home').innerHTML = `
+    ${groupBanner()}
     <div class="pills"><span class="pill">🔥 ${s} day streak</span><span class="pill z2">♥ Zone 2: ${z2Text()}</span></div>
     ${S.current ? `<div class="resume-row"><button class="resume" id="resume"><b>Resume today's workout</b><span>${S.current.focus} · ${S.current.items.filter(i=>i.done.every(Boolean)).length}/${S.current.items.length} done</span></button><button class="resume-x" id="resumeNew" aria-label="Start a different workout">↺</button></div>` : ''}
     <section class="card hero">
@@ -2577,7 +4907,10 @@ function finishMom(ids){
 function renderTest(){
   const T = S.settings.test, m = testMath(T), log = [...S.testLog].reverse().slice(0, 6);
   const best = S.testLog.filter(t => t.of === 40).reduce((b, t) => Math.max(b, t.reps), 0);
-  $('#test').innerHTML = `
+  const tab = S.testTab === 'off' ? 'off' : 'fit';
+  const tabs = `<div class="lvl two reftabs"><button class="${tab==='fit'?'on':''}" data-tt="fit">Fitness test</button><button class="${tab==='off'?'on':''}" data-tt="off">Offside trainer</button></div>`;
+  if (tab === 'off'){ $('#test').innerHTML = tabs + offsideSection(); bindOffside(); $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); }); return; }
+  $('#test').innerHTML = tabs + `
     <section class="card testcard">
       <div class="kicker red">Referee fitness</div>
       <h2>FIFA Interval Test</h2>
@@ -2594,6 +4927,7 @@ function renderTest(){
       ${log.length ? log.map(t => `<div class="t-log"><b>${t.reps} of ${t.of}</b><span>${new Date(t.date+'T12:00').toLocaleDateString('default',{weekday:'short',month:'short',day:'numeric'})} · ${t.mode==='tread'?'Treadmill':t.mode==='bike'?'Bike':'Track'} · ${t.run}/${t.walk} s</span></div>`).join('') : '<p class="small muted">Tests you run for more than a minute are saved here.</p>'}
     </section>`;
   bindTest();
+  $$('[data-tt]').forEach(b => b.onclick = () => { S.testTab = b.dataset.tt; save(); renderTest(); });
   $('#openTimer').onclick = () => openTimer();
   $$('.tstart').forEach(b => b.onclick = () => startTest(b.dataset.m));
 }
@@ -2749,13 +5083,15 @@ function renderSettings(){
     <section class="card"><div class="kicker">Exercise library</div><p class="small muted">${EXERCISES.length} moves, including warm-ups and stretches. Tap any to see how it is done.</p>
       <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'},{id:'mom',name:'Postpartum (Mom tab)'}].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
     </section>
+    ${appSection()}
     <button class="btn ghost" id="reset">Reset all data</button>
     <p class="small muted center">Garage Gym saves to this device and browser only.</p>`;
   const bind = (id, k, num) => $(id).onchange = e => { st[k] = e.target.type==='checkbox' ? e.target.checked : (num ? e.target.value : e.target.value); save(); if (k==='age'||k==='rest') renderSettings(); };
   bind('#sAge','age'); bind('#sRest','rest'); bind('#sCount','count'); bind('#sRestSec','restSec'); bind('#sFeet','feet'); bind('#sWarm','warm'); $('#sVoice').onchange = e => { st.test.voice = e.target.checked; save(); }; $('#sSound').onchange = e => { st.test.sound = e.target.checked; save(); }; bind('#sCool','cool'); bind('#sZ2','z2'); bind('#sTarget','target'); $('#sCoachR').onchange = e => { st.coachRest = e.target.value; save(); }; $('#sCoachO').onchange = e => { st.coachOrder = e.target.value; save(); };
   $$('[data-eq]').forEach(c => c.onchange = () => { st.equip[c.dataset.eq] = c.checked; save(); });
+  bindAppSection();
   $$('.lib-ex').forEach(b => b.onclick = () => openDetail(null, b.dataset.id));
-  $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); go('home'); });
+  $('#reset').onclick = () => confirmBox('Erase your history, routines, and settings on this device?', () => { S = structuredClone(DEFAULTS); save(); location.reload(); });
 }
 
 /* ---------- sheets / dialogs ---------- */
@@ -2793,6 +5129,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
   $('#sheetClose').onclick = closeSheet;
   go(S.current ? 'workout' : 'home');
+  applyMods();
+  if (!S.onboarded && !navigator.webdriver) setTimeout(() => { if (!S.onboarded) onboard(1); }, 2400);
 
 });
 
@@ -3021,6 +5359,462 @@ function askMode(onSelf){
     </div>`);
   $('#mSelf').onclick = () => { S.current.mode = 'self'; save(); closeSheet(); if (onSelf) onSelf(); };
   $('#mCoach').onclick = () => { closeSheet(); setTimeout(() => askOrder(), 250); };
+}
+
+/* ---------- Offside trainer ----------
+   Built around the flash-lag effect: a moving attacker is seen ahead of where he really was
+   at the instant of the pass, so most offside mistakes are flags on onside players
+   (Helsen 2006: 86.6% of errors at the 2002 World Cup were flag errors).
+   Errors rise when the defender steps up while the attacker runs forward (Gilis 2009).
+   Off-field training with feedback reduced flag errors (Catteeuw 2010). */
+const OFF_LV = {
+  1:{ name:'Easy',   margin:[1.5,3.0], spd:[3.5,5],   step:.3, decoys:0, after:.9,  blank:false },
+  2:{ name:'Medium', margin:[0.6,1.5], spd:[5,7],     step:.5, decoys:1, after:.6,  blank:false },
+  3:{ name:'Hard',   margin:[0.15,0.6],spd:[6.5,8.5], step:.75,decoys:2, after:.35, blank:true },
+};
+const OFS = { plays:[], idx:0, res:[], raf:0, t:0, phase:'idle', t0:0, answerAt:0, view:'line' };
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function offState(){ S.offside = S.offside || { level:3, view:'line', sessions:[] }; return S.offside; }
+
+/* one play, in metres. x across the pitch (-34..34), y = distance from the goal line. Positions are at the pass (t = 0); p(t) = p + v t */
+function makePlay(L){
+  const C = OFF_LV[L], yD = rnd(11, 28), off = Math.random() < .5;
+  const margin = rnd(C.margin[0], C.margin[1]);
+  const xR = rnd(-14, 14);
+  const rs = rnd(C.spd[0], C.spd[1]);
+  const step = Math.random() < C.step;             // defender line steps up (moves away from goal)
+  const dv = step ? rnd(1.5, 3.5) : -rnd(0, 1.5);
+  const P = { L, off, margin, defs:[], atts:[] };
+  // defenders: the deepest is the second-last opponent; the keeper is last
+  const nd = 4, xs = [-20, -7, 7, 20].map(x => x + rnd(-3, 3));
+  const deep = Math.floor(Math.random() * nd);
+  xs.forEach((x, i) => P.defs.push({ x, y: i === deep ? yD : yD + rnd(.6, 3.2), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3) }));
+  P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: 0, vy: 0 };
+  // receiver: runs at goal; position at the pass decides offside
+  const yA = off ? yD - margin : yD + margin;
+  P.rec = { x: xR, y: yA, vx: rnd(-1.2, 1.2), vy: -rs };
+  P.atts.push(P.rec);
+  for (let k = 0; k < C.decoys; k++){
+    const side = xR > 0 ? -1 : 1;
+    P.atts.push({ x: Math.max(-19, Math.min(19, xR + side * rnd(8, 18))), y: yD + rnd(-2.5, 4), vx: rnd(-1, 1), vy: -rnd(C.spd[0] - 1, C.spd[1] - 1) });
+  }
+  P.passer = { x: rnd(-12, 12), y: yD + rnd(7, 13), vx: rnd(-.5, .5), vy: -rnd(1, 3) };
+  P.yD = yD;
+  // ball goes to where the receiver will be 0.7 s after the pass
+  const lead = .7; P.target = { x: P.rec.x + P.rec.vx * lead, y: P.rec.y + P.rec.vy * lead };
+  P.before = rnd(1.6, 2.4);
+  return P;
+}
+const at = (p, t) => ({ x: p.x + p.vx * t, y: p.y + p.vy * t });
+function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)); }
+
+/* ---- drawing ---- */
+const CAM = { h:9, f:0 }; // raised sideline camera, level with the offside line
+function offDraw(cv, P, t, o = {}){
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = cv._dpr || 1;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.scale(dpr, dpr);
+  const w = W / dpr, h = H / dpr, view = o.view || 'line';
+  const hidePlayers = o.blank;
+  if (view === 'line') drawLine(ctx, w, h, P, t, o, hidePlayers); else drawTop(ctx, w, h, P, t, o, hidePlayers);
+}
+function fig(ctx, sx, sy, s, col, run, ph){
+  // a simple standing / running figure; s = pixels per metre at that depth
+  const H = 1.8 * s, lw = Math.max(1.2, .2 * s), sw = run ? Math.sin(ph) * .28 * s : 0;
+  ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = lw * 1.3;
+  ctx.beginPath(); ctx.moveTo(sx, sy - H * .5); ctx.lineTo(sx + sw, sy); ctx.moveTo(sx, sy - H * .5); ctx.lineTo(sx - sw, sy); ctx.stroke();
+  ctx.lineWidth = lw * 2.2; ctx.beginPath(); ctx.moveTo(sx, sy - H * .52); ctx.lineTo(sx, sy - H * .84); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx, sy - H * .93, Math.max(1.6, .13 * s), 0, 7); ctx.fill();
+}
+function drawLine(ctx, w, h, P, t, o, hide){
+  // camera on the near touchline, level with the second-last defender, looking across the field
+  const yC = o.camY ?? secondLastY(P, t), camX = -40, hor = h * .16, f = w * 1.5;
+  const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: w/2 - f * (y - yC) / d, y: hor + f * (CAM.h - z) / d, s: f / d, d }; };
+  // sky / stands and grass
+  let g = ctx.createLinearGradient(0,0,0,hor); g.addColorStop(0,'#0b0d12'); g.addColorStop(1,'#1b2230'); ctx.fillStyle = g; ctx.fillRect(0,0,w,hor);
+  g = ctx.createLinearGradient(0,hor,0,h); g.addColorStop(0,'#1f5a2e'); g.addColorStop(1,'#2f8a45'); ctx.fillStyle = g; ctx.fillRect(0,hor,w,h-hor);
+  // mowing stripes every 5 m along y
+  for (let y = 0; y < 60; y += 10){ const a = pr(-34, y), b = pr(34, y), c = pr(34, y+5), d = pr(-34, y+5); ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4;
+  const ln = (x1,y1,x2,y2) => { const a = pr(x1,y1), b = pr(x2,y2); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); };
+  ln(-34,0,34,0); ln(-34,-5,-34,60); ln(34,-5,34,60);
+  ln(-20.16,16.5,20.16,16.5); ln(-20.16,0,-20.16,16.5); ln(20.16,0,20.16,16.5);
+  ln(-9.16,5.5,9.16,5.5); ln(-9.16,0,-9.16,5.5); ln(9.16,0,9.16,5.5);
+  // goal
+  { const a = pr(-3.66,0,0), b = pr(-3.66,0,2.44), c = pr(3.66,0,2.44), d = pr(3.66,0,0); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke(); }
+  if (o.lines) offLines(ctx, P, pr, w, h, hor);
+  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0,0,w,h); return; }
+  // players, far ones first
+  const all = [];
+  P.defs.forEach(d => all.push({ p:at(d,t), c:'#3d7bff', v:Math.hypot(d.vx,d.vy) }));
+  all.push({ p:at(P.gk,t), c:'#22d3a6', v:0 });
+  P.atts.forEach(a => all.push({ p:at(a,t), c: a === P.rec && o.lines ? '#ffd21a' : '#ff5a3c', v:Math.hypot(a.vx,a.vy), rec: a === P.rec }));
+  all.push({ p:at(P.passer,t), c:'#ff5a3c', v:2 });
+  all.sort((a,b) => b.p.x - a.p.x).forEach(q => { const s = pr(q.p.x, q.p.y); fig(ctx, s.x, s.y, s.s, q.c, q.v > 1, t * 9 + q.p.x); });
+  offBall(ctx, P, t, (x,y) => pr(x,y), true);
+}
+function drawTop(ctx, w, h, P, t, o, hide){
+  // overhead, goal at the top. Shows 40 m wide, about 42 m deep
+  const sc = w / 42, x0 = w/2, yTop = 10;
+  const pr = (x, y) => ({ x: x0 + x * sc, y: yTop + y * sc, s: sc });
+  ctx.fillStyle = '#2a7a3e'; ctx.fillRect(0,0,w,h);
+  for (let y = 0; y < 60; y += 10){ ctx.fillStyle = 'rgba(255,255,255,.04)'; const a = pr(0,y); ctx.fillRect(0, a.y, w, 5*sc); }
+  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.4;
+  const rect = (x1,y1,x2,y2) => { const a = pr(x1,y1), b = pr(x2,y2); ctx.strokeRect(a.x, a.y, b.x-a.x, b.y-a.y); };
+  ctx.beginPath(); ctx.moveTo(0, pr(0,0).y); ctx.lineTo(w, pr(0,0).y); ctx.stroke();
+  rect(-20.16,0,20.16,16.5); rect(-9.16,0,9.16,5.5); ctx.fillStyle = '#fff'; ctx.fillRect(pr(-3.66,0).x, pr(0,0).y - 4, 7.32*sc, 4);
+  if (o.lines) offLines(ctx, P, pr, w, h, 0, true);
+  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0,0,w,h); return; }
+  const dot = (p, c, ring) => { const s = pr(p.x, p.y); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(s.x, s.y, .55*sc, 0, 7); ctx.fill(); ctx.strokeStyle = ring || 'rgba(0,0,0,.5)'; ctx.lineWidth = 1; ctx.stroke(); };
+  P.defs.forEach(d => dot(at(d,t), '#3d7bff')); dot(at(P.gk,t), '#22d3a6');
+  P.atts.forEach(a => dot(at(a,t), a === P.rec && o.lines ? '#ffd21a' : '#ff5a3c')); dot(at(P.passer,t), '#ff5a3c');
+  offBall(ctx, P, t, pr, false);
+}
+function offBall(ctx, P, t, pr, persp){
+  let b;
+  if (t < 0) { const p = at(P.passer, t); b = { x:p.x + .6, y:p.y - .6 }; }
+  else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; }
+  const s = pr(b.x, b.y); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y - (persp ? .11*s.s : 0), Math.max(2, .16*s.s*(persp?1:1.6)), 0, 7); ctx.fill();
+  if (t >= 0 && t < .12){ ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, s.y, 10 + t*120, 0, 7); ctx.stroke(); }
+}
+function offLines(ctx, P, pr, w, h, hor, top){
+  // at the pass: second-last defender line (blue) and the receiver (yellow)
+  const yD = P.yD, yA = P.rec.y;
+  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.2; const a = pr(-34, y), b = pr(34, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
+  seg(yD, '#5ea0ff', [8,5]); seg(yA, '#ffd21a', [3,4]);
+}
+
+/* ---- session ---- */
+function openOffside(){
+  const st = offState(), L = st.level;
+  OFS.plays = Array.from({ length:10 }, () => makePlay(L)); OFS.idx = 0; OFS.res = []; OFS.view = st.view || 'line';
+  const el = $('#off'); el.hidden = false; document.body.classList.add('fs-open'); audioUnlock();
+  el.innerHTML = `
+    <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
+      <div class="fs-title">OFFSIDE TRAINER<small id="ofN"></small></div>
+      <button class="fs-snd ${soundOn()?'on':''}" id="ofSnd" aria-label="Sound">${soundOn()?'🔊':'🔇'}</button></div>
+    <div class="of-cv"><canvas id="ofC"></canvas><div class="of-msg" id="ofMsg"></div></div>
+    <p class="of-help" id="ofHelp">Judge the receiver's position at the moment of the pass.</p>
+    <div class="of-bot" id="ofBot"></div>`;
+  $('#ofX').onclick = closeOffside;
+  $('#ofSnd').onclick = () => { S.settings.test.sound = !soundOn(); save(); $('#ofSnd').textContent = soundOn()?'🔊':'🔇'; $('#ofSnd').classList.toggle('on', soundOn()); };
+  const cv = $('#ofC'), box = cv.parentElement, dpr = Math.min(3, window.devicePixelRatio || 1);
+  const sz = () => { const r = box.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; cv._dpr = dpr; };
+  sz(); OFS.resize = sz;
+  playOne();
+}
+function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
+function playOne(){
+  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC');
+  $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name}`;
+  $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
+  $('#ofHelp').textContent = 'Watch the pass. Where was the receiver when the ball was played?';
+  $('#ofBot').innerHTML = `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside</button><button class="of-b on" id="ofOn" disabled>Play on</button>`;
+  let answered = false;
+  const answer = flag => {
+    if (answered) return; answered = true; cancelAnimationFrame(OFS.raf);
+    const rt = (performance.now() - OFS.passAt) / 1000;
+    const ok = flag === P.off, kind = ok ? 'ok' : (flag ? 'flag' : 'miss');
+    OFS.res.push({ ok, kind, rt, margin:P.margin });
+    feedback(P, kind, rt);
+  };
+  $('#ofFlag').onclick = () => answer(true); $('#ofOn').onclick = () => answer(false);
+  const start = performance.now(), tPass = P.before; let passed = false;
+  OFS.passAt = Infinity;
+  const loop = now => {
+    const e = (now - start) / 1000, t = e - tPass;
+    if (!passed && t >= 0){ passed = true; OFS.passAt = now; offTick(); $('#ofFlag').disabled = false; $('#ofOn').disabled = false; }
+    const stopAt = C.after;
+    if (t >= stopAt){
+      offDraw(cv, P, stopAt, { view:OFS.view, blank:C.blank });
+      $('#ofHelp').textContent = C.blank ? 'Play hidden. Make your call.' : 'Make your call.';
+      return;
+    }
+    offDraw(cv, P, t, { view:OFS.view });
+    OFS.raf = requestAnimationFrame(loop);
+  };
+  OFS.raf = requestAnimationFrame(loop);
+}
+function offTick(){ if (!soundOn()) return; try { audioUnlock(); const t = audioCtx.currentTime + .01; tone(220, t, .06, .35, 'triangle'); } catch(e){} }
+function feedback(P, kind, rt){
+  const cv = $('#ofC');
+  offDraw(cv, P, 0, { view:OFS.view, lines:true, camY:P.yD });
+  const m = (P.margin).toFixed(2);
+  const verdict = P.off ? `Offside by ${m} m` : `Onside by ${m} m`;
+  const head = kind === 'ok' ? '✓ Correct' : kind === 'flag' ? '✗ Flag error' : '✗ Missed offside';
+  const why = kind === 'flag' ? 'Classic flash-lag: the runner looked further forward than he was at the pass. Lock your eyes on the line at the kick.'
+    : kind === 'miss' ? 'He was already past the line when the ball was played. Watch the line, then listen for the kick.'
+    : rt < .6 ? 'Quick and right.' : 'Right call. Try to decide a little faster.';
+  $('#ofMsg').className = 'of-msg show ' + (kind === 'ok' ? 'good' : 'bad');
+  $('#ofMsg').innerHTML = `<b>${head}</b><span>${verdict} at the pass · ${rt.toFixed(2)} s</span>`;
+  $('#ofHelp').innerHTML = `${why}<br><span class="of-key"><i class="k1"></i>Second-last defender <i class="k2"></i>Receiver at the pass</span>`;
+  const last = OFS.idx >= OFS.plays.length - 1;
+  $('#ofBot').innerHTML = `<button class="of-b ghost" id="ofRe">↺ Replay</button><button class="of-b go" id="ofNext">${last ? 'See results' : 'Next play'}</button>`;
+  $('#ofRe').onclick = () => replay(P);
+  $('#ofNext').onclick = () => { if (last) offSummary(); else { OFS.idx++; playOne(); } };
+}
+function replay(P){
+  // slow motion, freezes on the pass with the lines drawn
+  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2;
+  const loop = now => { const t = from + (now - start) / 1000 * .35; if (t >= 0){ offDraw(cv, P, 0, { view:OFS.view, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:OFS.view, camY:P.yD }); OFS.raf = requestAnimationFrame(loop); };
+  OFS.raf = requestAnimationFrame(loop);
+}
+function offSummary(){
+  const r = OFS.res, n = r.length, ok = r.filter(x => x.ok).length, fe = r.filter(x => x.kind === 'flag').length, me = r.filter(x => x.kind === 'miss').length;
+  const rt = r.reduce((a, x) => a + x.rt, 0) / n, st = offState(), L = OFS.plays[0].L;
+  st.sessions.push({ date:today(), level:L, view:OFS.view, n, ok, fe, me, rt:+rt.toFixed(2) }); save();
+  const tip = fe > me ? 'Most of your misses were flags on onside players. That is the flash-lag effect. Expert assistants learn to wait a beat and trust the line.'
+    : me > fe ? 'Most of your misses were late offsides. Get square to the line before the pass and watch the kick.' : n === ok ? 'Perfect set. Try more plays or switch views.' : 'Your misses were split evenly. Keep training; feedback is what improves accuracy.';
+  $('#ofN').textContent = 'Results';
+  $('#ofMsg').className = 'of-msg show sum';
+  $('#ofMsg').innerHTML = `<div class="of-score">${ok}<small>/${n}</small></div><div class="of-stats"><div><b>${fe}</b>flag errors</div><div><b>${me}</b>missed offsides</div><div><b>${rt.toFixed(2)} s</b>avg decision</div></div>`;
+  $('#ofHelp').textContent = tip;
+  $('#ofBot').innerHTML = `<button class="of-b ghost" id="ofDone">Done</button><button class="of-b go" id="ofAgain">Go again</button>`;
+  $('#ofDone').onclick = closeOffside; $('#ofAgain').onclick = () => { closeOffside(); openOffside(); };
+}
+
+/* ---- section on the Test tab ---- */
+function offsideSection(){
+  const st = offState(), ss = st.sessions.slice(-6).reverse();
+  const all = st.sessions.filter(s => s.level === st.level), acc = all.length ? Math.round(all.slice(-3).reduce((a,s) => a + s.ok/s.n, 0) / Math.min(3, all.length) * 100) : null;
+  return `<section class="card offcard">
+      <div class="kicker red">Decision training</div>
+      <h2>Offside Trainer</h2>
+      <p class="muted">10 plays per set. The ball is played, the runners keep moving, and you call it. Hard sets use tight margins, fast runners, a defensive line stepping up, and hide the play right after the pass.</p>
+      <div class="lvl-row"><span class="kicker">Level</span><div class="lvl" id="ofLv">${[1,2,3].map(n => `<button class="${n===st.level?'on':''}" data-l="${n}">${OFF_LV[n].name}</button>`).join('')}</div></div>
+      <div class="lvl-row"><span class="kicker">View</span><div class="lvl two" id="ofVw"><button class="${st.view!=='top'?'on':''}" data-w="line">Sideline view</button><button class="${st.view==='top'?'on':''}" data-w="top">Overhead</button></div></div>
+      <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
+      ${acc != null ? `<div class="tbest">Recent accuracy at ${OFF_LV[st.level].name}: <b>${acc}%</b></div>` : ''}
+      ${ss.length ? `<div class="of-hist">${ss.map(s => `<div><span>${new Date(s.date+'T12:00').toLocaleDateString('default',{month:'short',day:'numeric'})} · ${OFF_LV[s.level].name}</span><b>${s.ok}/${s.n}</b><small>${s.fe} flag · ${s.me} missed</small></div>`).join('')}</div>` : ''}
+      <p class="small is-ev"><b>The evidence:</b> At the 2002 World Cup, most offside mistakes (86.6%) were flags on onside players, explained by the flash-lag effect. Off-field training with feedback helped assistant referees correct for it.</p>
+    </section>`;
+}
+function bindOffside(){
+  const st = offState();
+  $$('#ofLv button').forEach(b => b.onclick = () => { st.level = +b.dataset.l; save(); renderTest(); });
+  $$('#ofVw button').forEach(b => b.onclick = () => { st.view = b.dataset.w; save(); renderTest(); });
+  $('#ofGo').onclick = openOffside;
+}
+
+/* ---------- Setup, modules, groups, sharing, about, backup ---------- */
+const APP_URL = 'https://jeremylaytonbrownsmith-droid.github.io/BrainGames/garage-gym/';
+const FEEDBACK_EMAIL = '';           // set an address to turn on the Send feedback button
+const APP_VERSION = '2.0';
+const ROLES = [['ref','Referee'],['ar','Assistant referee'],['youth','Youth referee'],['assignor','Assignor or instructor'],['train','Just training']];
+
+/* existing users keep everything on and skip setup */
+(function initProfile(){
+  const st = S.settings;
+  if (!('onboarded' in S)){
+    const existing = S.history.length || S.current || S.testLog.length || Object.keys(S.weights || {}).length || (S.mom && S.mom.birth) || S.offside;
+    S.onboarded = !!existing;
+    if (existing && !st.mods) st.mods = { mom:true, rehab:true, test:true };
+  }
+  st.mods = st.mods || { mom:false, rehab:true, test:true };
+  S.profile = S.profile || { role:'' };
+  // group link: ?group=slug&name=Triangle%20Referees&run=15&walk=18&reps=40
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('group')){
+      const slug = q.get('group').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,40);
+      const name = (q.get('name') || slug.replace(/-/g,' ').replace(/\b\w/g, c => c.toUpperCase())).slice(0,60);
+      const first = !S.group || S.group.slug !== slug;
+      S.group = { slug, name, joined: S.group && S.group.slug === slug ? S.group.joined : today() };
+      if (first){
+        const n = (k, lo, hi) => { const v = +q.get(k); return v >= lo && v <= hi ? v : null; };
+        const run = n('run', 10, 30), walk = n('walk', 10, 40), reps = n('reps', 4, 60);
+        if (run) st.test.run = run; if (walk) st.test.walk = walk; if (reps) st.test.reps = reps;
+        if (q.get('date') && /^\d{4}-\d{2}-\d{2}$/.test(q.get('date'))) S.profile.testDate = q.get('date');
+      }
+    }
+  } catch(e){}
+  save();
+})();
+
+function applyMods(){
+  const m = S.settings.mods;
+  $$('.nav button').forEach(b => { const v = b.dataset.v; b.hidden = (v === 'mom' && !m.mom) || (v === 'rehab' && !m.rehab) || (v === 'test' && !m.test); });
+  if ((view === 'mom' && !m.mom) || (view === 'rehab' && !m.rehab) || (view === 'test' && !m.test)) go('home');
+}
+function groupBanner(){
+  if (!S.group) return '';
+  return `<div class="grp"><span class="grp-ic">⚑</span><div><b>Recommended by ${esc(S.group.name)}</b><small>Free app for referees. Your data stays on your phone.</small></div></div>`;
+}
+
+/* ---- first-open setup ---- */
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function onboard(step = 1){
+  const st = S.settings, P = S.profile, isRef = ['ref','ar','youth','assignor'].includes(P.role);
+  // iPhone keeps home-screen apps separate from Safari, so install first, then set up inside the app
+  if (step === 1 && IS_IOS && !IS_STANDALONE && !S.skipInstall){
+    sheet(`<div class="ob-logo">${LOGO}</div><h3>Add it to your home screen first</h3>
+      ${S.group ? `<p class="small"><b>Recommended by ${esc(S.group.name)}.</b></p>` : ''}
+      <p class="small muted">On iPhone, the home screen app keeps its own data. Install it first, then open it from your home screen to set up.</p>
+      <ol class="ob-steps"><li>Tap the <b>Share</b> button <span class="ios-share">⬆︎</span> at the bottom of Safari.</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>, then open Garage Gym from your home screen.</li></ol>
+      <button class="btn ghost" id="obSkip">Just try it in Safari</button>`);
+    $('#obSkip').onclick = () => { S.skipInstall = true; save(); onboard(1); };
+    return;
+  }
+  const dots = `<div class="ob-dots">${[1,2,3].map(n => `<i class="${n<=step?'on':''}"></i>`).join('')}</div>`;
+  if (step === 1){
+    sheet(`${dots}<div class="ob-logo">${LOGO}</div><h3>Welcome to Garage Gym</h3>
+      ${S.group ? `<p class="small"><b>Recommended by ${esc(S.group.name)}.</b></p>` : ''}
+      <p class="small muted">Home workouts, a FIFA fitness test timer and an offside trainer. Everything stays on your phone. No account.</p>
+      <div class="kicker">I am a</div>
+      <div class="chips">${ROLES.map(([k,l]) => `<button class="chip ${P.role===k?'on':''}" data-r="${k}">${l}</button>`).join('')}</div>
+      <button class="btn primary big" id="ob1" ${P.role?'':'disabled'}>Next</button>`);
+    $$('.chip[data-r]').forEach(b => b.onclick = () => { P.role = b.dataset.r; const ref = b.dataset.r !== 'train'; st.mods.test = ref; save(); onboard(1); });
+    $('#ob1').onclick = () => onboard(2);
+    return;
+  }
+  if (step === 2){
+    const T = st.test;
+    sheet(`${dots}<h3>About you</h3>
+      <label>Age, for your Zone 2 heart rate<input type="number" inputmode="numeric" id="obAge" value="${esc(st.age)}" placeholder="e.g. 34"></label>
+      ${isRef ? `<div class="kicker" style="margin-top:14px">My fitness test standard</div>
+      <p class="small muted">Use the run and walk times for your level. Check with your association if you are not sure.</p>
+      <div class="three"><label>Run (s)<input type="number" inputmode="numeric" id="obRun" value="${T.run}"></label><label>Walk (s)<input type="number" inputmode="numeric" id="obWalk" value="${T.walk}"></label><label>Reps<input type="number" inputmode="numeric" id="obReps" value="${T.reps}"></label></div>
+      <label>Next test date (optional)<input type="date" id="obDate" value="${esc(P.testDate||'')}"></label>` : ''}
+      <div class="row"><button class="btn" id="obB">Back</button><button class="btn primary grow" id="ob2">Next</button></div>`);
+    const keep = () => {
+      st.age = $('#obAge').value;
+      if ($('#obRun')){ const c = (id, lo, hi, d) => { const v = +$(id).value; return v >= lo && v <= hi ? v : d; }; T.run = c('#obRun',10,30,T.run); T.walk = c('#obWalk',10,40,T.walk); T.reps = c('#obReps',4,60,T.reps); P.testDate = $('#obDate').value; }
+      save();
+    };
+    $('#obB').onclick = () => { keep(); onboard(1); };
+    $('#ob2').onclick = () => { keep(); onboard(3); };
+    return;
+  }
+  sheet(`${dots}<h3>What do you have?</h3>
+    <p class="small muted">Workouts only use what you check. You can change this any time in Settings.</p>
+    <div class="eqgrid">${EQUIPMENT.map(e => `<label class="eqc"><input type="checkbox" data-eq="${e.id}" ${st.equip[e.id]?'checked':''}><span>${e.name}</span></label>`).join('')}</div>
+    <div class="kicker" style="margin-top:14px">Show these tabs</div>
+    <div class="opt"><span>Referee (fitness test and offside trainer)</span><input type="checkbox" id="obMT" ${st.mods.test?'checked':''}></div>
+    <div class="opt"><span>Injury (PT-style plans)</span><input type="checkbox" id="obMR" ${st.mods.rehab?'checked':''}></div>
+    <div class="opt"><span>Mom (postpartum workouts)</span><input type="checkbox" id="obMM" ${st.mods.mom?'checked':''}></div>
+    <div class="ob-tip"><b>Add it to your home screen</b><span>iPhone: Safari, tap Share, then Add to Home Screen.<br>Android: Chrome, tap ⋮, then Add to Home screen.</span></div>
+    <div class="row"><button class="btn" id="obB">Back</button><button class="btn primary grow" id="ob3">Start training</button></div>`);
+  const keep = () => { $$('.eqc input').forEach(i => st.equip[i.dataset.eq] = i.checked); st.mods.test = $('#obMT').checked; st.mods.rehab = $('#obMR').checked; st.mods.mom = $('#obMM').checked; save(); };
+  $('#obB').onclick = () => { keep(); onboard(2); };
+  $('#ob3').onclick = () => { keep(); S.onboarded = true; save(); closeSheet(); applyMods(); go(isRef && st.mods.test ? 'test' : 'home'); toast("You're set. Have a good session."); };
+}
+
+/* ---- sharing ---- */
+function shareLink(groupName){
+  if (!groupName) return APP_URL;
+  const slug = groupName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+  return `${APP_URL}?group=${slug}&name=${encodeURIComponent(groupName)}`;
+}
+function qrSVG(text){ try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize:4, margin:3, scalable:true }); } catch(e){ return ''; } }
+function openShare(){
+  const g = S.group ? S.group.name : '';
+  sheet(`<h3>Share Garage Gym</h3>
+    <p class="small muted">Anyone who scans this gets their own copy. Nothing is shared between phones.</p>
+    <label>Group name (optional, for assignors)<input class="txt" id="shG" value="${esc(g)}" placeholder="e.g. Triangle Referees"></label>
+    <div class="qrbox" id="shQ"></div>
+    <div class="shurl" id="shU"></div>
+    <div class="row wrap"><button class="btn" id="shCopy">Copy link</button>${navigator.share ? '<button class="btn" id="shShare">Share…</button>' : ''}<button class="btn primary" id="shCard">Save QR card</button></div>
+    <p class="small muted">Print the card or put it on a slide. Tell people to add it to their home screen right away.</p>`);
+  const upd = () => { const u = shareLink($('#shG').value.trim()); $('#shQ').innerHTML = qrSVG(u); $('#shU').textContent = u; return u; };
+  upd(); $('#shG').oninput = upd;
+  $('#shCopy').onclick = async () => { try { await navigator.clipboard.writeText(upd()); toast('Link copied'); } catch(e){ toast('Press and hold the link to copy'); } };
+  if ($('#shShare')) $('#shShare').onclick = () => navigator.share({ title:'Garage Gym', text:'Free training app for referees: fitness test timer, offside trainer and home workouts.', url:upd() }).catch(() => {});
+  $('#shCard').onclick = () => qrCard($('#shG').value.trim(), upd());
+}
+function qrCard(group, url){
+  const W = 1200, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#121418'; x.fillRect(0,0,W,H);
+  x.fillStyle = '#ffc21a'; x.fillRect(0,0,W,18);
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 96px Oswald, Impact, sans-serif'; x.fillText('GARAGE GYM', W/2, 190);
+  x.fillStyle = '#ffc21a'; x.font = '600 44px Inter, Arial, sans-serif'; x.fillText('Pass your fitness test', W/2, 270);
+  if (group){ x.fillStyle = '#c4cad4'; x.font = '500 38px Inter, Arial, sans-serif'; x.fillText('Recommended by ' + group, W/2, 330); }
+  const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), size = 760, cell = Math.floor(size / (n + 8)), qs = cell * (n + 8), ox = (W - qs)/2, oy = 400;
+  x.fillStyle = '#fff'; x.fillRect(ox, oy, qs, qs); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(ox + (k+4)*cell, oy + (r+4)*cell, cell, cell);
+  const lines = [['1  Scan with your phone camera','#fff'],['2  Add to Home Screen','#fff'],['FIFA interval test timer · Offside trainer','#c4cad4'],['Home workouts · Free · No account','#c4cad4']];
+  x.font = '600 46px Inter, Arial, sans-serif'; lines.forEach(([t, col], i) => { x.fillStyle = col; if (i === 2) x.font = '500 38px Inter, Arial, sans-serif'; x.fillText(t, W/2, oy + qs + 110 + i*68); });
+  c.toBlob(async b => {
+    const f = new File([b], 'garage-gym-qr.png', { type:'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], title:'Garage Gym QR' }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'garage-gym-qr.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }, 'image/png');
+}
+
+/* ---- about ---- */
+function openAbout(){
+  sheet(`<h3>About Garage Gym</h3>
+    <p class="small"><b>Version ${APP_VERSION}.</b> A free training app for referees and anyone with a home gym.</p>
+    <div class="kicker">Privacy</div>
+    <p class="small">There are no accounts and nothing is sent anywhere. Your workouts, weights, test results and settings are saved only on this phone. Deleting the app or clearing Safari data deletes them, so use Back up below if you switch phones.</p>
+    <div class="kicker">Health</div>
+    <p class="small">This app gives general training information, not medical advice. Check with your doctor or physical therapist before starting a new program, if you are injured, or after having a baby. Stop if something hurts.</p>
+    <div class="kicker">How the content is chosen</div>
+    <p class="small">Exercises, rest times and injury plans follow published research where it exists. Cards marked "The evidence" summarise it. Anything without strong research is labeled as a coaching tip.</p>
+    <div class="kicker">Under 18?</div>
+    <p class="small">Youth referees are welcome. The app collects nothing, so there is nothing to share. Train with a parent or coach's OK.</p>
+    <button class="btn" id="abClose">Close</button>`);
+  $('#abClose').onclick = closeSheet;
+}
+
+/* ---- backup ---- */
+function exportData(){
+  const b = new Blob([JSON.stringify({ app:'garage-gym', v:APP_VERSION, at:new Date().toISOString(), data:S })], { type:'application/json' });
+  const name = `garage-gym-backup-${today()}.json`, f = new File([b], name, { type:'application/json' });
+  (async () => {
+    try { if (navigator.canShare && navigator.canShare({ files:[f] })) { await navigator.share({ files:[f], title:'Garage Gym backup' }); toast('Backup ready'); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Backup saved');
+  })();
+}
+function importData(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const file = inp.files[0]; if (!file) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const j = JSON.parse(r.result); const d = j && j.app === 'garage-gym' ? j.data : null;
+        if (!d || !d.settings || !Array.isArray(d.history)) throw 0;
+        confirmBox(`Restore the backup from ${j.at ? new Date(j.at).toLocaleDateString() : 'file'}? This replaces what is on this phone.`, () => { localStorage.setItem(KEY, JSON.stringify(d)); location.reload(); });
+      } catch(e){ toast('That file is not a Garage Gym backup'); }
+    };
+    r.readAsText(file);
+  };
+  inp.click();
+}
+function openFeedback(){
+  sheet(`<h3>Send feedback</h3><p class="small muted">Bugs, ideas, an exercise that looks wrong. It opens your email app.</p>
+    <textarea class="txt" id="fbT" rows="6" placeholder="What happened, or what would you add?"></textarea>
+    <div class="row"><button class="btn" id="fbNo">Cancel</button><button class="btn primary grow" id="fbGo">Send</button></div>`);
+  $('#fbNo').onclick = closeSheet;
+  $('#fbGo').onclick = () => {
+    const body = $('#fbT').value + `\n\n---\nVersion ${APP_VERSION} · ${S.profile.role || 'no role'}${S.group ? ' · ' + S.group.name : ''} · ${navigator.userAgent}`;
+    location.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Garage Gym feedback')}&body=${encodeURIComponent(body)}`; closeSheet();
+  };
+}
+
+/* settings block added to the Settings screen */
+function appSection(){
+  const m = S.settings.mods;
+  return `<section class="card"><div class="kicker">Tabs</div>
+      <div class="opt"><span>Referee (fitness test and offside trainer)</span><input type="checkbox" id="mT" ${m.test?'checked':''}></div>
+      <div class="opt"><span>Injury (PT-style plans)</span><input type="checkbox" id="mR" ${m.rehab?'checked':''}></div>
+      <div class="opt"><span>Mom (postpartum workouts)</span><input type="checkbox" id="mM" ${m.mom?'checked':''}></div>
+    </section>
+    <section class="card"><div class="kicker">Share and support</div>
+      ${S.group ? `<p class="small">Group: <b>${esc(S.group.name)}</b> <button class="linkbtn" id="grpLeave">Leave</button></p>` : ''}
+      <div class="row wrap"><button class="btn primary" id="aShare">Share the app / QR</button>${FEEDBACK_EMAIL ? '<button class="btn" id="aFb">Send feedback</button>' : ''}<button class="btn" id="aAbout">About and privacy</button></div>
+    </section>
+    <section class="card"><div class="kicker">Back up</div>
+      <p class="small muted">Your data lives only on this phone. Save a backup before you switch phones.</p>
+      <div class="row wrap"><button class="btn" id="aExp">Back up my data</button><button class="btn" id="aImp">Restore a backup</button><button class="btn ghost" id="aSetup">Run setup again</button></div>
+    </section>`;
+}
+function bindAppSection(){
+  const m = S.settings.mods;
+  [['#mT','test'],['#mR','rehab'],['#mM','mom']].forEach(([id, k]) => $(id).onchange = e => { m[k] = e.target.checked; save(); applyMods(); });
+  $('#aShare').onclick = openShare; $('#aAbout').onclick = openAbout; if ($('#aFb')) $('#aFb').onclick = openFeedback;
+  $('#aExp').onclick = exportData; $('#aImp').onclick = importData; $('#aSetup').onclick = () => onboard(1);
+  if ($('#grpLeave')) $('#grpLeave').onclick = () => { S.group = null; save(); renderSettings(); };
 }
 
 </script>

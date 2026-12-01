@@ -1,7 +1,7 @@
 {
   "name": "Garage Gym",
   "short_name": "Garage Gym",
-  "description": "Morning home workouts with a Zone 2 focus",
+  "description": "Referee fitness test timer, offside trainer and home workouts",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
