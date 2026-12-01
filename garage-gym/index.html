@@ -238,11 +238,12 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .of-msg{ position:absolute; left:12px; right:12px; top:12px; display:none; flex-direction:column; gap:2px; padding:10px 14px; border-radius:12px; background:rgba(10,12,16,.82); backdrop-filter:blur(4px); }
 .of-msg.show{ display:flex; } .of-msg b{ font:700 22px Oswald, sans-serif; letter-spacing:.03em; } .of-msg span{ font-size:14px; opacity:.9; }
 .of-msg.good b{ color:#6fe39a; } .of-msg.bad b{ color:#ff7a6a; }
+.of-msg.low{ top:auto; bottom:12px; }
 .of-msg.sum{ top:50%; transform:translateY(-50%); align-items:center; text-align:center; padding:18px; }
 .of-score{ font:700 72px Oswald, sans-serif; line-height:1; } .of-score small{ font-size:28px; opacity:.6; }
 .of-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; width:100%; } .of-stats div{ display:flex; flex-direction:column; font-size:12px; opacity:.85; } .of-stats b{ font-size:20px; }
 .of-help{ font-size:14px; text-align:center; opacity:.9; margin:0 0 10px; min-height:2.6em; }
-.of-key{ display:inline-flex; gap:10px; align-items:center; font-size:12px; opacity:.85; margin-top:4px; } .of-key i{ display:inline-block; width:16px; height:3px; border-radius:2px; } .of-key .k1{ background:#5ea0ff; } .of-key .k2{ background:#ffd21a; }
+.of-key{ display:inline-flex; gap:10px; align-items:center; font-size:12px; opacity:.85; margin-top:4px; } .of-key i{ display:inline-block; width:16px; height:3px; border-radius:2px; } .of-key .k1{ background:#5ea0ff; } .of-key .k2{ background:#ffd21a; } .of-key .k3{ background:#fff; }
 .of-bot{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 .of-b{ height:68px; border-radius:16px; border:0; font:700 22px Oswald, sans-serif; letter-spacing:.04em; color:#fff; }
 .of-b:disabled{ opacity:.35; } .of-b.flag{ background:#e0362c; } .of-b.on{ background:#1f9d55; } .of-b.go{ background:var(--yellow); color:#111; } .of-b.ghost{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); }
@@ -5081,7 +5082,7 @@ function renderSettings(){
       <p class="small muted">Workouts and swaps only use what is checked. No squat rack or machines needed.</p>
     </section>
     <section class="card"><div class="kicker">Exercise library</div><p class="small muted">${EXERCISES.length} moves, including warm-ups and stretches. Tap any to see how it is done.</p>
-      <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'},{id:'mom',name:'Postpartum (Mom tab)'}].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
+      <div class="lib">${[{id:'warmup',name:'Warm-up'},{id:'cooldown',name:'Cool-down and stretches'},...(S.settings.mods && S.settings.mods.mom ? [{id:'mom',name:'Postpartum (Mom tab)'}] : [])].concat(AREAS).map(a => `<details><summary>${a.name}</summary>${EXERCISES.filter(e => e.a.includes(a.id)).map(e => `<button class="lib-ex" data-id="${e.id}">${e.n}<small>${e.sub}</small></button>`).join('')}</details>`).join('')}</div>
     </section>
     ${appSection()}
     <button class="btn ghost" id="reset">Reset all data</button>
@@ -5368,9 +5369,9 @@ function askMode(onSelf){
    Errors rise when the defender steps up while the attacker runs forward (Gilis 2009).
    Off-field training with feedback reduced flag errors (Catteeuw 2010). */
 const OFF_LV = {
-  1:{ name:'Easy',   margin:[1.5,3.0], spd:[3.5,5],   step:.3, decoys:0, after:.9,  blank:false },
-  2:{ name:'Medium', margin:[0.6,1.5], spd:[5,7],     step:.5, decoys:1, after:.6,  blank:false },
-  3:{ name:'Hard',   margin:[0.15,0.6],spd:[6.5,8.5], step:.75,decoys:2, after:.35, blank:true },
+  1:{ name:'Easy',   margin:[1.5,3.0], spd:[3.5,5],   step:.3,  after:2.2, blank:false, sizes:[2,2,2,2,2,3,3,3,3,3] },
+  2:{ name:'Medium', margin:[0.6,1.5], spd:[5,7],     step:.5,  after:2.0, blank:false, sizes:[2,2,2,3,3,3,3,3,4,4] },
+  3:{ name:'Hard',   margin:[0.15,0.6],spd:[6.5,8.5], step:.75, after:1.6, blank:true,  sizes:[2,2,3,3,3,3,4,4,4,4] },
 };
 const OFS = { plays:[], idx:0, res:[], raf:0, t:0, phase:'idle', t0:0, answerAt:0, view:'line' };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -5378,116 +5379,239 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 function offState(){ S.offside = S.offside || { level:3, view:'line', sessions:[] }; return S.offside; }
 
 /* one play, in metres. x across the pitch (-34..34), y = distance from the goal line. Positions are at the pass (t = 0); p(t) = p + v t */
-function makePlay(L){
-  const C = OFF_LV[L], yD = rnd(11, 28), off = Math.random() < .5;
+const SKIN = ['#f1c7a5','#e0ac85','#c68863','#a0663f','#7a4a2a','#5b3620'];
+const HAIR = ['#1b1410','#2b1d14','#4a3020','#6b4a2a','#151515'];
+const look = () => ({ skin:SKIN[Math.floor(Math.random()*SKIN.length)], hair:HAIR[Math.floor(Math.random()*HAIR.length)], num:2 + Math.floor(Math.random()*20) });
+/* n = players per side (2 = 2 attackers v 2 defenders + keeper). The passer counts as an attacker. */
+function makePlay(L, off, n){
+  const C = OFF_LV[L], yD = rnd(11, 26);
   const margin = rnd(C.margin[0], C.margin[1]);
-  const xR = rnd(-14, 14);
-  const rs = rnd(C.spd[0], C.spd[1]);
-  const step = Math.random() < C.step;             // defender line steps up (moves away from goal)
-  const dv = step ? rnd(1.5, 3.5) : -rnd(0, 1.5);
-  const P = { L, off, margin, defs:[], atts:[] };
-  // defenders: the deepest is the second-last opponent; the keeper is last
-  const nd = 4, xs = [-20, -7, 7, 20].map(x => x + rnd(-3, 3));
-  const deep = Math.floor(Math.random() * nd);
-  xs.forEach((x, i) => P.defs.push({ x, y: i === deep ? yD : yD + rnd(.6, 3.2), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3) }));
-  P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: 0, vy: 0 };
-  // receiver: runs at goal; position at the pass decides offside
-  const yA = off ? yD - margin : yD + margin;
-  P.rec = { x: xR, y: yA, vx: rnd(-1.2, 1.2), vy: -rs };
+  const xR = rnd(-13, 13), rs = rnd(C.spd[0], C.spd[1]);
+  const step = Math.random() < C.step, dv = step ? rnd(1.5, 3.5) : -rnd(0, 1.5);
+  const P = { L, off, margin, n, defs:[], atts:[] };
+  // defenders spread across the width; the deepest one is the second-last opponent, the keeper is last
+  const lanes = n === 2 ? [-9, 9] : n === 3 ? [-15, 0, 15] : [-20, -7, 7, 20];
+  const deep = Math.floor(Math.random() * n);
+  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), ...look() }));
+  P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: rnd(-.3, .3), vy: 0, ...look() };
+  P.rec = { x: xR, y: yD, vx: rnd(-1.2, 1.2), vy: -rs, ...look() };
   P.atts.push(P.rec);
-  for (let k = 0; k < C.decoys; k++){
-    const side = xR > 0 ? -1 : 1;
-    P.atts.push({ x: Math.max(-19, Math.min(19, xR + side * rnd(8, 18))), y: yD + rnd(-2.5, 4), vx: rnd(-1, 1), vy: -rnd(C.spd[0] - 1, C.spd[1] - 1) });
+  for (let k = 0; k < n - 2; k++){
+    const side = (xR > 0 ? -1 : 1) * (k % 2 ? -1 : 1);
+    P.atts.push({ x: Math.max(-19, Math.min(19, xR + side * rnd(8, 16))), y: yD + rnd(-2.5, 4), vx: rnd(-1, 1), vy: -rnd(C.spd[0] - 1, C.spd[1] - 1), ...look() });
   }
-  P.passer = { x: rnd(-12, 12), y: yD + rnd(7, 13), vx: rnd(-.5, .5), vy: -rnd(1, 3) };
-  P.yD = yD;
-  // ball goes to where the receiver will be 0.7 s after the pass
+  P.passer = { x: rnd(-12, 12), y: yD + rnd(6, 10), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
+  // the line is the second-last defender's part nearest the goal line (head, body or feet)
+  const dl = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
+  P.tie = !off && Math.random() < .25;                 // some plays are exactly level, which is onside
+  if (P.tie) P.margin = 0;
+  const rl = leadPart(P.rec, 0), want = off ? dl.y - P.margin : dl.y + P.margin;
+  P.rec.y += want - rl.y;
+  P.yD = dl.y; P.dPart = dl; P.aPart = leadPart(P.rec, 0); P.hand = leadPart(P.rec, 0, true);
+  P.camOff = P.yD - Math.min(...P.defs.map(d => d.y));
   const lead = .7; P.target = { x: P.rec.x + P.rec.vx * lead, y: P.rec.y + P.rec.vy * lead };
-  P.before = rnd(1.6, 2.4);
+  P.before = rnd(1.8, 2.6);
   return P;
 }
-const at = (p, t) => ({ x: p.x + p.vx * t, y: p.y + p.vy * t });
-function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)); }
+/* Law 11 involvement: an attacker clearly in an offside position near the keeper when a shot goes in.
+   Offence only if he clearly obstructs the keeper's line of vision (or challenges, or makes an obvious action).
+   off = true: standing in the shot's path in front of the keeper. off = false: near the keeper but out of his line of sight. */
+function makeVisPlay(L, off, n){
+  const C = OFF_LV[L];
+  const sh = { x: rnd(-9, 9), y: rnd(19, 25), vx: rnd(-.6, .6), vy: -rnd(1.5, 3), ...look() };
+  const corner = (Math.random() < .5 ? -1 : 1) * rnd(1.8, 3.1);
+  const gk = { x: corner * .25 + rnd(-.4, .4), y: rnd(2.5, 3.5), vx: 0, vy: 0, ...look() };
+  // keeper's line of sight: from keeper to the ball at the shot
+  const bx = sh.x + .5, by = sh.y - .5, dx = bx - gk.x, dy = by - gk.y, dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl;
+  let A;
+  if (off){ const k = rnd(1.4, 2.6); A = { x: gk.x + ux * k, y: gk.y + uy * k, vx: 0, vy: 0, ...look() }; }
+  else { const k = rnd(1.8, 3.2), side = (corner > 0 ? -1 : 1), lat = rnd(3.2, 4.5); A = { x: gk.x + ux * k - uy * lat * side, y: Math.max(1.2, gk.y + uy * k + ux * lat * side * .3), vx: rnd(-.2, .2), vy: 0, ...look() }; }
+  // keeper reacts: late if screened, on time if he can see it
+  gk.m = { t0: off ? .45 : .15, t1: .8, vx: (corner - gk.x) * (off ? 1.4 : 2.2), vy: 0 };
+  const yD = rnd(9, 13), defs = [], lanes = n === 2 ? [-6, 7] : n === 3 ? [-11, 1, 12] : [-15, -5, 5, 15];
+  const deep = Math.floor(Math.random() * lanes.length);
+  lanes.forEach((x, i) => defs.push({ x: x + rnd(-2, 2), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.3, .3), vy: -rnd(0, 1), ...look() }));
+  const atts = [A]; if (n > 2) atts.push({ x: sh.x + (sh.x > 0 ? -1 : 1) * rnd(7, 12), y: yD + rnd(1, 4), vx: rnd(-.5, .5), vy: -rnd(3, 5), ...look() });
+  return { L, off, n, kind:'vis', margin: 0, defs, atts, rec: A, gk, passer: sh, yD, target: { x: corner, y: 0 }, before: rnd(1.8, 2.4), los: { x1: gk.x, y1: gk.y, x2: bx, y2: by } };
+}
+/* a fair mix: half offside, half onside, shuffled, never more than 3 of the same in a row */
+function offSet(L, count = 10){
+  let calls;
+  for (let tries = 0; tries < 50; tries++){
+    calls = Array.from({ length:count }, (_, i) => i < count / 2).sort(() => Math.random() - .5);
+    let run = 1, ok = true; for (let i = 1; i < count; i++){ run = calls[i] === calls[i-1] ? run + 1 : 1; if (run > 3) ok = false; }
+    if (ok) break;
+  }
+  const vis = L === 1 ? [6] : [4, 8];   // Law 11 involvement plays mixed in
+  return calls.map((off, i) => vis.includes(i) ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : makePlay(L, off, OFF_LV[L].sizes[i] || 3));
+}
+const at = (p, t) => { let x = p.x + p.vx * t, y = p.y + p.vy * t; if (p.m && t > p.m.t0){ const d = Math.min(t, p.m.t1) - p.m.t0; x += p.m.vx * d; y += p.m.vy * d; } return { x, y }; };
+function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P.camOff || 0); }
+/* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
+const pdir = p => Math.abs(p.vy) > .3 ? (p.vy <= 0 ? 1 : -1) : (p.vx >= 0 ? 1 : -1);
+const pspd = p => Math.hypot(p.vx, p.vy);
+const phase = (p, t) => (pspd(p) * Math.max(0, t + 3)) / 1.05 * Math.PI + p.x;
+function pose(spd, ph, dir){
+  const run = spd > .6, amp = run ? Math.min(.75, .2 + spd * .07) : .06, bob = run ? Math.abs(Math.sin(ph)) * .035 : 0, lean = run ? dir * .14 : 0;
+  const hip = { x:0, y:.95 + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
+  const legs = [0, 1].map(k => { const a = Math.sin(ph + k * Math.PI) * amp, flex = run ? .25 + .95 * Math.max(0, -Math.cos(ph + k * Math.PI)) : .05;
+    const kn = { x: Math.sin(a) * .47 * dir, y: hip.y - Math.cos(a) * .47 }, b = a - flex, ft = { x: kn.x + Math.sin(b) * .47 * dir, y: Math.max(0, kn.y - Math.cos(b) * .47) };
+    return { kn, ft, toe: { x: ft.x + .12 * dir, y: ft.y }, heel: { x: ft.x - .03 * dir, y: ft.y } }; });
+  const arms = [0, 1].map(k => { const a = -Math.sin(ph + k * Math.PI) * (run ? amp * 1.1 : .08) + lean, el = { x: sh.x + Math.sin(a) * .3 * dir, y: sh.y - Math.cos(a) * .3 }, fa = a + (run ? 1.3 : .2); return { el, hd: { x: el.x + Math.sin(fa) * .27 * dir, y: el.y - Math.cos(fa) * .27 } }; });
+  const head = { x: sh.x + Math.sin(lean) * .2, y: sh.y + .2 };
+  return { run, amp, lean, hip, sh, legs, arms, head };
+}
+/* parts that count for offside: head, body and feet. Arms and hands never count. */
+function playable(Pz){
+  const L = [];
+  Pz.legs.forEach((g, i) => { L.push({ ox:g.toe.x, oy:g.toe.y, n: i ? 'back foot' : 'front foot' }, { ox:g.heel.x, oy:g.heel.y, n:'heel' }, { ox:g.kn.x + .07, oy:g.kn.y, n:'knee' }, { ox:g.kn.x - .07, oy:g.kn.y, n:'knee' }); });
+  [Pz.hip, Pz.sh].forEach(c => { L.push({ ox:c.x + .17, oy:c.y, n:'body' }, { ox:c.x - .17, oy:c.y, n:'body' }); });
+  L.push({ ox:Pz.head.x + .115, oy:Pz.head.y, n:'head' }, { ox:Pz.head.x - .115, oy:Pz.head.y, n:'head' });
+  return L;
+}
+/* nearest-to-goal point of a player at time t: y on the pitch, height, and which part */
+function leadPart(p, t, arms){
+  const Pz = pose(pspd(p), phase(p, t), pdir(p)), q = at(p, t);
+  let best = null;
+  const list = arms ? Pz.arms.map(a => ({ ox:a.hd.x, oy:a.hd.y, n:'hand' })) : playable(Pz);
+  list.forEach(c => { if (!best || c.ox > best.ox) best = c; });
+  return { y: q.y - best.ox, z: best.oy, n: best.n, x: q.x };
+}
 
 /* ---- drawing ---- */
-const CAM = { h:9, f:0 }; // raised sideline camera, level with the offside line
+const CAM = { h:6.5 }; // raised sideline camera, level with the offside line
+const KIT = {
+  att:{ shirt:'#d62f2a', shirt2:'#a91f1b', shorts:'#f4f4f4', socks:'#d62f2a' },
+  def:{ shirt:'#1f5fd6', shirt2:'#1747a3', shorts:'#13204a', socks:'#f4f4f4' },
+  gk: { shirt:'#2fd36b', shirt2:'#1fa552', shorts:'#111', socks:'#2fd36b' },
+  rec:{ shirt:'#ffd21a', shirt2:'#d6a800', shorts:'#f4f4f4', socks:'#ffd21a' },
+};
 function offDraw(cv, P, t, o = {}){
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = cv._dpr || 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.scale(dpr, dpr);
   const w = W / dpr, h = H / dpr, view = o.view || 'line';
-  const hidePlayers = o.blank;
-  if (view === 'line') drawLine(ctx, w, h, P, t, o, hidePlayers); else drawTop(ctx, w, h, P, t, o, hidePlayers);
+  if (view === 'line') drawLine(ctx, w, h, P, t, o, o.blank); else drawTop(ctx, w, h, P, t, o, o.blank);
 }
-function fig(ctx, sx, sy, s, col, run, ph){
-  // a simple standing / running figure; s = pixels per metre at that depth
-  const H = 1.8 * s, lw = Math.max(1.2, .2 * s), sw = run ? Math.sin(ph) * .28 * s : 0;
-  ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = lw * 1.3;
-  ctx.beginPath(); ctx.moveTo(sx, sy - H * .5); ctx.lineTo(sx + sw, sy); ctx.moveTo(sx, sy - H * .5); ctx.lineTo(sx - sw, sy); ctx.stroke();
-  ctx.lineWidth = lw * 2.2; ctx.beginPath(); ctx.moveTo(sx, sy - H * .52); ctx.lineTo(sx, sy - H * .84); ctx.stroke();
-  ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx, sy - H * .93, Math.max(1.6, .13 * s), 0, 7); ctx.fill();
+/* one player seen side-on. s = pixels per metre at his depth, dir = +1 / -1 screen direction he is running */
+function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
+  const L = (x1, y1, x2, y2, wd, col) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, wd); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+  const Z = pose(spd, ph, dir), P = v => ({ x: sx + v.x * s, y: sy - v.y * s });
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(sx, sy, .32 * s, .07 * s, 0, 0, 7); ctx.fill();
+  const hip = P(Z.hip), sh = P(Z.sh);
+  const leg = (k, shade) => {
+    const g = Z.legs[k], kn = P(g.kn), ft = P(g.ft), toe = P(g.toe), heel = P(g.heel);
+    const mid = { x: hip.x + (kn.x - hip.x) * .5, y: hip.y + (kn.y - hip.y) * .5 }, sk = { x: kn.x + (ft.x - kn.x) * .25, y: kn.y + (ft.y - kn.y) * .25 };
+    L(mid.x, mid.y, kn.x, kn.y, .14 * s, shade(pl.skin)); L(kn.x, kn.y, sk.x, sk.y, .12 * s, shade(pl.skin));
+    L(sk.x, sk.y, ft.x, ft.y, .13 * s, shade(kit.socks)); L(hip.x, hip.y, mid.x, mid.y, .19 * s, shade(kit.shorts));
+    L(heel.x, heel.y, toe.x, toe.y, .09 * s, '#111');
+  };
+  const arm = (k, shade) => {
+    const a = Z.arms[k], el = P(a.el), hd = P(a.hd), m = { x: (sh.x + el.x) / 2, y: (sh.y + el.y) / 2 };
+    L(sh.x, sh.y, m.x, m.y, .13 * s, shade(kit.shirt)); L(m.x, m.y, el.x, el.y, .1 * s, shade(pl.skin)); L(el.x, el.y, hd.x, hd.y, .09 * s, shade(pl.skin));
+  };
+  const dark = c => mix(c, '#000', .28), same = c => c;
+  leg(1, dark); arm(0, dark);
+  L(hip.x, hip.y - .05 * s, sh.x, sh.y + .04 * s, .34 * s, kit.shirt);
+  L(hip.x - dir * .07 * s, hip.y - .08 * s, sh.x - dir * .07 * s, sh.y + .08 * s, .1 * s, kit.shirt2);
+  leg(0, same);
+  const hc = P(Z.head);
+  L(sh.x, sh.y, hc.x, hc.y, .09 * s, pl.skin);
+  ctx.fillStyle = pl.skin; ctx.beginPath(); ctx.arc(hc.x, hc.y, Math.max(1.4, .115 * s), 0, 7); ctx.fill();
+  ctx.fillStyle = pl.hair; ctx.beginPath(); ctx.arc(hc.x - dir * .01 * s, hc.y - .02 * s, Math.max(1.4, .118 * s), Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  arm(1, same);
 }
+function mix(a, b, k){ const p = c => [1,3,5].map(i => parseInt(c.length === 4 ? c[Math.ceil(i/2)].repeat(2) : c.slice(i, i+2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
 function drawLine(ctx, w, h, P, t, o, hide){
-  // camera on the near touchline, level with the second-last defender, looking across the field
-  const yC = o.camY ?? secondLastY(P, t), camX = -40, hor = h * .16, f = w * 1.5;
-  const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: w/2 - f * (y - yC) / d, y: hor + f * (CAM.h - z) / d, s: f / d, d }; };
-  // sky / stands and grass
-  let g = ctx.createLinearGradient(0,0,0,hor); g.addColorStop(0,'#0b0d12'); g.addColorStop(1,'#1b2230'); ctx.fillStyle = g; ctx.fillRect(0,0,w,hor);
-  g = ctx.createLinearGradient(0,hor,0,h); g.addColorStop(0,'#1f5a2e'); g.addColorStop(1,'#2f8a45'); ctx.fillStyle = g; ctx.fillRect(0,hor,w,h-hor);
-  // mowing stripes every 5 m along y
-  for (let y = 0; y < 60; y += 10){ const a = pr(-34, y), b = pr(34, y), c = pr(34, y+5), d = pr(-34, y+5); ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.fill(); }
-  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.4;
-  const ln = (x1,y1,x2,y2) => { const a = pr(x1,y1), b = pr(x2,y2); ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); };
-  ln(-34,0,34,0); ln(-34,-5,-34,60); ln(34,-5,34,60);
-  ln(-20.16,16.5,20.16,16.5); ln(-20.16,0,-20.16,16.5); ln(20.16,0,20.16,16.5);
-  ln(-9.16,5.5,9.16,5.5); ln(-9.16,0,-9.16,5.5); ln(9.16,0,9.16,5.5);
-  // goal
-  { const a = pr(-3.66,0,0), b = pr(-3.66,0,2.44), c = pr(3.66,0,2.44), d = pr(3.66,0,0); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.lineTo(c.x,c.y); ctx.lineTo(d.x,d.y); ctx.stroke(); }
-  if (o.lines) offLines(ctx, P, pr, w, h, hor);
-  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0,0,w,h); return; }
-  // players, far ones first
+  const yC = o.camY ?? secondLastY(P, t), camX = -40, hor = h * .12, f = w * 2.0, cx = w * .58;
+  const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h - z) / d, s: f / d, d }; };
+  const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
+  // stands, crowd and sky
+  let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, '#0d1018'); g.addColorStop(1, '#262d3b'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, hor + 2);
+  ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 160; i++){ const x = (i * 97.3) % w, y = hor * .25 + ((i * 53.7) % (hor * .7)); ctx.fillRect(x, y, 2, 2); }
+  // grass with mowing stripes every 5 m
+  ctx.fillStyle = '#2c7a3c'; ctx.fillRect(0, hor, w, h - hor);
+  for (let y = -40; y < 80; y += 5){ quad([pr(-36, y), pr(36, y), pr(36, y + 5), pr(-36, y + 5)], (Math.floor(y / 5) % 2 === 0) ? '#30843f' : '#286f36'); }
+  g = ctx.createLinearGradient(0, hor, 0, h); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(.35, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, hor, w, h - hor);
+  // advertising boards behind the far touchline
+  for (let y = -40; y < 80; y += 6){ const a = pr(38, y, 0), b = pr(38, y + 6, 0), c = pr(38, y + 6, .9), d = pr(38, y, .9); quad([a, b, c, d], ['#14306b','#c21d2f','#0f5f4a','#ffbf1a'][((y / 6) % 4 + 4) % 4]); }
+  // lines
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineCap = 'butt';
+  const ln = (x1, y1, x2, y2) => { const a = pr(x1, y1), b = pr(x2, y2); ctx.lineWidth = Math.max(1, .12 * (a.s + b.s) / 2); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); };
+  ln(-34, 0, 34, 0); ln(-34, -5, -34, 80); ln(34, -5, 34, 80);
+  ln(-20.16, 16.5, 20.16, 16.5); ln(-20.16, 0, -20.16, 16.5); ln(20.16, 0, 20.16, 16.5);
+  ln(-9.16, 5.5, 9.16, 5.5); ln(-9.16, 0, -9.16, 5.5); ln(9.16, 0, 9.16, 5.5);
+  { const c = pr(0, 11); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(c.x, c.y, .2 * c.s, .08 * c.s, 0, 0, 7); ctx.fill(); }
+  // goal with net
+  { const P1 = [pr(-3.66, 0, 0), pr(-3.66, 0, 2.44), pr(3.66, 0, 2.44), pr(3.66, 0, 0)], back = [pr(-3.66, -2, 0), pr(-3.66, -1.6, 2.2), pr(3.66, -1.6, 2.2), pr(3.66, -2, 0)];
+    ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 8; k++){ const x = -3.66 + k * 7.32 / 8, a = pr(x, 0, 2.44), b = pr(x, -1.6, 2.2), c = pr(x, -2, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }
+    for (let k = 0; k <= 4; k++){ const z = k * 2.44 / 4, a = pr(-3.66, -1.8, z), b = pr(3.66, -1.8, z); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, .12 * P1[1].s); ctx.beginPath(); ctx.moveTo(P1[0].x, P1[0].y); ctx.lineTo(P1[1].x, P1[1].y); ctx.lineTo(P1[2].x, P1[2].y); ctx.lineTo(P1[3].x, P1[3].y); ctx.stroke(); }
+  if (o.lines) offLines(ctx, P, pr);
+  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const all = [];
-  P.defs.forEach(d => all.push({ p:at(d,t), c:'#3d7bff', v:Math.hypot(d.vx,d.vy) }));
-  all.push({ p:at(P.gk,t), c:'#22d3a6', v:0 });
-  P.atts.forEach(a => all.push({ p:at(a,t), c: a === P.rec && o.lines ? '#ffd21a' : '#ff5a3c', v:Math.hypot(a.vx,a.vy), rec: a === P.rec }));
-  all.push({ p:at(P.passer,t), c:'#ff5a3c', v:2 });
-  all.sort((a,b) => b.p.x - a.p.x).forEach(q => { const s = pr(q.p.x, q.p.y); fig(ctx, s.x, s.y, s.s, q.c, q.v > 1, t * 9 + q.p.x); });
-  offBall(ctx, P, t, (x,y) => pr(x,y), true);
+  const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : kit, sp: pspd(p), dir: pdir(p) }); };
+  P.defs.forEach(d => add(d, KIT.def)); add(P.gk, KIT.gk);
+  P.atts.forEach(a => add(a, KIT.att, a === P.rec)); add(P.passer, KIT.att);
+  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
+  if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
+  offBall(ctx, P, t, (x, y) => pr(x, y), true);
 }
 function drawTop(ctx, w, h, P, t, o, hide){
-  // overhead, goal at the top. Shows 40 m wide, about 42 m deep
-  const sc = w / 42, x0 = w/2, yTop = 10;
+  const sc = P.kind === 'vis' ? Math.min(w / 26, (h - 40) / 30) : w / 40, x0 = w/2, yTop = P.kind === 'vis' ? 34 : 14;
   const pr = (x, y) => ({ x: x0 + x * sc, y: yTop + y * sc, s: sc });
-  ctx.fillStyle = '#2a7a3e'; ctx.fillRect(0,0,w,h);
-  for (let y = 0; y < 60; y += 10){ ctx.fillStyle = 'rgba(255,255,255,.04)'; const a = pr(0,y); ctx.fillRect(0, a.y, w, 5*sc); }
-  ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.4;
-  const rect = (x1,y1,x2,y2) => { const a = pr(x1,y1), b = pr(x2,y2); ctx.strokeRect(a.x, a.y, b.x-a.x, b.y-a.y); };
-  ctx.beginPath(); ctx.moveTo(0, pr(0,0).y); ctx.lineTo(w, pr(0,0).y); ctx.stroke();
-  rect(-20.16,0,20.16,16.5); rect(-9.16,0,9.16,5.5); ctx.fillStyle = '#fff'; ctx.fillRect(pr(-3.66,0).x, pr(0,0).y - 4, 7.32*sc, 4);
-  if (o.lines) offLines(ctx, P, pr, w, h, 0, true);
-  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.82)'; ctx.fillRect(0,0,w,h); return; }
-  const dot = (p, c, ring) => { const s = pr(p.x, p.y); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(s.x, s.y, .55*sc, 0, 7); ctx.fill(); ctx.strokeStyle = ring || 'rgba(0,0,0,.5)'; ctx.lineWidth = 1; ctx.stroke(); };
-  P.defs.forEach(d => dot(at(d,t), '#3d7bff')); dot(at(P.gk,t), '#22d3a6');
-  P.atts.forEach(a => dot(at(a,t), a === P.rec && o.lines ? '#ffd21a' : '#ff5a3c')); dot(at(P.passer,t), '#ff5a3c');
+  ctx.fillStyle = '#2c7a3c'; ctx.fillRect(0, 0, w, h);
+  for (let y = -5; y < 80; y += 5){ const a = pr(0, y); ctx.fillStyle = (Math.floor(y / 5) % 2 === 0) ? '#30843f' : '#286f36'; ctx.fillRect(0, a.y, w, 5 * sc + 1); }
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6;
+  const rect = (x1, y1, x2, y2) => { const a = pr(x1, y1), b = pr(x2, y2); ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); };
+  ctx.beginPath(); ctx.moveTo(0, pr(0, 0).y); ctx.lineTo(w, pr(0, 0).y); ctx.stroke();
+  rect(-20.16, 0, 20.16, 16.5); rect(-9.16, 0, 9.16, 5.5);
+  ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 9.15 * sc, Math.PI * .2, Math.PI * .8); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr(0, 11).x, pr(0, 11).y, 2, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(pr(-3.66, -2).x, pr(0, -2).y, 7.32 * sc, 2 * sc); ctx.strokeStyle = '#fff'; ctx.strokeRect(pr(-3.66, -2).x, pr(0, -2).y, 7.32 * sc, 2 * sc);
+  if (o.lines) offLines(ctx, P, pr);
+  if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
+  const top = (p, kit, isRec) => {
+    const q = at(p, t), s = pr(q.x, q.y), k = isRec && o.lines ? KIT.rec : kit, ang = Math.atan2(p.vy, p.vx), r = .42 * sc;
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x + 2, s.y + 3, r * 1.25, r * .8, ang, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = k.shirt; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.3, r * .75, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+    const Z = pose(pspd(p), phase(p, t), pdir(p));
+    Z.legs.forEach((g, i) => { const b = pr(q.x + (i ? .13 : -.13), q.y - g.toe.x); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(b.x, b.y, .07 * sc, .13 * sc, 0, 0, 7); ctx.fill(); });
+    const hp = pr(q.x, q.y - Z.head.x); ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(hp.x, hp.y, r * .55, 0, 7); ctx.fill();
+  };
+  P.defs.forEach(d => top(d, KIT.def)); top(P.gk, KIT.gk);
+  P.atts.forEach(a => top(a, KIT.att, a === P.rec)); top(P.passer, KIT.att);
   offBall(ctx, P, t, pr, false);
 }
 function offBall(ctx, P, t, pr, persp){
   let b;
-  if (t < 0) { const p = at(P.passer, t); b = { x:p.x + .6, y:p.y - .6 }; }
-  else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; }
-  const s = pr(b.x, b.y); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y - (persp ? .11*s.s : 0), Math.max(2, .16*s.s*(persp?1:1.6)), 0, 7); ctx.fill();
-  if (t >= 0 && t < .12){ ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, s.y, 10 + t*120, 0, 7); ctx.stroke(); }
+  if (t < 0) { const p = at(P.passer, t); b = { x: p.x + .5, y: p.y - .5 }; }
+  else if (P.kind === 'vis'){ const p0 = { x: P.los.x2, y: P.los.y2 }, k = Math.min(1, t / .8); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; if (k >= 1){ const n = Math.min(1, (t - .8) / .3); b = { x: P.target.x, y: -1.6 * n }; } }
+  else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); const e = 1 - Math.pow(1 - k, 1.6); b = { x: p0.x + (P.target.x - p0.x) * e, y: p0.y + (P.target.y - p0.y) * e }; if (k >= 1){ const r = at(P.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
+  const s = pr(b.x, b.y), r = Math.max(2.2, .13 * s.s * (persp ? 1 : 2.2));
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x, s.y + (persp ? 0 : 2), r, r * .45, 0, 0, 7); ctx.fill();
+  const cy = s.y - (persp ? r : 0);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = .8; ctx.stroke();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(s.x + r * .2, cy - r * .1, r * .35, 0, 7); ctx.fill();
+  if (t >= 0 && t < .15){ ctx.strokeStyle = `rgba(255,255,255,${.9 - t * 5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, cy, 8 + t * 140, 0, 7); ctx.stroke(); }
 }
-function offLines(ctx, P, pr, w, h, hor, top){
-  // at the pass: second-last defender line (blue) and the receiver (yellow)
-  const yD = P.yD, yA = P.rec.y;
-  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.2; const a = pr(-34, y), b = pr(34, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
-  seg(yD, '#5ea0ff', [8,5]); seg(yA, '#ffd21a', [3,4]);
+function offLines(ctx, P, pr){
+  const seg = (y, col, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = 2.4; const a = pr(-34, y), b = pr(34, y); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); };
+  if (P.kind === 'vis'){ const a = pr(P.los.x1, P.los.y1), b = pr(P.los.x2, P.los.y2); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); seg(P.yD, '#5ea0ff', [8, 5]); return; }
+  seg(P.yD, '#5ea0ff', [8, 5]); seg(P.aPart.y, '#ffd21a', [3, 4]);
+}
+function markParts(ctx, P, pr){
+  // circle the parts that decided it
+  [[P.dPart, '#5ea0ff'], [P.aPart, '#ffd21a']].forEach(([q, c]) => { const s = pr(q.x, q.y, q.z); ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(6, .28 * s.s), 0, 7); ctx.stroke(); });
 }
 
 /* ---- session ---- */
 function openOffside(){
   const st = offState(), L = st.level;
-  OFS.plays = Array.from({ length:10 }, () => makePlay(L)); OFS.idx = 0; OFS.res = []; OFS.view = st.view || 'line';
+  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.view = st.view || 'line';
   const el = $('#off'); el.hidden = false; document.body.classList.add('fs-open'); audioUnlock();
   el.innerHTML = `
     <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
@@ -5505,11 +5629,11 @@ function openOffside(){
 }
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
 function playOne(){
-  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC');
-  $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name}`;
+  const P = OFS.plays[OFS.idx], C = OFF_LV[P.L], cv = $('#ofC'), vis = P.kind === 'vis', pv = vis ? 'top' : OFS.view;
+  $('#ofN').textContent = `Play ${OFS.idx + 1} of ${OFS.plays.length} · ${C.name} · ${P.n} v ${P.n}`;
   $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
-  $('#ofHelp').textContent = 'Watch the pass. Where was the receiver when the ball was played?';
-  $('#ofBot').innerHTML = `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside</button><button class="of-b on" id="ofOn" disabled>Play on</button>`;
+  $('#ofHelp').textContent = vis ? 'Law 11 play, overhead view. A shot is coming. Is there an offside offence, or does the goal stand?' : 'Watch the pass. Where was the receiver when the ball was played?';
+  $('#ofBot').innerHTML = `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside</button><button class="of-b on" id="ofOn" disabled>${vis ? 'Goal stands' : 'Play on'}</button>`;
   let answered = false;
   const answer = flag => {
     if (answered) return; answered = true; cancelAnimationFrame(OFS.raf);
@@ -5524,39 +5648,43 @@ function playOne(){
   const loop = now => {
     const e = (now - start) / 1000, t = e - tPass;
     if (!passed && t >= 0){ passed = true; OFS.passAt = now; offTick(); $('#ofFlag').disabled = false; $('#ofOn').disabled = false; }
-    const stopAt = C.after;
+    const stopAt = vis ? 1.9 : C.after, blank = C.blank && !vis;
     if (t >= stopAt){
-      offDraw(cv, P, stopAt, { view:OFS.view, blank:C.blank });
-      $('#ofHelp').textContent = C.blank ? 'Play hidden. Make your call.' : 'Make your call.';
+      offDraw(cv, P, stopAt, { view:pv, blank });
+      $('#ofHelp').textContent = blank ? 'Play hidden. Make your call.' : 'Make your call.';
       return;
     }
-    offDraw(cv, P, t, { view:OFS.view });
+    offDraw(cv, P, t, { view:pv });
     OFS.raf = requestAnimationFrame(loop);
   };
   OFS.raf = requestAnimationFrame(loop);
 }
 function offTick(){ if (!soundOn()) return; try { audioUnlock(); const t = audioCtx.currentTime + .01; tone(220, t, .06, .35, 'triangle'); } catch(e){} }
 function feedback(P, kind, rt){
-  const cv = $('#ofC');
-  offDraw(cv, P, 0, { view:OFS.view, lines:true, camY:P.yD });
+  const cv = $('#ofC'), vis = P.kind === 'vis', pv = vis ? 'top' : OFS.view;
+  offDraw(cv, P, 0, { view:pv, lines:true, camY:P.yD });
   const m = (P.margin).toFixed(2);
-  const verdict = P.off ? `Offside by ${m} m` : `Onside by ${m} m`;
+  const verdict = vis ? (P.off ? 'Offside: blocked the keeper\'s view' : 'Goal stands: not involved') : P.tie ? 'Level, so onside' : P.off ? `Offside by ${m} m` : `Onside by ${m} m`;
+  const parts = vis ? '' : `Attacker's ${P.aPart.n} vs the defender's ${P.dPart.n}.` + (!P.off && P.hand.y < P.yD ? ' His hand was past the line, but arms and hands do not count.' : '') + (P.tie ? ' Level with the second-last defender is onside.' : '');
   const head = kind === 'ok' ? '✓ Correct' : kind === 'flag' ? '✗ Flag error' : '✗ Missed offside';
-  const why = kind === 'flag' ? 'Classic flash-lag: the runner looked further forward than he was at the pass. Lock your eyes on the line at the kick.'
+  const why = vis ? (P.off
+      ? 'He was in an offside position and stood in the keeper\'s line of sight to the ball (white line). Clearly obstructing the line of vision is interfering with an opponent.'
+      : 'He was in an offside position and close to the keeper, but he did not block his view (white line), challenge him, or try to play the ball. Being near the keeper is not an offence.')
+    : kind === 'flag' ? 'Classic flash-lag: the runner looked further forward than he was at the pass. Lock your eyes on the line at the kick.'
     : kind === 'miss' ? 'He was already past the line when the ball was played. Watch the line, then listen for the kick.'
     : rt < .6 ? 'Quick and right.' : 'Right call. Try to decide a little faster.';
-  $('#ofMsg').className = 'of-msg show ' + (kind === 'ok' ? 'good' : 'bad');
-  $('#ofMsg').innerHTML = `<b>${head}</b><span>${verdict} at the pass · ${rt.toFixed(2)} s</span>`;
-  $('#ofHelp').innerHTML = `${why}<br><span class="of-key"><i class="k1"></i>Second-last defender <i class="k2"></i>Receiver at the pass</span>`;
+  $('#ofMsg').className = 'of-msg show ' + (kind === 'ok' ? 'good' : 'bad') + (pv === 'top' ? ' low' : '');
+  $('#ofMsg').innerHTML = `<b>${head}</b><span>${verdict}${vis ? '' : ' at the pass'} · ${rt.toFixed(2)} s</span>`;
+  $('#ofHelp').innerHTML = `${parts ? parts + ' ' : ''}${why}<br><span class="of-key">${vis ? '<i class="k3"></i>Keeper\'s line of sight <i class="k2"></i>Attacker in question' : '<i class="k1"></i>Second-last defender <i class="k2"></i>Attacker\'s nearest part'}</span>`;
   const last = OFS.idx >= OFS.plays.length - 1;
   $('#ofBot').innerHTML = `<button class="of-b ghost" id="ofRe">↺ Replay</button><button class="of-b go" id="ofNext">${last ? 'See results' : 'Next play'}</button>`;
   $('#ofRe').onclick = () => replay(P);
   $('#ofNext').onclick = () => { if (last) offSummary(); else { OFS.idx++; playOne(); } };
 }
 function replay(P){
-  // slow motion, freezes on the pass with the lines drawn
-  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2;
-  const loop = now => { const t = from + (now - start) / 1000 * .35; if (t >= 0){ offDraw(cv, P, 0, { view:OFS.view, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:OFS.view, camY:P.yD }); OFS.raf = requestAnimationFrame(loop); };
+  // slow motion through the pass and what happened next, then freezes on the pass with the lines drawn
+  cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.kind === 'vis' ? 1.3 : 1.0, pv = P.kind === 'vis' ? 'top' : OFS.view;
+  const loop = now => { const t = from + (now - start) / 1000 * .4; if (t >= to){ offDraw(cv, P, 0, { view:pv, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:pv, camY:P.yD, lines: t >= 0 && t < .5 }); OFS.raf = requestAnimationFrame(loop); };
   OFS.raf = requestAnimationFrame(loop);
 }
 function offSummary(){
@@ -5580,7 +5708,7 @@ function offsideSection(){
   return `<section class="card offcard">
       <div class="kicker red">Decision training</div>
       <h2>Offside Trainer</h2>
-      <p class="muted">10 plays per set. The ball is played, the runners keep moving, and you call it. Hard sets use tight margins, fast runners, a defensive line stepping up, and hide the play right after the pass.</p>
+      <p class="muted">10 plays per set, half offside and half onside, mixed up. Plays start 2 v 2 and build to 3 v 3 and 4 v 4. The runners keep going after the pass, then you call it. Hard sets use tight margins, fast runners and a line stepping up, then hide the play.</p>
       <div class="lvl-row"><span class="kicker">Level</span><div class="lvl" id="ofLv">${[1,2,3].map(n => `<button class="${n===st.level?'on':''}" data-l="${n}">${OFF_LV[n].name}</button>`).join('')}</div></div>
       <div class="lvl-row"><span class="kicker">View</span><div class="lvl two" id="ofVw"><button class="${st.view!=='top'?'on':''}" data-w="line">Sideline view</button><button class="${st.view==='top'?'on':''}" data-w="top">Overhead</button></div></div>
       <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
@@ -5611,6 +5739,8 @@ const ROLES = [['ref','Referee'],['ar','Assistant referee'],['youth','Youth refe
     if (existing && !st.mods) st.mods = { mom:true, rehab:true, test:true };
   }
   st.mods = st.mods || { mom:false, rehab:true, test:true };
+  if (st.mods.mom) S.momUser = true;   // the Mom tab is private: only shows for people who already have it
+  if (!S.momUser) st.mods.mom = false;
   S.profile = S.profile || { role:'' };
   // group link: ?group=slug&name=Triangle%20Referees&run=15&walk=18&reps=40
   try {
@@ -5691,10 +5821,9 @@ function onboard(step = 1){
     <div class="kicker" style="margin-top:14px">Show these tabs</div>
     <div class="opt"><span>Referee (fitness test and offside trainer)</span><input type="checkbox" id="obMT" ${st.mods.test?'checked':''}></div>
     <div class="opt"><span>Injury (PT-style plans)</span><input type="checkbox" id="obMR" ${st.mods.rehab?'checked':''}></div>
-    <div class="opt"><span>Mom (postpartum workouts)</span><input type="checkbox" id="obMM" ${st.mods.mom?'checked':''}></div>
     <div class="ob-tip"><b>Add it to your home screen</b><span>iPhone: Safari, tap Share, then Add to Home Screen.<br>Android: Chrome, tap ⋮, then Add to Home screen.</span></div>
     <div class="row"><button class="btn" id="obB">Back</button><button class="btn primary grow" id="ob3">Start training</button></div>`);
-  const keep = () => { $$('.eqc input').forEach(i => st.equip[i.dataset.eq] = i.checked); st.mods.test = $('#obMT').checked; st.mods.rehab = $('#obMR').checked; st.mods.mom = $('#obMM').checked; save(); };
+  const keep = () => { $$('.eqc input').forEach(i => st.equip[i.dataset.eq] = i.checked); st.mods.test = $('#obMT').checked; st.mods.rehab = $('#obMR').checked; save(); };
   $('#obB').onclick = () => { keep(); onboard(2); };
   $('#ob3').onclick = () => { keep(); S.onboarded = true; save(); closeSheet(); applyMods(); go(isRef && st.mods.test ? 'test' : 'home'); toast("You're set. Have a good session."); };
 }
@@ -5727,8 +5856,8 @@ function qrCard(group, url){
   x.fillStyle = '#ffc21a'; x.fillRect(0,0,W,18);
   x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = '700 96px Oswald, Impact, sans-serif'; x.fillText('GARAGE GYM', W/2, 190);
   x.fillStyle = '#ffc21a'; x.font = '600 44px Inter, Arial, sans-serif'; x.fillText('Pass your fitness test', W/2, 270);
-  if (group){ x.fillStyle = '#c4cad4'; x.font = '500 38px Inter, Arial, sans-serif'; x.fillText('Recommended by ' + group, W/2, 330); }
-  const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), size = 760, cell = Math.floor(size / (n + 8)), qs = cell * (n + 8), ox = (W - qs)/2, oy = 400;
+  if (group){ x.fillStyle = '#fff'; x.font = '700 58px Oswald, Impact, sans-serif'; x.fillText(group.toUpperCase(), W/2, 345); }
+  const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(), size = 760, cell = Math.floor(size / (n + 8)), qs = cell * (n + 8), ox = (W - qs)/2, oy = group ? 420 : 400;
   x.fillStyle = '#fff'; x.fillRect(ox, oy, qs, qs); x.fillStyle = '#000';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(ox + (k+4)*cell, oy + (r+4)*cell, cell, cell);
   const lines = [['1  Scan with your phone camera','#fff'],['2  Add to Home Screen','#fff'],['FIFA interval test timer · Offside trainer','#c4cad4'],['Home workouts · Free · No account','#c4cad4']];
@@ -5798,7 +5927,7 @@ function appSection(){
   return `<section class="card"><div class="kicker">Tabs</div>
       <div class="opt"><span>Referee (fitness test and offside trainer)</span><input type="checkbox" id="mT" ${m.test?'checked':''}></div>
       <div class="opt"><span>Injury (PT-style plans)</span><input type="checkbox" id="mR" ${m.rehab?'checked':''}></div>
-      <div class="opt"><span>Mom (postpartum workouts)</span><input type="checkbox" id="mM" ${m.mom?'checked':''}></div>
+      ${S.momUser ? `<div class="opt"><span>Mom (postpartum workouts)</span><input type="checkbox" id="mM" ${m.mom?'checked':''}></div>` : ''}
     </section>
     <section class="card"><div class="kicker">Share and support</div>
       ${S.group ? `<p class="small">Group: <b>${esc(S.group.name)}</b> <button class="linkbtn" id="grpLeave">Leave</button></p>` : ''}
@@ -5811,7 +5940,7 @@ function appSection(){
 }
 function bindAppSection(){
   const m = S.settings.mods;
-  [['#mT','test'],['#mR','rehab'],['#mM','mom']].forEach(([id, k]) => $(id).onchange = e => { m[k] = e.target.checked; save(); applyMods(); });
+  [['#mT','test'],['#mR','rehab'],['#mM','mom']].filter(([id]) => $(id)).forEach(([id, k]) => $(id).onchange = e => { m[k] = e.target.checked; save(); applyMods(); });
   $('#aShare').onclick = openShare; $('#aAbout').onclick = openAbout; if ($('#aFb')) $('#aFb').onclick = openFeedback;
   $('#aExp').onclick = exportData; $('#aImp').onclick = importData; $('#aSetup').onclick = () => onboard(1);
   if ($('#grpLeave')) $('#grpLeave').onclick = () => { S.group = null; save(); renderSettings(); };
