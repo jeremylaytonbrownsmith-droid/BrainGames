@@ -3117,12 +3117,11 @@ const EXERCISES = [
   cues:['Lie on the bench, arms straight up.','Bend only at the elbows, lowering the weights beside your head.','Upper arms stay still.','Extend back up.'],
   A:{ ...LIE, ua1:172, fa1:176, ua2:172, fa2:176 }, B:{ ...LIE, ua1:168, fa1:264, ua2:168, fa2:264 },
   props:[{type:'bench',x1:24,x2:112,y:124},{type:'db',at:'ha1'}] },
-{ id:'benchdip', n:'Bench Dip', a:['arms'], sub:'Triceps', m:['triceps','chest','fdelt'], eq:['bench'],
-  sets:3, reps:'10 to 15', load:'Bodyweight. Bend the knees to make it easier.',
-  cues:['Hands on the edge of the bench, fingers forward.','Slide the hips off and lower until elbows hit 90 degrees.','Keep the back close to the bench.','Press up to straight arms.'],
-  A:{ hip:[86,116], t:-2, an1:[150,F], an2:[147,F], ha1:[78,118], ha2:[78,118] },
-  B:{ hip:[88,140], t:-2, an1:[150,F], an2:[147,F], ha1:[78,118], ha2:[78,118] },
-  props:[{type:'bench',x1:26,x2:80,y:122}] },
+{ id:'cgpress', n:'Close-Grip Dumbbell Press', a:['arms'], sub:'Triceps', m:['triceps','chest','fdelt'], eq:['db','bench'],
+  sets:3, reps:'8 to 12', load:'20 to 40 lb dumbbells. Palms facing each other.',
+  cues:['Lie on the bench, dumbbells touching, palms facing each other.','Lower them to the middle of your chest, elbows tucked close to your sides.','Keep the dumbbells pressed together the whole way.','Press straight up until the arms lock out.'],
+  A:{ ...LIE, ua1:176, fa1:180, ua2:176, fa2:180 }, B:{ ...LIE, ua1:72, fa1:172, ua2:72, fa2:172 },
+  props:[{type:'bench',x1:24,x2:112,y:124},{type:'db',at:'ha1'}] },
 { id:'pushdown', n:'Band Triceps Pushdown', a:['arms'], sub:'Triceps', m:['triceps'], eq:['band'],
   sets:3, reps:'15', load:'Wall band anchored high.',
   cues:['Face the anchor, elbows pinned at your sides.','Push the hands down until the arms are straight.','Squeeze the triceps.','Let the hands come back up slowly.'],
@@ -3658,7 +3657,7 @@ const LEVEL = {
   // shoulders
   pullapart:1, extrot:1, latraise:1, shrug:1, reardelt:2, trxy:2, dbpress:2, arnold:3,
   // arms
-  trxcurl:1, pushdown:1, tkickback:1, curl:2, hammer:2, inclinecurl:2, ohext:2, skull:2, benchdip:3, farmer:2,
+  trxcurl:1, pushdown:1, tkickback:1, curl:2, hammer:2, inclinecurl:2, ohext:2, skull:2, cgpress:3, farmer:2,
   // core
   deadbug:1, birddog:1, pallof:1, plank:2, sideplank:2, suitcase:2, trxtuck:3,
 };
@@ -4231,7 +4230,7 @@ const DEFAULTS = {
   routines:[{ name:'PT Feet', ids:['towel','shortfoot','toeyoga','heelraise','balance'] }],
 };
 let S;
-function load(){ try { const r = JSON.parse(localStorage.getItem(KEY)); if (r) { r.settings = { ...DEFAULTS.settings, ...r.settings, equip:{ ...DEFAULTS.settings.equip, ...(r.settings||{}).equip } }; return { ...structuredClone(DEFAULTS), ...r }; } } catch(e){} return structuredClone(DEFAULTS); }
+function load(){ try { const r = JSON.parse((localStorage.getItem(KEY) || 'null').replace(/"benchdip"/g, '"cgpress"')); if (r) { r.settings = { ...DEFAULTS.settings, ...r.settings, equip:{ ...DEFAULTS.settings.equip, ...(r.settings||{}).equip } }; return { ...structuredClone(DEFAULTS), ...r }; } } catch(e){} return structuredClone(DEFAULTS); }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 S = load();
 S.mom = { ...structuredClone(DEFAULTS.mom), ...(S.mom||{}) };
