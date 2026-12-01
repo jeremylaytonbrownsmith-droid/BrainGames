@@ -161,6 +161,10 @@ body.fs-open{ overflow:hidden; }
 .spots{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; } .spot{ background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:9px 14px; font-weight:700; font-size:13.5px; } .spot.on{ background:#2bb3a6; border-color:#2bb3a6; color:#042220; }
 .is-spot{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#5fd3c8; background:#122826; border-radius:99px; padding:3px 9px; margin-bottom:6px; }
 .feels{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; } .feels span{ font-size:12px; background:var(--panel2); border:1px solid var(--line); border-radius:99px; padding:4px 9px; color:#d7dbe0; }
+.acute-done{ margin-top:12px; font-size:13.5px; color:var(--muted); display:flex; align-items:center; gap:10px; }
+.linkbtn{ background:none; border:0; color:#5fd3c8; font-weight:700; font-size:13.5px; text-decoration:underline; padding:4px 0; }
+.acute-warn ul{ margin:6px 0 4px; padding-left:18px; } .acute-warn li{ margin-bottom:4px; } .acute-warn li b{ display:inline; color:#ffb3b3; }
+.is-ev{ border-left:3px solid #2bb3a6; padding:2px 0 2px 10px; margin:0 0 10px; color:#c9d1d9; } .is-ev b{ color:#5fd3c8; }
 .reroll{ width:100%; margin:4px 0 2px; font-size:14px; }
 select, input[type=number], input[type=date], .txt{ background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font:inherit; }
 .hero select{ flex:1; min-width:0; }
@@ -364,7 +368,7 @@ const EXERCISES = [
   A:{ hip:[112,78], an1:[130,F], an2:[56,114], ft2:-100, ua1:3, fa1:3, ua2:3, fa2:3 },
   B:{ hip:[100,110], an1:[130,F], an2:[56,114], ft2:-110, ua1:3, fa1:3, ua2:3, fa2:3 },
   props:[{type:'bench',x1:6,x2:66,y:120},{type:'db',at:'ha1'},{type:'db',at:'ha2'}] },
-{ id:'revlunge', n:'Reverse Lunge', a:['legs'], sub:'Glutes', m:['glutes','quads','hams'], eq:[],
+{ id:'revlunge', n:'Reverse Lunge', a:['legs'], sub:'Glutes', m:['glutes','quads'], eq:[],
   sets:3, reps:'10 each leg', load:'Bodyweight, then 10 to 25 lb dumbbells.', side:true,
   cues:['Stand tall, dumbbells at your sides.','Step one foot back and lower the back knee toward the floor.','Most weight stays on the front heel.','Push the front foot down to return.'],
   A:{ hip:[106,76.5], an1:[108,F], an2:[104,F], ka2:-1 },
@@ -737,7 +741,7 @@ const EXERCISES = [
   cues:['Stand tall and march, knees to hip height.','Swing the opposite arm.','Land softly on the balls of the feet.','Speed up a little each 30 seconds.'],
   A:{ hip:[100,76.5], th1:70, sh1:-6, ft1:100, ua1:-30, fa1:20, ua2:40, fa2:100 },
   B:{ hip:[100,76.5], th2:70, sh2:-6, ft2:100, ua2:-30, fa2:20, ua1:40, fa1:100 } },
-{ id:'latwalk', n:'Booty Band Lateral Walk', a:['warmup'], sub:'Glute activation', m:['glutes','adduct'], eq:['loop'], time:45, side:true,
+{ id:'latwalk', n:'Booty Band Lateral Walk', a:['warmup'], sub:'Glute activation', m:['glutes'], eq:['loop'], time:45, side:true,
   sets:1, reps:'10 steps each way', load:'Booty band just above the knees.',
   cues:['Band above the knees, half squat, chest up.','Step sideways, keep tension on the band the whole time.','Do not let the knees cave in.','10 steps one way, 10 back.'],
   view:'front',
@@ -885,7 +889,7 @@ const EXERCISES = [
   A:{ hip:[80,86], t:24, an1:[42,F], an2:[40,F], ha1:[152,48], ha2:[152,48] },
   B:{ hip:[90,90], t:31, an1:[42,F], an2:[40,F], ha1:[152,48], ha2:[152,48] },
   props:[{ type:'wall', x:156 }] },
-{ id:'sidelegfront', n:'Standing Side Leg Lift', a:['mom'], sub:'Hips', m:['glutes','adduct'], eq:[], time:60, side:true, view:'front',
+{ id:'sidelegfront', n:'Standing Side Leg Lift', a:['mom'], sub:'Hips', m:['glutes'], eq:[], time:60, side:true, view:'front',
   sets:1, reps:'10 each leg', load:'Bodyweight. Hold a chair or wall for balance.',
   cues:['Stand tall, hands on hips or a chair.','Lift one leg out to the side a few inches.','Keep the toes forward and the body upright.','Lower slowly. Switch legs.'],
   A:{ t:0, an1:[93,F], an2:undefined, th2:3, sh2:3, ft2:80, ua1:-38, fa1:42, ua2:38, fa2:-42 },
@@ -938,6 +942,20 @@ const EXERCISES = [
   A:{ hip:[100,79.5], an1:[91,F], an2:[109,F], ua1:-10, fa1:-6, ua2:10, fa2:6 },
   B:{ hip:[100,77.5], an1:[91,F], an2:[109,F], ua1:-10, fa1:-6, ua2:10, fa2:6 },
   props:[{ type:'kball' }] },
+/* ---------------- REHAB 2 ---------------- */
+{ id:'extrot', n:'Band External Rotation', a:['shoulders','rehab'], sub:'Rotator cuff', m:['rdelt','upback'], eq:['band'], time:60, view:'front',
+  sets:3, reps:'15 slow', load:'Light band held in both hands. A rolled towel under each arm keeps the elbows in.',
+  cues:['Elbows tucked at your sides, bent to 90 degrees, palms up holding the band.','Rotate the forearms out to the sides, keeping the elbows pinned.','Squeeze the back of the shoulders.','Return slowly over 3 seconds.'],
+  K:[ { ua1:2, fa1:90, fs1:.55, ua2:-2, fa2:-90, fs2:.55 }, { ua1:2, fa1:90, fs1:.06, ua2:-2, fa2:-90, fs2:.06 },
+      { ua1:2, fa1:-90, fs1:.06, ua2:-2, fa2:90, fs2:.06 }, { ua1:2, fa1:-90, fs1:.95, ua2:-2, fa2:90, fs2:.95 },
+      { ua1:2, fa1:-90, fs1:.06, ua2:-2, fa2:90, fs2:.06 }, { ua1:2, fa1:90, fs1:.06, ua2:-2, fa2:-90, fs2:.06 } ],
+  props:[{ type:'bandh' }] },
+{ id:'copenhagen', n:'Copenhagen Side Plank', a:['rehab'], sub:'Groin', m:['adduct','obliq','glutes'], eq:['bench'], time:60, side:true, view:'front',
+  sets:3, reps:'Short lever: 3 x 15 sec each side', load:'Start with the knee on the bench, then progress to the foot.',
+  cues:['Side plank on your forearm with your top leg resting on the bench.','Start with the knee on the bench (easier), progress to the ankle.','Lift your hips by squeezing the top leg down into the bench.','Hold, lower with control, then switch sides.'],
+  A:{ hip:[104,140], t:80, an1:[30,116], an2:[40,154], ft1:-150, ft2:-160, ua2:0, fa2:90, ua1:150, fa1:150 },
+  B:{ hip:[108,124], t:96, an1:[30,116], an2:[38,146], ft1:-150, ft2:-160, ua2:0, fa2:90, ua1:176, fa1:176 },
+  props:[{ type:'bench', x1:2, x2:48, y:120 }] },
 ];
 
 const AREAS = [
@@ -978,14 +996,16 @@ const ISSUES = [
   { r:'foot', spot:'Bottom of heel', title:'Heel pain with the first steps in the morning', often:'Often plantar fasciitis',
     feels:['Sharp first steps out of bed','Eases after a few minutes','Worse after standing or long runs'],
     why:'The thick band along the bottom of the foot gets irritated, usually from more running, hard floors or tight calves.',
-    items:[['toestretch','3 x 30 sec each, before you get out of bed and before runs'],['footroll','1 to 2 min each foot, frozen bottle is great'],['calfstretch','3 x 30 sec, straight knee and bent knee'],['towel','3 x 10 each foot'],['heelraise','3 x 12, slow 3 seconds down']],
-    tips:'Supportive shoes, no barefoot on hard floors for a few weeks, and ease back running volume.',
+    items:[['heelraise','Single leg with a rolled towel under the toes: 3 sec up, 2 sec hold, 3 sec down. 3 x 12, every other day'],['toestretch','3 x 30 sec each, before you get out of bed and before runs'],['calfstretch','3 x 30 sec, straight knee and bent knee'],['footroll','1 to 2 min each foot, frozen bottle is great'],['towel','3 x 10 each foot, optional']],
+    tips:'Supportive shoes, no barefoot on hard floors for a few weeks, and ease back running volume. Add a backpack with weight to the heel raises as they get easy.',
+    ev:'Backed by a 2015 randomized trial: slow single-leg heel raises with a towel under the toes did better than stretching alone at 3 months.',
     flags:['Sudden heel pain after a jump or a pop','Numbness or tingling in the foot','Swelling or bruising, or pain at night','No better after 6 weeks'] },
   { r:'foot', spot:'Back of heel', title:'Pain or stiffness at the back of the heel', often:'Often Achilles tendinopathy',
     feels:['Stiff first thing in the morning','Warms up as you move, sore later','Tender to squeeze the tendon'],
     why:'The Achilles tendon gets cranky with a jump in running, hills or sprinting.',
-    items:[['heeldrop','3 x 15 slow, once a day'],['soleus','3 x 15'],['calfstretch','3 x 30 sec'],['heelraise','3 x 12']],
-    tips:'Keep pain at 3 out of 10 or less during and the morning after. Swap sprints for the bike for a couple of weeks.',
+    items:[['heeldrop','3 x 15 with the knee straight, then 3 x 15 with the knee bent, twice a day for 12 weeks'],['soleus','3 x 15'],['heelraise','3 x 12'],['calfstretch','3 x 30 sec']],
+    tips:'Some discomfort during the drops is OK, sharp or worsening pain is not. If the pain is right where the tendon meets the heel bone, do the drops on flat floor instead of off a step. Swap sprints for the bike for a couple of weeks.',
+    ev:'Heel-drop loading (the Alfredson protocol) is the best-studied treatment for mid-tendon Achilles pain. A combined up-and-down heel raise program works about as well.',
     flags:['A pop or kick feeling at the back of the leg','Cannot rise up on your toes','Big swelling or a gap you can feel in the tendon'] },
   { r:'foot', spot:'Arch', title:'Aching arch that gets tired or sore on long days', often:'Often an overworked arch (posterior tibial or foot muscles)',
     feels:['Ache along the inside arch','Worse late in the day or after long matches','Arch looks flatter when tired'],
@@ -1005,6 +1025,7 @@ const ISSUES = [
     why:'The ligaments on the outside of the ankle get stretched. After the first few days, motion, strength and balance work help it heal stronger.',
     items:[['anklecircle','10 each way, a few times a day'],['bandankle','2 x 12'],['heelraise','3 x 12'],['tibraise','2 x 15'],['balance','3 x 30 sec, progress to eyes closed']],
     tips:'Balance work is the big one for preventing the next sprain. Keep going for 6 weeks even after it feels fine.',
+    ev:'Reviews show at least 6 weeks of balance training after a sprain cuts the risk of spraining it again by about a third or more.',
     flags:['Could not take 4 steps right after it happened','Tender right on the ankle bone or the outside of the midfoot','Numbness, or the foot looks out of place'] },
   { r:'ankle', spot:'Inside', title:'Pain on the inside of the ankle', often:'Often an irritated posterior tibial tendon',
     feels:['Ache just behind the inside ankle bone','Worse with running or hills','Arch feels weaker'],
@@ -1037,12 +1058,14 @@ const ISSUES = [
     why:'The kneecap gets irritated when the hips and thighs are not sharing the load.',
     items:[['slr','3 x 10'],['glutebridge','3 x 12'],['sidelegfront','3 x 12 each leg'],['wallsit','3 x 30 sec, shallow'],['stepup','3 x 8, low step only']],
     tips:'Keep squats shallow for now. Hip strength is the long-term fix.',
+    ev:'International consensus recommends exercise for runner\'s knee, especially hip plus knee strengthening together.',
     flags:['Swelling','Knee locks or gives way','Pain at night or that keeps getting worse'] },
   { r:'knee', spot:'Below kneecap', title:'Pain just below the kneecap', often:'Often patellar tendinopathy (jumper\'s knee)',
     feels:['Pinpoint sore spot under the kneecap','Hurts with jumping, sprinting or deep squats','Stiff at the start, warms up, sore after'],
     why:'The tendon that connects the kneecap to the shin gets overloaded. Steady holds calm it down, then slow strength builds it back.',
-    items:[['wallsit','5 x 45 sec holds, about 7 out of 10 effort'],['slr','3 x 12'],['stepup','3 x 8, slow 3 seconds down'],['glutebridge','3 x 12'],['calfstretch','2 x 30 sec']],
-    tips:'Holds like the wall sit often ease the pain right away. Skip jumping and sprints until a single-leg squat is pain free.',
+    items:[['wallsit','5 x 45 sec holds, 2 min rest, about 7 out of 10 effort'],['stepup','3 x 8, slow 3 seconds down'],['bss','3 x 8, slow, light at first'],['slr','3 x 12'],['glutebridge','3 x 12']],
+    tips:'Holds like the wall sit can ease the pain for a while, so they are great before a match. Long term the tendon needs slow, heavier leg strength, so build the step-ups and split squats over the weeks. Skip jumping and sprints until a single-leg squat is pain free.',
+    ev:'Heavy holds eased tendon pain right away in a small 2015 study, though later trials are mixed. Slow, progressive leg strengthening is the main long-term treatment.',
     flags:['Swelling in the knee','Pain that keeps rising week to week','A pop during a jump or landing'] },
   { r:'knee', spot:'Inside', title:'Pain on the inside of the knee', often:'Often a mild MCL strain or irritated inner knee tendons',
     feels:['Sore along the inner joint line or just below it','Twisting or cutting bothers it','Tender to press on the inside'],
@@ -1055,6 +1078,7 @@ const ISSUES = [
     why:'The band on the outside of the thigh gets irritated near the knee, usually from mileage jumps and weak hips.',
     items:[['sidelegfront','3 x 15 each leg'],['glutebridge','3 x 12'],['slbridge','3 x 10 each leg'],['kickback','3 x 12 each leg'],['hipflexor','2 x 30 sec each side']],
     tips:'Shorter runs on flat ground, and use the bike for Zone 2 while it calms down.',
+    ev:'Hip abductor strengthening is the standard first treatment and helped runners return to running in early studies.',
     flags:['Swelling in the knee','Pain at rest or at night','Locking or giving way'] },
   { r:'knee', spot:'Behind', title:'Tightness or ache behind the knee', often:'Often a tight hamstring or calf tendon',
     feels:['Tight when you straighten the knee all the way','Sore after sprints','Better after warming up'],
@@ -1066,8 +1090,9 @@ const ISSUES = [
   { r:'hip', spot:'Groin', title:'Groin pain when kicking, cutting or sprinting', often:'Often an adductor (groin) strain',
     feels:['Sore on the inner thigh near the groin','Hurts to squeeze the knees together','Worse changing direction'],
     why:'The inner thigh muscles get overloaded with quick changes of direction, which refs do all match long.',
-    items:[['addsqueeze','3 x 10 x 5 sec, easy effort'],['glutebridge','3 x 12'],['sumo','3 x 10, light and pain free'],['hipflexor','2 x 30 sec each side']],
-    tips:'Build squeezes up to a strong effort over 1 to 2 weeks before sprinting and cutting again.',
+    items:[['addsqueeze','3 x 10 x 5 sec, easy effort at first'],['sumo','3 x 10, light and pain free'],['glutebridge','3 x 12'],['copenhagen','Once squeezes are pain free: 3 x 15 sec each side, knee on the bench first']],
+    tips:'Build squeezes up to a strong effort over 1 to 2 weeks before sprinting and cutting again. Keep doing the Copenhagen plank once a week after you are better.',
+    ev:'Adductor strengthening is the core of groin rehab. In soccer players, a program built on the Copenhagen exercise cut groin problems by about 41 percent.',
     flags:['A pop with sudden pain or bruising','Pain with coughing or sneezing, or a bulge in the groin','Deep hip pain or pain at night'] },
   { r:'hip', spot:'Front of hip', title:'Tight or sore front of the hip', often:'Often hip flexor tightness or a mild strain',
     feels:['Tight after long sitting or driving','Sore lifting the knee up','Pinch at the front when sprinting'],
@@ -1079,7 +1104,8 @@ const ISSUES = [
     feels:['Sore on the bony point of the hip','Hurts lying on that side','Worse on stairs or standing on one leg'],
     why:'The glute tendons that attach on the outside of the hip get squeezed and overloaded, often with weak hips.',
     items:[['glutebridge','3 x 12'],['sidelegfront','3 x 12 each leg, small range'],['wallsit','3 x 30 sec'],['slbridge','3 x 8 each leg']],
-    tips:'Avoid crossing your legs and sleep with a pillow between the knees.',
+    tips:'Avoid crossing your legs and sleep with a pillow between the knees. Skip lying side leg lifts for now, they squeeze the sore tendon.',
+    ev:'A 2018 trial found education plus a hip strengthening program beat a cortisone shot for this kind of hip pain.',
     flags:['Pain after a fall','Deep groin pain or clicking','Night pain that does not ease'] },
   { r:'hip', spot:'Deep in buttock', title:'Deep ache in the buttock', often:'Often tight or overworked deep hip muscles (piriformis)',
     feels:['Deep ache when sitting long','Tight when crossing the leg','Better when you move around'],
@@ -1092,7 +1118,8 @@ const ISSUES = [
     feels:['Grabbed during a sprint','Sore to stretch or bend over','Tender in the middle of the back of the thigh'],
     why:'The back of the thigh gets overloaded in a sprint. Early, gentle strength work speeds healing more than stretching does.',
     items:[['glutebridge','3 x 12'],['heelslide','2 x 10'],['slbridge','3 x 8 each leg'],['hamstretch','2 x 30 sec, gentle and only once pain free'],['rdl','3 x 10 light, later in recovery']],
-    tips:'No sprinting until you can do single-leg bridges and light RDLs with no pain.',
+    tips:'No sprinting until you can do single-leg bridges and light RDLs with no pain. Once you are back, Nordic curls (feet hooked under the couch) are proven to help prevent the next one.',
+    ev:'Early, progressive loading is the standard for hamstring strains. Starting lengthening exercises very early was not faster than starting them once you can jog in one large trial, so build up steadily.',
     flags:['A pop with sudden sharp pain','Bruising on the back of the thigh','Cannot walk normally'] },
   { r:'ham', spot:'High, near sit bone', title:'Pain high up near the sit bone', often:'Often high hamstring tendinopathy',
     feels:['Sore sitting on hard chairs','Hurts in the deep part of a lunge or stretch','Ache after hills or sprints'],
@@ -1106,6 +1133,7 @@ const ISSUES = [
     why:'Muscles and joints get stiff and sore from sitting, lifting or a long match. Gentle movement helps more than rest.',
     items:[['pelvictilt','10 slow'],['catcow','8 slow breaths'],['birddog','2 x 8 each side'],['glutebridge','2 x 12'],['childpose','60 sec']],
     tips:'Short walks through the day help a lot. Avoid long periods of sitting.',
+    ev:'Guidelines recommend staying active and exercise therapy for low back pain over bed rest.',
     flags:['Pain, numbness or weakness down a leg','Numbness in the groin or changes with bladder or bowels: go to the ER','Fever, unexplained weight loss, or pain after a fall'] },
   { r:'back', spot:'One side, near the dimple', title:'One-sided pain low in the back', often:'Often sacroiliac (SI) joint irritation',
     feels:['Sore on one side near the dimple above the buttock','Hurts getting out of the car or rolling in bed','Worse standing on one leg'],
@@ -1123,8 +1151,9 @@ const ISSUES = [
   { r:'shoulder', spot:'Front / top of shoulder', title:'Achy shoulder, worse reaching overhead', often:'Often rotator cuff irritation',
     feels:['Pinch when lifting the arm out to the side','Ache on the outside of the upper arm','Sore lying on that side'],
     why:'The small shoulder muscles get irritated with overhead work, pushing or posture. Strengthening the back of the shoulder usually helps.',
-    items:[['wpullapart','3 x 15 light'],['facepull','3 x 15 light'],['bandrow','3 x 12'],['wallpush','2 x 10'],['chestwall','2 x 30 sec each side']],
-    tips:'Avoid painful overhead pressing for a couple of weeks.',
+    items:[['extrot','3 x 15 slow'],['wpullapart','3 x 15 light'],['facepull','3 x 15 light'],['bandrow','3 x 12'],['chestwall','2 x 30 sec each side']],
+    tips:'Avoid painful overhead pressing for a couple of weeks. Mild discomfort during the exercises is OK if it settles by the next day. Add resistance every week or two.',
+    ev:'Exercise is the recommended first treatment for rotator cuff shoulder pain, focused on strengthening the cuff and shoulder blade muscles and adding load over time.',
     flags:['Cannot lift the arm','Pain at night that wakes you every night','Numbness or tingling down the arm, or pain after a fall'] },
   { r:'shoulder', spot:'Neck & upper back', title:'Stiff neck and upper back from screens or driving', often:'Often posture strain',
     feels:['Tight at the base of the neck','Worse late in the day','Headache from the back of the head'],
@@ -1178,7 +1207,7 @@ function solveFront(p){
   for (const i of [1,2]){
     const s = p['us'+i] ?? 1, root = J['sh'+i];
     if (p['ha'+i]) { const r = ik(root, p['ha'+i], LEN.ua*s, LEN.fa*s, p['ea'+i] ?? (i===1 ? -1 : 1)); J['el'+i]=r[0]; J['ha'+i]=r[1]; }
-    else { J['el'+i] = seg(root, p['ua'+i], LEN.ua*s); J['ha'+i] = seg(J['el'+i], p['fa'+i], LEN.fa*s); }
+    else { J['el'+i] = seg(root, p['ua'+i], LEN.ua*s); J['ha'+i] = seg(J['el'+i], p['fa'+i], LEN.fa*s*(p['fs'+i] ?? 1)); }
     const hr = J['hp'+i];
     if (p['an'+i]) { const r = ik(hr, p['an'+i], LEN.th, LEN.sh, p['ka'+i] ?? (i===1 ? 1 : -1)); J['kn'+i]=r[0]; J['an'+i]=r[1]; }
     else { J['kn'+i] = seg(hr, p['th'+i], LEN.th); J['an'+i] = seg(J['kn'+i], p['sh'+i], LEN.sh); }
@@ -2305,9 +2334,11 @@ function renderRehab(){
       <div class="kicker teal">Injury & aches</div>
       <h2>What's bugging you?</h2>
       <p class="muted">Pick the area, then where exactly it hurts. You'll get what it often is, the simple exercises a PT usually starts with, and when to get it checked.</p>
-      <div class="acute"><span>Did it start with a sudden injury, a pop, or fast swelling?</span>
-        <div class="seg2"><button data-ac="1" class="${acute===true?'on':''}">Yes</button><button data-ac="0" class="${acute===false?'on':''}">No</button></div></div>
-      ${acute === true ? `<div class="acute-warn"><b>Get it checked before you train on it.</b> A sudden injury with a pop, fast swelling, a joint that gives way, or not being able to put weight on it needs a doctor or PT to look at it first. For the first 2 to 3 days, protect it, use ice 15 minutes at a time, and elevate it. The exercises below are for after it has been checked or once things have calmed down.</div>` : ''}
+      ${acute === undefined || acute === null ? `<div class="acute"><span>Did it start with a sudden injury, a pop, or fast swelling?</span>
+        <div class="seg2"><button data-ac="1">Yes</button><button data-ac="0">No</button></div></div>` : acute === false ? `<div class="acute-done">No sudden injury <button class="linkbtn" data-ac="x">Change</button></div>` : ''}
+      ${acute === true ? `<div class="acute-warn"><b>Get it checked before you train on it.</b> A sudden injury with a pop, fast swelling, a joint that gives way, or not being able to put weight on it needs a doctor or PT to look at it first.
+        <ul><li><b>First 1 to 3 days:</b> protect it, keep it raised above your heart, and use a compression wrap.</li><li>Ice can dull the pain but does not speed healing. Ask your doctor before using anti-inflammatory pills, which may slow tissue healing early on.</li><li><b>After that:</b> start gentle movement and light loading as pain allows. The exercises below are for that stage.</li></ul>
+        <button class="linkbtn" data-ac="x">Change answer</button></div>` : ''}
     </section>
     <div class="kicker rk">1. Area</div>
     <div class="rtiles">${REGIONS.map(r => `<button class="rtile ${r.id===R0.id?'on':''}" data-r="${r.id}"><div class="rt-img">${bodySVG(r.m, { labels:false }).replace(/viewBox="[^"]+"/, `viewBox="${r.crop}" preserveAspectRatio="xMidYMid meet"`)}</div><span>${r.name}</span></button>`).join('')}</div>
@@ -2322,6 +2353,7 @@ function renderRehab(){
       <p class="small muted">${esc(x.why)}</p>
       ${x.items.map(([id, dose]) => { const e = EX[id]; return e ? `<div class="blk-row" data-id="${id}"><button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button><button class="bn txt"><b>${esc(e.n)}</b><span>${esc(dose)}</span></button></div>` : ''; }).join('')}
       <p class="small is-tip">${esc(x.tips)}</p>
+      ${x.ev ? `<p class="small is-ev"><b>The evidence:</b> ${esc(x.ev)}</p>` : ''}
       <button class="btn tealbtn is-go" data-k="${ISSUES.indexOf(x)}">▶ Start guided routine</button>
       <details class="is-flags"><summary>See a PT or doctor if</summary><ul class="small">${x.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>
     </section>`).join('')}
@@ -2331,7 +2363,7 @@ function renderRehab(){
   $$('#rehab .blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
   $$('.rtile').forEach(b => b.onclick = () => { S.rehab.region = b.dataset.r; S.rehab.spot = 'all'; save(); renderRehab(); });
   $$('.spot').forEach(b => b.onclick = () => { S.rehab.spot = b.dataset.s; save(); const y = scrollY; renderRehab(); scrollTo(0, y); });
-  $$('[data-ac]').forEach(b => b.onclick = () => { S.rehab.acute = b.dataset.ac === '1'; save(); const y = scrollY; renderRehab(); scrollTo(0, y); });
+  $$('[data-ac]').forEach(b => b.onclick = () => { S.rehab.acute = b.dataset.ac === 'x' ? null : b.dataset.ac === '1'; save(); const y = scrollY; renderRehab(); scrollTo(0, y); });
   $$('.is-go').forEach(b => b.onclick = () => {
     const x = ISSUES[+b.dataset.k], items = x.items.filter(([id]) => EX[id]);
     playerSheet(items.map(i => i[0]), { label:x.often.replace(/^Often /,''), cls:'teal', dose:items.map(i => i[1]), onDone:() => { S.rehab.history.push({ date:today(), issue:x.title }); save(); confetti(); toast('Nice work. Check how it feels tomorrow.'); } });
