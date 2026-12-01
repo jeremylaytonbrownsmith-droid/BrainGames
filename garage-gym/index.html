@@ -22,6 +22,7 @@ html,body{ margin:0; background:var(--bg); color:var(--text); font:15px/1.45 Int
 body{ min-height:calc(100vh + 1px); min-height:calc(100lvh + 1px); box-sizing:border-box; padding-bottom:calc(84px + env(safe-area-inset-bottom)); background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, transparent 2px 80px); }
 button{ font:inherit; color:inherit; cursor:pointer; }
 a{ color:var(--yellow); }
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 h1,h2,h3,h4{ font-family:Oswald, Impact, 'Arial Narrow', sans-serif; letter-spacing:.02em; margin:0; }
 .wrap{ max-width:560px; margin:0 auto; padding:0 16px; }
 header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
@@ -449,6 +450,12 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
   header.top{ padding:calc(6px + env(safe-area-inset-top)) 0 6px; }
   .wrap{ padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
   .buildbar{ bottom:calc(50px + env(safe-area-inset-bottom)); } #rest{ bottom:calc(58px + env(safe-area-inset-bottom)); }
+  .wrap{ max-width:980px; }
+  header.top{ padding:calc(4px + env(safe-area-inset-top)) 0 4px; } .logo{ width:34px; height:34px; } #brand h1{ font-size:20px; } #brand small{ display:none; } .hdr-btn{ width:36px; height:36px; }
+  .subtabs{ margin-bottom:10px; } .subtabs button{ padding-top:7px; padding-bottom:7px; }
+  .w-top .btn{ height:40px; } .w-head h2, .today-h h2, .hero h2{ font-size:22px; } .prog b{ font-size:30px; }
+  .empty{ padding:10px; } .empty .logo-big .logo{ width:64px; height:64px; }
+  .list{ grid-template-columns:1fr 1fr; } .list > :not(.ex-card){ grid-column:1 / -1; }
   .offx{ display:grid; grid-template-columns:1fr minmax(230px, 34%); grid-template-rows:auto auto 1fr auto auto; column-gap:14px; padding:calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
   .offx .of-cv{ grid-column:1; grid-row:1 / -1; margin:0; border-radius:14px; }
   .offx .fs-top, .offx .of-hud, .offx .of-help, .offx .of-bot, .offx .of-again{ grid-column:2; }
