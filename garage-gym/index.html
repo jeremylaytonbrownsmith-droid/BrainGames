@@ -303,7 +303,16 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .pl-home{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:#2a1414; border:1px solid #5a2323; border-radius:14px; padding:10px 12px; margin:0 0 10px; color:var(--text); } .pl-home small{ display:block; color:#ff9a9a; font-size:12px; font-weight:600; } .pl-home b{ font-size:15px; } .pl-home .chev{ margin-left:auto; font-size:22px; color:var(--muted); }
 .nav button{ position:relative; }
 .nav button.on::before{ content:''; position:absolute; top:0; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:currentColor; }
-.nav button[data-v=home].on{ color:#fff; } .nav button[data-v=workout].on{ color:var(--yellow); } .nav button[data-v=test].on{ color:#ff5050; } .nav button[data-v=rehab].on{ color:#5fd3c8; }
+.nav button[data-v=home].on{ color:#fff; } .nav button[data-v=workout].on{ color:var(--yellow); } .nav button[data-v=test].on{ color:#ff5050; } .nav button[data-v=rehab].on{ color:#5fd3c8; } .nav button[data-v=mom].on{ color:#ff8fc0; }
+.momtop{ position:relative; text-align:center; padding:26px 18px 18px; margin:0 0 14px; border-radius:22px; overflow:hidden; background:radial-gradient(120% 90% at 50% 0%, #4a2140 0%, #2a1626 55%, #1d1a22 100%); border:1px solid #5b2a4c; }
+.mt-badge{ width:58px; height:58px; border-radius:50%; margin:0 auto 8px; display:grid; place-items:center; background:rgba(255,143,192,.16); border:1px solid rgba(255,143,192,.45); color:#ff9cc8; } .mt-badge .ic{ width:30px; height:30px; }
+.mt-k{ font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:#ff9cc8; }
+.momtop h2{ font:700 40px/1.05 Oswald, sans-serif; margin:4px 0 2px; }
+.mt-age{ font-size:15px; color:#f6d3e4; font-weight:600; }
+.mt-note{ font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:16px; color:#ffd2e6; margin:12px 0 14px; }
+.mt-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .mt-stats div{ background:rgba(0,0,0,.22); border-radius:14px; padding:8px 0; display:flex; flex-direction:column; } .mt-stats b{ font:700 22px Oswald, sans-serif; color:#fff; } .mt-stats span{ font-size:11.5px; color:#e7b9cf; }
+.mset summary{ cursor:pointer; font-weight:700; color:#ff9cc8; padding:2px 0 8px; }
+
 /* section sub-tabs: same shape everywhere, colour says where you are */
 .subtabs{ display:flex; gap:4px; background:#16191e; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 14px; position:sticky; top:calc(env(safe-area-inset-top) + 4px); z-index:5; box-shadow:0 6px 16px rgba(0,0,0,.35); }
 .subtabs button{ flex:1; background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; padding:10px 4px; border-radius:10px; white-space:nowrap; }
@@ -431,6 +440,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 <nav class="nav">
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Today</button>
   <button data-v="workout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Train</button>
+  <button data-v="mom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/></svg>Mom</button>
   <button data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Referee</button>
   <button data-v="rehab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/></svg>Recovery</button>
 </nav>
@@ -4368,7 +4378,7 @@ function subTabs(tone, items, active){ return `<div class="subtabs ${tone}">${it
 function bindSubTabs(fn){ $$('.subtabs button').forEach(b => b.onclick = () => { fn(b.dataset.sk); window.scrollTo(0, 0); }); }
 const rerender = () => ({ home:renderHome, workout:renderWorkout, test:renderTest, rehab:renderRehab })[view]?.();
 function go(v){
-  view = v; const nv = v === 'mom' ? 'rehab' : v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
+  view = v; const nv = v; $$('.nav button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
   $$('.screen').forEach(s => { s.hidden = s.id !== v; if (s.id !== v) s.innerHTML = ''; });
   ({ home:renderHome, workout:renderWorkout, log:renderLog, settings:renderSettings, mom:renderMom, test:renderTest, rehab:renderRehab })[v]();
   $$('.hdr-btn').forEach(b => b.classList.toggle('on', b.dataset.v === v));
@@ -4981,15 +4991,26 @@ function renderMom(){
   if (!M.session || M.session.phase !== M.phase) momSession(M.phase);
   const ids = M.session.ids, mins = Math.round(ids.reduce((n,id) => n + (EX[id].time||60), 0)/60);
   const done = M.history.length, last = M.history[M.history.length-1];
-  $('#mom').innerHTML = subTabs('rec', [['inj','Injury'], ['mom','Postpartum']], 'mom') + `
+  const NOTES = ['Every session counts, even five minutes.', 'Rest is part of the plan.', 'Breathe low and slow.', 'Gentle today builds strong later.', 'Listen to your body. It knows.', 'Proud of you for showing up.', 'Small steps, every day.'];
+  const note = NOTES[new Date().getDate() % NOTES.length];
+  const days = M.birth ? Math.floor((new Date(today()+'T12:00') - new Date(M.birth+'T12:00')) / 864e5) : null;
+  const babyAge = days == null || days < 0 ? '' : days < 14 ? `Baby is ${days} day${days === 1 ? '' : 's'} old` : days < 112 ? `Baby is ${Math.floor(days / 7)} weeks old` : `Baby is ${Math.floor(days / 30.4)} months old`;
+  const wkDone = M.history.filter(h => (new Date(today()+'T12:00') - new Date(h.date+'T12:00')) / 864e5 < 7).length;
+  $('#mom').innerHTML = `
+    <section class="momtop">
+      <div class="mt-badge">${ic('stroller')}</div>
+      <div class="mt-k">Mom</div>
+      <h2>${w == null ? 'Welcome' : `Week ${w}`}</h2>
+      ${babyAge ? `<div class="mt-age">${babyAge}</div>` : ''}
+      <p class="mt-note">${note}</p>
+      <div class="mt-stats"><div><b>${done}</b><span>sessions</span></div><div><b>${wkDone}</b><span>this week</span></div><div><b>${M.phase}</b><span>phase</span></div></div>
+    </section>
     <section class="card momhero">
-      <div class="kicker pink">For Mom</div>
-      <h2>Postpartum workouts</h2>
-      <p class="muted">Short, gentle sessions that rebuild from the inside out: breathing, pelvic floor and core first, then strength.</p>
+      <details class="mset" ${M.birth ? '' : 'open'}><summary>Baby's birthday and delivery</summary>
       <div class="two"><label>Baby's birthday<input type="date" id="mBirth" value="${esc(M.birth)}"></label>
         <label>Delivery<select id="mType"><option value="v" ${!M.csection?'selected':''}>Vaginal</option><option value="c" ${M.csection?'selected':''}>C-section</option></select></label></div>
       <div class="mweek">${w == null ? (M.birth ? 'Baby is not here yet. Save this for after.' : 'Add the birthday to track her weeks.') : `<b>Week ${w}</b> postpartum`}</div>
-      <label class="mclear"><input type="checkbox" id="mClear" ${M.cleared?'checked':''}> Her doctor or midwife has cleared her for exercise (usually at the 6-week checkup)</label>
+      <label class="mclear"><input type="checkbox" id="mClear" ${M.cleared?'checked':''}> Her doctor or midwife has cleared her for exercise (usually at the 6-week checkup)</label></details>
       ${M.csection ? '<p class="small mnote">After a C-section: wait for her provider to say go, protect the incision, and avoid lifting anything heavier than the baby until cleared.</p>' : ''}
     </section>
     <div class="mphases">${MOM_PHASES.map(p => `<button class="mph ${M.phase===p.n?'on':''}" data-p="${p.n}"><b>${p.n}. ${p.name}</b><small>${p.weeks}${sug===p.n?' · suggested':''}</small></button>`).join('')}</div>
@@ -5020,7 +5041,6 @@ function renderMom(){
   $$('.mph').forEach(b => b.onclick = () => { M.phase = +b.dataset.p; save(); renderMom(); });
   $('#mShuffle').onclick = () => { momSession(M.phase); renderMom(); };
   $('#mStart').onclick = () => momPlayer(ids);
-  bindSubTabs(k => { if (k === 'inj') go('rehab'); });
 }
 function playerSheet(ids, o){
   let i = 0, left, total, paused = false;
@@ -5086,7 +5106,7 @@ function renderRehab(){
   const spot = R0.spots.includes(S.rehab.spot) ? S.rehab.spot : 'all';
   const list = ISSUES.filter(x => x.r === R0.id && (spot === 'all' || x.spot === spot));
   const acute = S.rehab.acute;
-  $('#rehab').innerHTML = (S.settings.mods.mom ? subTabs('rec', [['inj','Injury'], ['mom','Postpartum']], 'inj') : '') + `
+  $('#rehab').innerHTML = `
     <section class="card rehabhero">
       <div class="kicker teal">Injury & aches</div>
       <h2>What's bugging you?</h2>
@@ -5115,7 +5135,6 @@ function renderRehab(){
       <details class="is-flags"><summary>See a PT or doctor if</summary><ul class="small">${x.flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></details>
     </section>`).join('')}
     <p class="small muted center rdisc">General guidance for common aches, not a diagnosis. Keep pain at 3 out of 10 or less during and the day after. If it is getting worse or not better in 2 to 3 weeks, see a physical therapist or doctor.</p>`;
-  bindSubTabs(k => { if (k === 'mom') go('mom'); });
   Anim.clear();
   $$('#rehab .blk-row').forEach(r => mountFigure($('svg.fig', r), EX[r.dataset.id]));
   $$('#rehab .blk-row .bn').forEach(b => b.onclick = () => openDetail(null, b.closest('.blk-row').dataset.id));
