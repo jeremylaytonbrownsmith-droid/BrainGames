@@ -5403,8 +5403,8 @@ function makePlay(L, off, n, off2){
   // defenders spread across the width; the deepest one is the second-last opponent, the keeper is last
   const lanes = n === 2 ? [-9, 9] : n === 3 ? [-15, 0, 15] : [-20, -7, 7, 20];
   const deep = Math.floor(Math.random() * n);
-  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), ...look() }));
-  P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: rnd(-.3, .3), vy: 0, ...look() };
+  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), face:-1, ...look() }));
+  P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: rnd(-.3, .3), vy: 0, face:-1, ...look() };
   P.rec = { x: xR, y: yD, vx: rnd(-1.2, 1.2), vy: -rs, ...look() };
   P.atts.push(P.rec);
   for (let k = 0; k < n - 2; k++){
@@ -5432,7 +5432,7 @@ function makeVisPlay(L, off, n){
   const C = OFF_LV[L];
   const sh = { x: rnd(-9, 9), y: rnd(19, 25), vx: rnd(-.6, .6), vy: -rnd(1.5, 3), ...look() };
   const corner = (Math.random() < .5 ? -1 : 1) * rnd(1.8, 3.1);
-  const gk = { x: corner * .25 + rnd(-.4, .4), y: rnd(2.5, 3.5), vx: 0, vy: 0, ...look() };
+  const gk = { x: corner * .25 + rnd(-.4, .4), y: rnd(2.5, 3.5), vx: 0, vy: 0, face:-1, ...look() };
   // keeper's line of sight: from keeper to the ball at the shot
   const bx = sh.x + .5, by = sh.y - .5, dx = bx - gk.x, dy = by - gk.y, dl = Math.hypot(dx, dy), ux = dx / dl, uy = dy / dl;
   let A;
@@ -5442,7 +5442,7 @@ function makeVisPlay(L, off, n){
   gk.m = { t0: off ? .45 : .15, t1: .8, vx: (corner - gk.x) * (off ? 1.4 : 2.2), vy: 0 };
   const yD = rnd(9, 13), defs = [], lanes = n === 2 ? [-6, 7] : n === 3 ? [-11, 1, 12] : [-15, -5, 5, 15];
   const deep = Math.floor(Math.random() * lanes.length);
-  lanes.forEach((x, i) => defs.push({ x: x + rnd(-2, 2), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.3, .3), vy: -rnd(0, 1), ...look() }));
+  lanes.forEach((x, i) => defs.push({ x: x + rnd(-2, 2), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.3, .3), vy: -rnd(0, 1), face:-1, ...look() }));
   const atts = [A]; if (n > 2) atts.push({ x: sh.x + (sh.x > 0 ? -1 : 1) * rnd(7, 12), y: yD + rnd(1, 4), vx: rnd(-.5, .5), vy: -rnd(3, 5), ...look() });
   return { L, off, n, kind:'vis', margin: 0, defs, atts, rec: A, gk, passer: sh, yD, target: { x: corner, y: 0 }, before: rnd(1.8, 2.4), los: { x1: gk.x, y1: gk.y, x2: bx, y2: by } };
 }
@@ -5450,8 +5450,10 @@ function makeVisPlay(L, off, n){
    At the second pass the line is the second-last defender or the ball, whichever is nearer the goal line. */
 function addSecondPass(P, C, off){
   const r1 = P.rec, t2 = rnd(1.35, 1.75);
-  const hold = Math.random() < .55; r1.m = { t0: .7, t1: 9, vx: -r1.vx * .6, vy: -r1.vy * (hold ? 1.05 : .7) };   // controls, then holds up or dribbles on              // controls the ball and slows to a dribble
-  P.defs.forEach(d => { d.m = { t0: .25, t1: 9, vx: 0, vy: -d.vy - rnd(4, 6.5) }; });   // defenders turn and recover
+  const hold = Math.random() < .6, endVy = hold ? -rnd(.3, .9) : r1.vy * rnd(.3, .45);
+  r1.m = { t0: .62, t1: 99, ramp: .45, vx: -r1.vx * .6, vy: endVy - r1.vy };   // takes a touch, slows, keeps moving toward goal
+  r1.face = 1;              // controls the ball and slows to a dribble
+  P.defs.forEach(d => { d.m = { t0: .05, t1: 99, ramp: .45, vx: 0, vy: -d.vy - rnd(6, 7.5) }; });   // defenders turn and recover
   const r2 = P.atts[1]; r2.vy = -rnd(C.spd[0] - .5, C.spd[1] - .5); r2.vx = rnd(-1, 1);
   const c1 = at(r1, t2), ball = { x: c1.x + .4, y: c1.y - .5 };
   const dl = P.defs.map(d => leadPart(d, t2)).sort((a, b) => a.y - b.y)[0];
@@ -5476,12 +5478,18 @@ function offSet(L, count = 10){
   return calls.map((off, i) => vis.includes(i) ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3)
     : makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined));
 }
-const at = (p, t) => { let x = p.x + p.vx * t, y = p.y + p.vy * t; if (p.m && t > p.m.t0){ const d = Math.min(t, p.m.t1) - p.m.t0; x += p.m.vx * d; y += p.m.vy * d; } return { x, y }; };
+/* velocity can change once (p.m): from t0 it blends over 'ramp' seconds to v + m.v, so players slow, turn and speed up instead of snapping */
+const mF = (m, t) => { if (!m || t <= m.t0) return 0; const r = m.ramp || 0, tau = Math.min(t, m.t1) - m.t0; return r ? (tau <= r ? tau * tau / (2 * r) : r / 2 + (tau - r)) : tau; };
+const mK = (m, t) => { if (!m || t <= m.t0 || t > m.t1) return 0; return m.ramp ? Math.min(1, (t - m.t0) / m.ramp) : 1; };
+const at = (p, t) => { const f = mF(p.m, t); return { x: p.x + p.vx * t + (p.m ? p.m.vx * f : 0), y: p.y + p.vy * t + (p.m ? p.m.vy * f : 0) }; };
+const vel = (p, t) => { const k = mK(p.m, t); return { vx: p.vx + (p.m ? p.m.vx * k : 0), vy: p.vy + (p.m ? p.m.vy * k : 0) }; };
 function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P.camOff || 0); }
 /* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
-const pdir = p => Math.abs(p.vy) > .3 ? (p.vy <= 0 ? 1 : -1) : (p.vx >= 0 ? 1 : -1);
-const pspd = p => Math.hypot(p.vx, p.vy);
-const phase = (p, t) => (pspd(p) * Math.max(0, t + 3)) / 1.05 * Math.PI + p.x;
+/* facing follows the way he is actually moving; when nearly still he keeps facing the play */
+const pdir = (p, t = 0) => { const v = vel(p, t); return Math.abs(v.vy) > .25 ? (v.vy <= 0 ? 1 : -1) : (p.face || (p.vy <= 0 ? 1 : -1)); };
+const pspd = (p, t = 0) => { const v = vel(p, t); return Math.hypot(v.vx, v.vy); };
+/* stride phase from distance covered, so legs slow down and speed up with the player */
+const phase = (p, t) => { let d = 0; const a = -3, n = 40, h = (t - a) / n; for (let i = 0; i < n; i++) d += pspd(p, a + (i + .5) * h) * h; return d / 1.05 * Math.PI + p.x; };
 function pose(spd, ph, dir){
   const run = spd > .6, amp = run ? Math.min(.75, .2 + spd * .07) : .06, bob = run ? Math.abs(Math.sin(ph)) * .035 : 0, lean = run ? dir * .14 : 0;
   const hip = { x:0, y:.95 + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
@@ -5502,7 +5510,7 @@ function playable(Pz){
 }
 /* nearest-to-goal point of a player at time t: y on the pitch, height, and which part */
 function leadPart(p, t, arms){
-  const Pz = pose(pspd(p), phase(p, t), pdir(p)), q = at(p, t);
+  const Pz = pose(pspd(p, t), phase(p, t), pdir(p, t)), q = at(p, t);
   let best = null;
   const list = arms ? Pz.arms.map(a => ({ ox:a.hd.x, oy:a.hd.y, n:'hand' })) : playable(Pz);
   list.forEach(c => { if (!best || c.ox > best.ox) best = c; });
@@ -5582,7 +5590,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   if (o.lines) offLines(ctx, P, pr);
   if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const all = [];
-  const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : kit, sp: pspd(p), dir: pdir(p) }); };
+  const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : kit, sp: pspd(p, t), dir: pdir(p, t) }); };
   P.defs.forEach(d => add(d, KIT.def)); add(P.gk, KIT.gk);
   P.atts.forEach(a => add(a, KIT.att, a === P.rec)); add(P.passer, KIT.att);
   all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
@@ -5604,12 +5612,12 @@ function drawTop(ctx, w, h, P, t, o, hide){
   if (o.lines) offLines(ctx, P, pr);
   if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const top = (p, kit, isRec) => {
-    const q = at(p, t), s = pr(q.x, q.y), k = isRec && o.lines ? KIT.rec : kit, ang = Math.atan2(p.vy, p.vx), r = .42 * sc;
+    const q = at(p, t), s = pr(q.x, q.y), k = isRec && o.lines ? KIT.rec : kit, v = vel(p, t), ang = Math.hypot(v.vx, v.vy) > .3 ? Math.atan2(v.vy, v.vx) : Math.atan2(p.vy || -1, p.vx), r = .42 * sc;
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x + 2, s.y + 3, r * 1.25, r * .8, ang, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = k.shirt; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.3, r * .75, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
-    const Z = pose(pspd(p), phase(p, t), pdir(p));
+    const Z = pose(pspd(p, t), phase(p, t), pdir(p, t));
     Z.legs.forEach((g, i) => { const b = pr(q.x + (i ? .13 : -.13), q.y - g.toe.x); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(b.x, b.y, .07 * sc, .13 * sc, 0, 0, 7); ctx.fill(); });
     const hp = pr(q.x, q.y - Z.head.x); ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(hp.x, hp.y, r * .55, 0, 7); ctx.fill();
   };
