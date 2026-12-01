@@ -5696,7 +5696,7 @@ function askMode(onSelf){
 const OFF_LV = {
   1:{ name:'Easy',   margin:[1.5,3.0], spd:[3.5,5],   step:.3,  after:2.2, blank:false, sizes:[2,2,2,2,2,3,3,3,3,3] },
   2:{ name:'Medium', margin:[0.6,1.5], spd:[5,7],     step:.5,  after:2.0, blank:false, sizes:[2,2,2,3,3,3,3,3,4,4] },
-  3:{ name:'Hard',   margin:[0.15,0.6],spd:[6.5,8.5], step:.75, after:1.6, blank:true,  sizes:[3,3,3,3,3,3,4,4,4,4], two:true },
+  3:{ name:'Hard',   margin:[0.05,0.4],spd:[7,9.5],   step:.85, after:1.3, blank:true,  sizes:[3,3,3,3,3,4,4,4,4,4], two:true, flat:true, decoy:.7, arLag:true, tie:.3 },
 };
 const OFS = { plays:[], idx:0, res:[], raf:0, t:0, phase:'idle', t0:0, answerAt:0, view:'line' };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -5750,12 +5750,12 @@ function makePlay(L, off, n, off2){
   const C = OFF_LV[L], two = off2 !== undefined, yD = two ? rnd(19, 28) : rnd(11, 26);
   const margin = rnd(C.margin[0], C.margin[1]);
   const xR = rnd(-13, 13), rs = rnd(C.spd[0], C.spd[1]);
-  const step = Math.random() < C.step, dv = step ? rnd(1.5, 3.5) : -rnd(0, 1.5);
+  const step = Math.random() < C.step, dv = step ? (C.flat ? rnd(2.5, 4.5) : rnd(1.5, 3.5)) : -rnd(0, 1.5);
   const P = { L, off, margin, n, defs:[], atts:[] };
   // defenders spread across the width; the deepest one is the second-last opponent, the keeper is last
   const lanes = n === 2 ? [-9, 9] : n === 3 ? [-15, 0, 15] : [-20, -7, 7, 20];
   const deep = Math.floor(Math.random() * n);
-  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + rnd(.5, 3), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), face:-1, ...look() }));
+  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + (C.flat ? rnd(.15, .9) : rnd(.5, 3)), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), face:-1, ...look() }));
   P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: rnd(-.3, .3), vy: 0, face:-1, ...look() };
   P.rec = { x: xR, y: yD, vx: rnd(-1.2, 1.2), vy: -rs, ...look() };
   P.atts.push(P.rec);
@@ -5766,12 +5766,17 @@ function makePlay(L, off, n, off2){
   P.passer = { x: rnd(-12, 12), y: yD + rnd(6, 10), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
   // the line is the second-last defender's part nearest the goal line (head, body or feet)
   const dl = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
-  P.tie = !off && Math.random() < .25;                 // some plays are exactly level, which is onside
+  P.tie = !off && Math.random() < (C.tie || .25);                 // some plays are exactly level, which is onside
   if (P.tie) P.margin = 0;
   const rl = leadPart(P.rec, 0), want = off ? dl.y - P.margin : dl.y + P.margin;
   P.rec.y += want - rl.y;
+  if (P.atts.length > 1 && Math.random() < (C.decoy || .35)){
+    const D = P.atts[1], gap = rnd(.4, 1.6), dpart = leadPart(D, 0);
+    D.vy = -rnd(C.spd[0], C.spd[1]); D.y += (off ? dl.y + gap : dl.y - gap) - dpart.y; D.decoy = off ? 'on' : 'off';
+    P.decoy = D.decoy;
+  }
   P.yD = dl.y; P.dPart = dl; P.aPart = leadPart(P.rec, 0); P.hand = leadPart(P.rec, 0, true);
-  P.camOff = P.yD - Math.min(...P.defs.map(d => d.y));
+  P.camOff = P.yD - Math.min(...P.defs.map(d => d.y)) + (C.arLag && Math.random() < .6 ? rnd(.6, 1.5) : 0);
   const lead = .7; P.target = { x: P.rec.x + P.rec.vx * lead, y: P.rec.y + P.rec.vy * lead };
   if (two) addSecondPass(P, C, off2);
   P.before = rnd(1.8, 2.6);
@@ -6002,8 +6007,8 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, t)), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : 2.7) * TL, cx = w * .58, Hc = CAM.h * TL * 1.9;
-  const hor = lawv ? h * .12 : h * (w > h ? -.36 : -.3) + (h * .72 * 2.7 * TL - f) * Hc / (-camX);
+  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, t)), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * .58, Hc = CAM.h * TL * 1.9;
+  const hor = lawv ? h * .12 : h * (w > h ? .3 : .15) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h * (lawv ? 1 : TL * 1.9) - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
   const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
@@ -6128,7 +6133,7 @@ function offLines(ctx, P, pr, k = 1){
   if (P.kind === 'vis'){ const a = pr(P.los.x1, P.los.y1), b = pr(P.los.x2, P.los.y2); ctx.setLineDash([6, 5]); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]); seg(P.yD, '#5ea0ff', [8, 5]); return; }
   seg(P.yD, '#5ea0ff', [8, 5]); seg(P.aPart.y, '#ffd21a', [3, 4]);
 }
-function secondView(P){ const T = P.two; return { ...P, yD: T.line.y, dPart: T.line, aPart: T.aPart, rec: T.rec, two: null, _t: T.t2 }; }
+function secondView(P){ const T = P.two; return { ...P, yD: T.line.y, dPart: T.line, aPart: T.aPart, rec: T.rec, two: null, decoy: null, _t: T.t2 }; }
 function markParts(ctx, P, pr){
   // circle the parts that decided it
   [[P.dPart, '#5ea0ff'], [P.aPart, '#ffd21a']].forEach(([q, c]) => { const s = pr(q.x, q.y, q.z); ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(6, .28 * s.s), 0, 7); ctx.stroke(); });
@@ -6218,7 +6223,7 @@ function explain(Q, kind, rt, vis, which){
   const m = Q.margin.toFixed(2), ball = Q.dPart && Q.dPart.n === 'ball';
   const verdict = vis ? (Q.off ? 'Offside: blocked the keeper\'s view' : 'Goal stands: not involved') : Q.tie ? 'Level, so onside' : Q.off ? `Offside by ${m} m` : `Onside by ${m} m`;
   const parts = vis ? '' : ball ? `At this pass the ball was nearer the goal line than the second-last defender, so the ball is the line. ${Q.off ? 'He was ahead of the ball.' : 'Level with or behind the ball is onside.'}`
-    : `Attacker's ${Q.aPart.n} vs the defender's ${Q.dPart.n}.` + (!Q.off && Q.hand && Q.hand.y < Q.yD ? ' His hand was past the line, but arms and hands do not count.' : '') + (Q.tie ? ' Level with the second-last defender is onside.' : '');
+    : `Attacker's ${Q.aPart.n} vs the defender's ${Q.dPart.n}.` + (!Q.off && Q.hand && Q.hand.y < Q.yD ? ' His hand was past the line, but arms and hands do not count.' : '') + (Q.tie ? ' Level with the second-last defender is onside.' : '') + (Q.decoy === 'off' && !Q.off ? ' The other runner was in an offside position but did not touch the ball, so he is not penalised. Judge the player who receives it.' : Q.decoy === 'on' && Q.off ? ' The other runner was onside, but the pass went to the one who was off.' : '');
   const why = vis ? (Q.off
       ? 'He was in an offside position and stood in the keeper\'s line of sight to the ball (white line). Clearly obstructing the line of vision is interfering with an opponent.'
       : 'He was in an offside position and close to the keeper, but he did not block his view (white line), challenge him, or try to play the ball. Being near the keeper is not an offence.')
