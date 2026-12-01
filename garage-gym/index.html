@@ -334,6 +334,13 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 #test .lvl button.on{ background:#e0362c; color:#fff; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2bb3a6; color:#042220; }
 .plancard .row{ display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:4px; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
 .plancard .pl-week{ margin-top:14px; }
+.ic{ width:1em; height:1em; vertical-align:-.15em; flex:none; }
+.pill .ic{ width:15px; height:15px; margin-right:2px; } .pill .ic{ color:#ffb02e; } .pill.z2 .ic{ color:#ff4d4d; }
+.tc-ic .ic, .pl-ic .ic{ width:26px; height:26px; } .tcard.yellow .tc-ic{ color:var(--yellow); } .tcard.red .tc-ic{ color:#ff5a5a; } .tcard.teal .tc-ic{ color:#5fd3c8; } .tcard.pink .tc-ic{ color:#ff8fc0; }
+.pl-today .pl-ic{ color:#ff5a5a; } .pl-week i .ic{ width:18px; height:18px; color:#ff8a8a; } .pl-home .pl-ic{ color:#ff5a5a; }
+.fs-snd .ic{ width:24px; height:24px; } .grp-ic .ic{ width:22px; height:22px; }
+.of-b .ic{ width:22px; height:22px; vertical-align:-.2em; margin-right:4px; }
+.btn .ic{ width:18px; height:18px; vertical-align:-.2em; margin-right:4px; }
 .nav{ position:fixed; left:0; right:0; bottom:0; z-index:7; background:rgba(20,22,26,.96); backdrop-filter:blur(8px); border-top:1px solid var(--line); display:flex; justify-content:center; padding-bottom:env(safe-area-inset-bottom); }
 .nav button{ flex:1; max-width:140px; background:none; border:0; padding:10px 0 12px; color:var(--muted); font-size:11.5px; font-weight:600; display:flex; flex-direction:column; align-items:center; gap:2px; }
 .nav button svg{ width:24px; height:24px; } .nav button.on{ color:var(--yellow); }
@@ -2733,6 +2740,28 @@ var qrcode = function() {
     return qrcode;
 }));
 
+/* One line-icon set for the whole app (24 x 24, drawn with the current text colour) instead of emoji */
+const ICONS = {
+  timer:    '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>',
+  intervals:'<path d="M3 17h3V9h4v8h3V5h4v12h4"/>',
+  bolt:     '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  heart:    '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+  dumbbell: '<path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>',
+  moon:     '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  finish:   '<path d="M5 21V4"/><path d="M5 4h14v9H5"/><path d="M5 8.5h14M9.5 4v9M14 4v9"/>',
+  base:     '<rect x="3" y="14" width="8" height="6" rx="1"/><rect x="13" y="14" width="8" height="6" rx="1"/><rect x="8" y="7" width="8" height="6" rx="1"/>',
+  check:    '<path d="M4.5 12.5l5 5 10-11"/>',
+  flag:     '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+  stroller: '<path d="M4 11h11a5 5 0 0 1-5 5H8a4 4 0 0 1-4-4z"/><path d="M15 11V6a3 3 0 0 0-3-3"/><path d="M15 6h4l-2 5"/><circle cx="7" cy="19.5" r="1.5"/><circle cx="14" cy="19.5" r="1.5"/>',
+  plus:     '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M12 10.5v6M9 13.5h6"/>',
+  flame:    '<path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.2 2.4-5 3.4-7.4.5 1.6 1.4 2.4 2.4 2.8C11.6 7 13 4.6 15.4 3c-.4 3 1.4 4.8 2.4 6.8.6 1.2.2 2.6.2 3.6 0 4-2.6 7.6-6 7.6z"/>',
+  sound:    '<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute:     '<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
+  expand:   '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+};
+const ic = (name, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+const sndIc = () => ic(soundOn() ? 'sound' : 'mute');
+
 /* Garage Gym exercise library.
    Poses: hip:[x,y] position, t = torso lean (0 upright, + forward),
    limb angles in degrees from straight down (+ toward the front / right).
@@ -4391,17 +4420,17 @@ function renderHome(){
   $('#home').innerHTML = `
     ${groupBanner()}
     <div class="today-h"><div><div class="kicker">${d.toLocaleDateString('default', { weekday:'long', month:'long', day:'numeric' })}</div><h2>${greet}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</h2></div></div>
-    <div class="pills"><span class="pill">🔥 ${s} day streak</span><span class="pill z2">♥ Zone 2: ${z2Text()}</span></div>
+    <div class="pills"><span class="pill">${ic('flame')} ${s} day streak</span><span class="pill z2">${ic('heart')} Zone 2: ${z2Text()}</span></div>
     <div class="wk7">${days.map(x => `<div><span>${x.x.toLocaleDateString('default', { weekday:'narrow' })}</span><i class="${x.gym ? 'g' : ''}"></i><i class="${x.ref ? 'r' : ''}"></i><i class="${x.rec ? 't' : ''}"></i></div>`).join('')}</div>
     <div class="wk7-key"><span><i class="g"></i>Train</span>${m.test ? '<span><i class="r"></i>Referee</span>' : ''}<span><i class="t"></i>Recovery</span></div>
 
     <div class="kicker sec-k">Today</div>
     ${pd ? `<button class="tcard red ${pdone ? 'done' : ''}" id="tdPlan"><span class="tc-ic">${PLAN_IC[pd.k]}</span><div><small>Test plan · week ${planInfo().wk} of 8</small><b>${pdone ? '✓ ' : ''}${pd.title}</b><em>${pd.what}</em></div><span class="chev">›</span></button>` : ''}
-    <button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">🏋</span><div><small>Train</small>
+    <button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">${ic('dumbbell')}</span><div><small>Train</small>
       ${w ? `<b>${esc(w.focus)}</b><em>${wDone} of ${w.items.length} exercises done · about ${estMin(w)} min</em>` : `<b>Pick my workout</b><em>One tap builds a ${S.settings.target} minute session for your level and equipment.</em>`}</div><span class="chev">›</span></button>
-    ${m.test ? `<button class="tcard red" id="tdOff"><span class="tc-ic">🚩</span><div><small>Referee · offside trainer</small><b>10 quick plays</b><em>${off ? `Last set: ${off.ok} of ${off.n} at ${OFF_LV[off.level].name}` : 'Sideline view, real Law 11 situations.'}</em></div><span class="chev">›</span></button>` : ''}
-    ${m.mom ? `<button class="tcard pink" id="tdMom"><span class="tc-ic">🤱</span><div><small>Mom · postpartum</small><b>Today's gentle session</b><em>Breathing, pelvic floor and core, short walks.</em></div><span class="chev">›</span></button>` : ''}
-    <button class="tcard teal" id="tdRec"><span class="tc-ic">✚</span><div><small>Recovery</small><b>Something sore?</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
+    ${m.test ? `<button class="tcard red" id="tdOff"><span class="tc-ic">${ic('flag')}</span><div><small>Referee · offside trainer</small><b>10 quick plays</b><em>${off ? `Last set: ${off.ok} of ${off.n} at ${OFF_LV[off.level].name}` : 'Sideline view, real Law 11 situations.'}</em></div><span class="chev">›</span></button>` : ''}
+    ${m.mom ? `<button class="tcard pink" id="tdMom"><span class="tc-ic">${ic('stroller')}</span><div><small>Mom · postpartum</small><b>Today's gentle session</b><em>Breathing, pelvic floor and core, short walks.</em></div><span class="chev">›</span></button>` : ''}
+    <button class="tcard teal" id="tdRec"><span class="tc-ic">${ic('plus')}</span><div><small>Recovery</small><b>Something sore?</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
   $('#tdWork').onclick = () => { if (S.current){ S.trainTab = 'w'; go('workout'); } else startWorkout(pickForMe(+S.settings.pickCount)); };
   if ($('#tdPlan')) $('#tdPlan').onclick = () => { S.testTab = 'plan'; save(); go('test'); };
   if ($('#tdOff')) $('#tdOff').onclick = () => { S.testTab = 'off'; save(); go('test'); openOffside(); };
@@ -4697,7 +4726,7 @@ function testCard(){
       <div class="t-clock"><div class="t-ph" id="tPh">READY</div><div class="t-t" id="tT">${fmt(0)}</div><div class="t-rep" id="tRep">Rep 0 of ${T.reps}</div></div></div>
     <div class="bar"><i id="tBar" style="width:0%"></i></div>
     <div class="row"><button class="btn" id="tReset">Reset</button><button class="btn primary grow" id="tGo">${st.running ? 'Pause' : (st.elapsed ? 'Resume' : 'Start test')}</button></div>
-    <button class="btn fullbtn" id="tFull">⛶ Open full screen timer</button>
+    <button class="btn fullbtn" id="tFull">${ic('expand')} Open full screen timer</button>
     <p class="small muted">Total ${fmt(m.totalSec)}. ${helpText()}</p>
     <details class="math"><summary>How the numbers are worked out</summary>
       <p class="small">Run: 75 m ÷ ${T.run} s = ${m.runMs.toFixed(2)} m/s. Times 3.6 = ${m.runKmh.toFixed(1)} km/h. Divide by 1.609 = ${m.runMph.toFixed(2)} mph.</p>
@@ -4877,7 +4906,7 @@ function openTimer(mode){
     <div class="fs-top">
       <button class="fs-x" id="fsClose" aria-label="Close timer">✕</button>
       <div class="fs-title">FIFA Interval Test<small>${st.mode==='tread'?'Treadmill':st.mode==='bike'?'Bike':'Track'} · ${T.run}s run / ${T.walk}s walk</small></div>
-      <button class="fs-snd ${soundOn()?'on':''}" id="fsSnd" aria-label="Sound on or off">${soundOn() ? '🔊' : '🔇'}</button>
+      <button class="fs-snd ${soundOn()?'on':''}" id="fsSnd" aria-label="Sound on or off">${sndIc()}</button>
     </div>
     <div class="fs-mid">
       <div class="fs-ph" id="fsPh">READY</div>
@@ -4904,7 +4933,7 @@ function openTimer(mode){
   $('#fsClose').onclick = closeTimer;
   $('#fsGo').onclick = toggleTest;
   $('#fsReset').onclick = () => confirmBox('Reset the test timer to the start?', () => { resetTest(); });
-  $('#fsSnd').onclick = () => { T.sound = !soundOn(); save(); $('#fsSnd').textContent = soundOn() ? '🔊' : '🔇'; $('#fsSnd').classList.toggle('on', soundOn()); if (soundOn()) { audioUnlock(); cueBeep(1); } };
+  $('#fsSnd').onclick = () => { T.sound = !soundOn(); save(); $('#fsSnd').innerHTML = sndIc(); $('#fsSnd').classList.toggle('on', soundOn()); if (soundOn()) { audioUnlock(); cueBeep(1); } };
   $('#fsVoice').onchange = e => { T.voice = e.target.checked; save(); };
   $('#fsTone').onchange = e => { T.tone = e.target.value; save(); audioUnlock(); whistle(1); $('#fsHelp').textContent = helpText(); };
   $$('[data-fm]').forEach(b => b.onclick = () => { if (st.running) return; st.mode = b.dataset.fm; T.mode = st.mode; save(); openTimer(); });
@@ -5035,7 +5064,7 @@ function renderTest(){
       <div class="kicker red">Referee fitness</div>
       <h2>FIFA Interval Test</h2>
       <p class="muted">${T.reps} reps of 75 m in ${T.run} s and 25 m in ${T.walk} s. That's ${Math.ceil(T.reps/4)} laps and ${fmt(m.totalSec)} of work.</p>
-      <button class="btn redbtn" id="openTimer">⛶ Open test timer</button>
+      <button class="btn redbtn" id="openTimer">${ic('expand')} Open test timer</button>
       ${best ? `<div class="tbest">Best full test: <b>${best} of 40</b> reps</div>` : ''}
     </section>
     ${testCard()}
@@ -5466,7 +5495,7 @@ function coachDraw(full){
     el.innerHTML = `
       <div class="fs-top"><button class="fs-x" id="coX" aria-label="Close trainer">✕</button>
         <div class="fs-title">TRAINER<small id="coStep"></small></div>
-        <button class="fs-snd ${soundOn() ? 'on' : ''}" id="coVoice" aria-label="Beeps on or off">${soundOn() ? '🔊' : '🔇'}</button></div>
+        <button class="fs-snd ${soundOn() ? 'on' : ''}" id="coVoice" aria-label="Beeps on or off">${sndIc()}</button></div>
       <div class="co-bar"><i id="coBar"></i></div>
       <div class="co-mid">
         <div class="fs-ph co-ph">${ph[0]}</div>
@@ -5484,7 +5513,7 @@ function coachDraw(full){
       </div>`;
     mountFigure($('#coFig'), showEx);
     $('#coX').onclick = () => { CO.paused = true; confirmBox('Leave the trainer? Your checked sets are saved.', closeCoach, () => { CO.paused = false; CO.last = Date.now(); }); };
-    $('#coVoice').onclick = () => { S.settings.test.sound = !soundOn(); save(); const on = soundOn(); $('#coVoice').textContent = on ? '🔊' : '🔇'; $('#coVoice').classList.toggle('on', on); if (on){ audioUnlock(); cueBeep(1); } };
+    $('#coVoice').onclick = () => { S.settings.test.sound = !soundOn(); save(); const on = soundOn(); $('#coVoice').innerHTML = sndIc(); $('#coVoice').classList.toggle('on', on); if (on){ audioUnlock(); cueBeep(1); } };
     $('#coPause').onclick = () => { CO.paused = !CO.paused; CO.last = Date.now(); $('#coPause').textContent = CO.paused ? '▶' : '❚❚'; el.classList.toggle('paused', CO.paused); if (CO.paused) coachSay('Paused.'); };
     $('#coBack').onclick = coachBack;
     $('#coNext').onclick = () => coachNext(false);
@@ -5919,12 +5948,12 @@ function openOffside(){
   el.innerHTML = `
     <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
       <div class="fs-title">OFFSIDE TRAINER<small id="ofN"></small></div>
-      <button class="fs-snd ${soundOn()?'on':''}" id="ofSnd" aria-label="Sound">${soundOn()?'🔊':'🔇'}</button></div>
+      <button class="fs-snd ${soundOn()?'on':''}" id="ofSnd" aria-label="Sound">${sndIc()}</button></div>
     <div class="of-cv"><canvas id="ofC"></canvas><div class="of-msg" id="ofMsg"></div></div>
     <p class="of-help" id="ofHelp">Judge the receiver's position at the moment of the pass.</p>
     <div class="of-bot" id="ofBot"></div>`;
   $('#ofX').onclick = closeOffside;
-  $('#ofSnd').onclick = () => { S.settings.test.sound = !soundOn(); save(); $('#ofSnd').textContent = soundOn()?'🔊':'🔇'; $('#ofSnd').classList.toggle('on', soundOn()); };
+  $('#ofSnd').onclick = () => { S.settings.test.sound = !soundOn(); save(); $('#ofSnd').innerHTML = sndIc(); $('#ofSnd').classList.toggle('on', soundOn()); };
   const cv = $('#ofC'), box = cv.parentElement, dpr = Math.min(3, window.devicePixelRatio || 1);
   const sz = () => { const r = box.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; cv._dpr = dpr; };
   sz(); OFS.resize = sz;
@@ -5938,7 +5967,7 @@ function playOne(){
   $('#ofMsg').className = 'of-msg'; $('#ofMsg').innerHTML = '';
   $('#ofHelp').textContent = P.help ? P.help : vis ? 'A shot is coming. Is there an offside offence, or does the goal stand?'
     : two ? 'Two passes on this play. Judge each one as if play went on.' : 'Watch the pass. Where was the receiver when the ball was played?';
-  const btns = k => `<button class="of-b flag" id="ofFlag" disabled>🚩 Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? (P.onLabel || 'Goal stands') : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
+  const btns = k => `<button class="of-b flag" id="ofFlag" disabled>${ic('flag')} Offside${two ? `<small>Pass ${k}</small>` : ''}</button><button class="of-b on" id="ofOn" disabled>${vis ? (P.onLabel || 'Goal stands') : two ? `Onside<small>Pass ${k}</small>` : 'Play on'}</button>`;
   $('#ofBot').innerHTML = btns(1);
   const calls = [], times = [Infinity, Infinity]; let stopped = false;
   const enable = () => { const k = calls.length; const ready = times[k] < Infinity; $('#ofFlag').disabled = !ready; $('#ofOn').disabled = !ready; };
@@ -6101,7 +6130,7 @@ function planDay(when = new Date()){
     default: return S_('rest', 'Rest', 'Full rest. Walk, stretch, sleep.');
   }
 }
-const PLAN_IC = { reps:'⏱', long:'🔥', speed:'⚡', z2:'♥', gym:'🏋', rest:'😴', test:'🏁', base:'🧱', done:'✓' };
+const PLAN_IC = new Proxy({ reps:'timer', long:'intervals', speed:'bolt', z2:'heart', gym:'dumbbell', rest:'moon', test:'finish', base:'base', done:'check' }, { get:(o, k) => ic(o[k] || 'check') });
 
 function planSection(){
   const I = planInfo();
@@ -6257,7 +6286,7 @@ function applyMods(){
 }
 function groupBanner(){
   if (!S.group) return '';
-  return `<div class="grp"><span class="grp-ic">⚑</span><div><b>Recommended by ${esc(S.group.name)}</b><small>Free app for referees. Your data stays on your phone.</small></div></div>`;
+  return `<div class="grp"><span class="grp-ic">${ic('flag')}</span><div><b>Recommended by ${esc(S.group.name)}</b><small>Free app for referees. Your data stays on your phone.</small></div></div>`;
 }
 
 /* ---- first-open setup ---- */
