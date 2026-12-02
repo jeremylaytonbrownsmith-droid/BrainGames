@@ -298,6 +298,10 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .of-up > div{ display:flex; flex-direction:column; } .of-up{ display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:10px 14px; border-radius:14px; background:linear-gradient(90deg,rgba(255,210,26,.18),rgba(255,138,58,.08)); animation:ofup .6s ease-out; text-align:left; } .of-up b{ font:700 26px Oswald, sans-serif !important; color:#ffd21a; text-transform:uppercase; }
 @keyframes ofup{ 0%{ transform:scale(.7); opacity:0; } 60%{ transform:scale(1.06); opacity:1; } 100%{ transform:scale(1); } }
 .rbadge{ flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.of-wipe{ position:absolute; inset:0; pointer-events:none; z-index:4; overflow:hidden; }
+.of-wipe::before{ content:''; position:absolute; top:-10%; bottom:-10%; left:-60%; width:55%; background:linear-gradient(90deg, transparent, rgba(255,210,26,.95) 30%, #ffd21a 50%, rgba(255,210,26,.95) 70%, transparent); transform:skewX(-18deg); animation:wipe .7s cubic-bezier(.6,0,.3,1) forwards; }
+.of-wipe span{ position:absolute; right:12px; top:12px; font:700 15px Oswald, sans-serif; letter-spacing:.18em; color:#111; background:#ffd21a; padding:3px 10px; border-radius:4px; opacity:0; animation:wipet 1.3s ease forwards; }
+@keyframes wipe{ to{ left:120%; } } @keyframes wipet{ 0%,30%{ opacity:0; } 40%,85%{ opacity:1; } 100%{ opacity:0; } }
 .of-help{ font-size:14px; text-align:center; opacity:.9; margin:0 0 10px; min-height:2.6em; }
 .of-key{ display:inline-flex; gap:10px; align-items:center; font-size:12px; opacity:.85; margin-top:4px; } .of-key i{ display:inline-block; width:16px; height:3px; border-radius:2px; } .of-key .k1{ background:#5ea0ff; } .of-key .k2{ background:#ffd21a; } .of-key .k3{ background:#fff; }
 .of-bot{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
@@ -4143,7 +4147,10 @@ class Figure {
       p.ka1 = -1; p.ka2 = -1;
     } else {
       if (this.K){ const n = this.K.length, x = phase*n, i = Math.floor(x) % n, t = x - Math.floor(x); p = lerpPose(this.K[i], this.K[(i+1)%n], 0.5-0.5*Math.cos(t*Math.PI)); }
-      else { const k = 0.5 - 0.5*Math.cos(phase*2*Math.PI); p = lerpPose(this.A, this.B, k); }
+      else {
+        // rep tempo: short pause at each end, smooth acceleration in between
+        const e = u => u*u*u*(u*(u*6-15)+10), k = ex.hold ? 0.5 - 0.5*Math.cos(phase*2*Math.PI) : phase < .08 ? 0 : phase < .5 ? e((phase-.08)/.42) : phase < .6 ? 1 : e(1-(phase-.6)/.4);
+        p = lerpPose(this.A, this.B, k); }
       if (ex.spin && this.front){ const a = phase*2*Math.PI, sy = p.hip[1]-50+4; p.ha1 = [100-12.5-47+7*Math.cos(a), sy+7*Math.sin(a)]; p.ha2 = [100+12.5+47-7*Math.cos(a), sy+7*Math.sin(a)]; }
       else if (ex.spin){ const a = phase*360; p.ua1 = p.fa1 = p.ua2 = p.fa2 = a; }
     }
@@ -5756,7 +5763,7 @@ const SKIN = ['#f1c7a5','#e0ac85','#c68863','#a0663f','#7a4a2a','#5b3620'];
 const HAIR = ['#1b1410','#2b1d14','#4a3020','#6b4a2a','#151515'];
 const BOOTS = ['#111318','#111318','#f2f2f2','#ff4fa3','#29d3ff','#ffb000','#7cf04f'];
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
-const look = () => ({ skin:pickOf(SKIN), hair:pickOf(HAIR), num:2 + Math.floor(Math.random()*20), hs:Math.floor(Math.random() * 4), boot:pickOf(BOOTS) });
+const look = () => ({ skin:pickOf(SKIN), hair:pickOf(HAIR), num:2 + Math.floor(Math.random()*20), hs:Math.floor(Math.random() * 4), boot:pickOf(BOOTS), ls: Math.random() < .22 });
 /* n = players per side (2 = 2 attackers v 2 defenders + keeper). The passer counts as an attacker. */
 function makePlay(L, off, n, off2){
   const C = OFF_LV[L], two = off2 !== undefined, yD = two ? rnd(19, 28) : rnd(11, 26);
@@ -5933,7 +5940,7 @@ function offSet(L, count = 10){
   const set = calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
     : keep.includes(i) ? makeKeeperPlay(L, off, Math.max(3, OFF_LV[L].sizes[i] || 3))
     : makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined));
-  set.forEach(P => { P.venue = pickVenue(L); });
+  set.forEach(P => { P.venue = pickVenue(L); const r = Math.random(); P.wx = r < .18 ? 'rain' : r < .36 && P.venue !== 'night' && P.venue !== 'half' ? 'dusk' : 'clear'; });
   return set;
 }
 /* velocity can change once (p.m): from t0 it blends over 'ramp' seconds to v + m.v, so players slow, turn and speed up instead of snapping */
@@ -6028,7 +6035,7 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
   const arm = (k, shade) => {
     const a = Z.arms[k], el = P(a.el), hd = P(a.hd), m = lerp(sh, el, .5);
     T(sh, m, .15, .125, shade(kit.shirt));                         // sleeve
-    if (!small){ T(m, el, .095, .085, shade(pl.skin)); T(el, hd, .085, .065, shade(pl.skin)); ctx.fillStyle = shade(pl.skin); ctx.beginPath(); ctx.arc(hd.x, hd.y, .045 * s, 0, 7); ctx.fill();
+    if (!small){ const sleeve = pl.ls || kit === KIT.gk; T(m, el, .1, .09, shade(sleeve ? kit.shirt : pl.skin)); T(el, hd, .088, .068, shade(sleeve ? kit.shirt2 : pl.skin)); ctx.fillStyle = shade(kit === KIT.gk ? '#f2f2f2' : pl.skin); ctx.beginPath(); ctx.arc(hd.x, hd.y, (kit === KIT.gk ? .075 : .045) * s, 0, 7); ctx.fill(); if (kit === KIT.gk){ ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = Math.max(.8, .02 * s); ctx.stroke(); }
       ctx.strokeStyle = shade(kit.trim || '#fff'); ctx.lineWidth = Math.max(.8, .025 * s); const v = { x: el.x - sh.x, y: el.y - sh.y }, l = Math.hypot(v.x, v.y) || 1; ctx.beginPath(); ctx.moveTo(m.x - v.y / l * .06 * s, m.y + v.x / l * .06 * s); ctx.lineTo(m.x + v.y / l * .06 * s, m.y - v.x / l * .06 * s); ctx.stroke(); }
     else T(m, hd, .09, .07, shade(pl.skin));
   };
@@ -6179,6 +6186,14 @@ function drawLine(ctx, w, h, P, t, o, hide){
     x = seg(x, 30, '#1b2130', '1 - 0', '#fff');
     x = seg(x, 34, 'rgba(240,242,246,.95)', 'BLU', '#111'); ctx.fillStyle = KIT.def.shirt; ctx.fillRect(x, y0, 4, hgt); x += 4;
     seg(x, 40, '#0d1017', `${min}:${String(sec).padStart(2, '0')}`, '#fff'); ctx.restore(); }
+  if (P.wx === 'dusk'){ const dg = ctx.createLinearGradient(0, 0, 0, h); dg.addColorStop(0, 'rgba(255,120,50,.28)'); dg.addColorStop(.5, 'rgba(255,150,80,.12)'); dg.addColorStop(1, 'rgba(60,30,80,.18)'); ctx.fillStyle = dg; ctx.fillRect(0, 0, w, h); }
+  if (P.wx === 'rain'){
+    ctx.fillStyle = 'rgba(30,40,60,.18)'; ctx.fillRect(0, 0, w, h);
+    const tt = (performance.now() / 1000), n = Math.round(w * h / 2600); ctx.strokeStyle = 'rgba(210,225,255,.35)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < n; i++){ const sx0 = (i * 97.13) % w, sp = 520 + (i % 7) * 60, yy = ((i * 61.7 + tt * sp) % (h + 40)) - 20, xx = (sx0 + yy * .18) % w; ctx.moveTo(xx, yy); ctx.lineTo(xx - 3, yy - 14); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(220,235,255,.35)'; all.forEach(z => { if (z.sp < 2) return; const q = pr(z.q.x, z.q.y), ph0 = (tt * 3 + z.q.y) % 1; ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, (2 + ph0 * 6) * q.s * .05, (1 + ph0 * 2) * q.s * .03, 0, 0, 7); ctx.globalAlpha = 1 - ph0; ctx.stroke(); ctx.globalAlpha = 1; });
+  }
   { const vg = ctx.createRadialGradient(w / 2, h * .55, Math.min(w, h) * .35, w / 2, h * .55, Math.max(w, h) * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, night ? 'rgba(0,0,0,.38)' : 'rgba(0,0,0,.18)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h); }
   if (o.lines && P.kind !== 'vis' && P.dPart && P.aPart) zoomInset(ctx, w, h, P, pr);
 }
@@ -6237,6 +6252,7 @@ function drawTop(ctx, w, h, P, t, o, hide){
   P.atts.forEach(a => top(a, KIT.att, a === P.rec)); top(P.passer, KIT.att);
   offBall(ctx, P, t, pr, false);
 }
+function loftZ(Q, dist, k){ if (Q._loft == null) Q._loft = dist > 14 && Math.random() < .55 ? Math.min(4.5, dist * .14) : 0; return Q._loft * 4 * k * (1 - k); }
 function ballAt(P, t){
   let b;
   if (P.throwIn){ const T = P.passer, A1 = P.bk[1], k = Math.max(0, Math.min(1, t / .9));
@@ -6246,16 +6262,16 @@ function ballAt(P, t){
   if (t < 0) { const p = at(P.passer, t); b = { x: p.x + .5, y: p.y - .5 }; }
   else if (P.bk){ const K = P.bk; let j = 0; while (j < K.length - 2 && t > K[j + 1].t) j++; const a = K[j], c = K[j + 1], k = Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))); b = { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k }; }
   else if (P.kind === 'vis'){ const p0 = { x: P.los.x2, y: P.los.y2 }, k = Math.min(1, t / .8); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; if (k >= 1){ const n = Math.min(1, (t - .8) / .3); b = { x: P.target.x, y: -1.6 * n }; } }
-  else if (P.two && t >= P.two.t2){ const T = P.two, k = Math.min(1, (t - T.t2) / .6), e = 1 - Math.pow(1 - k, 1.6); b = { x: T.ball.x + (T.target.x - T.ball.x) * e, y: T.ball.y + (T.target.y - T.ball.y) * e }; if (k >= 1){ const r = at(T.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
-  else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); const e = 1 - Math.pow(1 - k, 1.6); b = { x: p0.x + (P.target.x - p0.x) * e, y: p0.y + (P.target.y - p0.y) * e }; if (k >= 1){ const r = at(P.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
+  else if (P.two && t >= P.two.t2){ const T = P.two, k = Math.min(1, (t - T.t2) / .6), e = 1 - Math.pow(1 - k, 1.6); b = { x: T.ball.x + (T.target.x - T.ball.x) * e, y: T.ball.y + (T.target.y - T.ball.y) * e, z: loftZ(T, Math.hypot(T.target.x - T.ball.x, T.target.y - T.ball.y), k) }; if (k >= 1){ const r = at(T.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
+  else { const p0 = at(P.passer, 0), k = Math.min(1, t / .7); const e = 1 - Math.pow(1 - k, 1.6); b = { x: p0.x + (P.target.x - p0.x) * e, y: p0.y + (P.target.y - p0.y) * e, z: loftZ(P, Math.hypot(P.target.x - p0.x, P.target.y - p0.y), k) }; if (k >= 1){ const r = at(P.rec, t); b = { x: r.x + .4, y: r.y - .5 }; } }
   return b;
 }
 function offBall(ctx, P, t, pr, persp){
   const b = ballAt(P, t);
-  if (t > 0) for (let k = 5; k >= 1; k--){ const q = ballAt(P, t - k * .03); if (Math.hypot(q.x - b.x, q.y - b.y) < .25 * k) continue; const g = pr(q.x, q.y), rr = Math.max(1.6, .11 * g.s * (persp ? 1 : 2.2)); ctx.fillStyle = `rgba(255,255,255,${.22 - k * .035})`; ctx.beginPath(); ctx.arc(g.x, g.y - (persp ? rr : 0), rr, 0, 7); ctx.fill(); }
+  if (t > 0) for (let k = 5; k >= 1; k--){ const q = ballAt(P, t - k * .03); if (Math.hypot(q.x - b.x, q.y - b.y) < .25 * k) continue; const g = pr(q.x, q.y), rr = Math.max(1.6, .11 * g.s * (persp ? 1 : 2.2)); ctx.fillStyle = `rgba(255,255,255,${.22 - k * .035})`; ctx.beginPath(); ctx.arc(g.x, g.y - (persp ? rr + (q.z || 0) * g.s : 0), rr * (persp ? 1 : 1 + (q.z || 0) * .12), 0, 7); ctx.fill(); }
   const s = pr(b.x, b.y), r = Math.max(2.2, .13 * s.s * (persp ? 1 : 2.2));
   ctx.fillStyle = `rgba(0,0,0,${.3 - Math.min(.2, (b.z || 0) * .06)})`; ctx.beginPath(); ctx.ellipse(s.x, s.y + (persp ? 0 : 2), r, r * .45, 0, 0, 7); ctx.fill();
-  const cy = s.y - (persp ? r : 0) - (b.z || 0) * (persp ? s.s : 0);
+  const cy = s.y - (persp ? r : (b.z || 0) * .35 * s.s) - (b.z || 0) * (persp ? s.s : 0);
   const bg = ctx.createRadialGradient(s.x - r * .35, cy - r * .4, r * .1, s.x, cy, r); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.7, '#e9edf2'); bg.addColorStop(1, '#9aa3ad');
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = .8; ctx.stroke();
   { ctx.save(); ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.clip(); const roll = (b.y + b.x * .3) / .11; ctx.fillStyle = '#1d2026';
@@ -6391,7 +6407,11 @@ function feedback(P, res){
   $('#ofNext').onclick = () => { if (last) offSummary(); else { OFS.idx++; playOne(); } };
   show(res.findIndex(r => !r.ok) >= 0 ? res.findIndex(r => !r.ok) : 0);
 }
+function replayWipe(){
+  const box = $('#ofC').parentElement, d = document.createElement('div'); d.className = 'of-wipe'; d.innerHTML = '<span>REPLAY</span>'; box.appendChild(d); setTimeout(() => d.remove(), 1300);
+}
 function replay(P){
+  replayWipe();
   // slow motion through the pass and what happened next, then freezes on the pass with the lines drawn
   cancelAnimationFrame(OFS.raf); const cv = $('#ofC'), start = performance.now(), from = -1.2, to = P.stop ? P.stop - .2 : P.kind === 'vis' ? 1.3 : P.two ? P.two.t2 + 1 : 1.0, pv = OFS.view;
   const loop = now => { const t = from + (now - start) / 1000 * .4; if (t >= to){ offDraw(cv, P, 0, { view:pv, lines:true, camY:P.yD }); return; } offDraw(cv, P, t, { view:pv, camY: P.two && t > P.two.t2 - .3 ? P.two.line.y : P.yD, lines: false }); OFS.raf = requestAnimationFrame(loop); };
