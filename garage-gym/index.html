@@ -378,8 +378,11 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 /* Test plan card spacing */
 .plancard .row .btn{ white-space:nowrap; width:100%; }
 #test .lvl button.on{ background:#2b313b; color:#ff6a5f; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2b313b; color:#5fd3c8; }
-.plancard .row{ display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:4px; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
-.plancard .pl-week{ margin-top:14px; }
+.plancard .row, .plancard .row.wrap{ display:grid; width:100%; max-width:none; padding:0; margin-left:0; margin-right:0; box-sizing:border-box; justify-content:stretch; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; } .plancard .row .btn{ height:52px; font-size:16px; padding:0 10px; display:flex; align-items:center; justify-content:center; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
+.plancard .pl-week{ margin-top:14px; } .pl-d{ cursor:pointer; } .pl-d:active{ background:#252a32 !important; } .pl-today{ cursor:pointer; }
+.pl-all{ width:100%; margin:4px 0 10px; }
+.pl-phases{ display:grid; gap:8px; margin:10px 0 14px; } .pl-phases div{ display:grid; gap:2px; padding:10px 12px; border-left:3px solid #ff5a5a; background:rgba(255,255,255,.03); border-radius:0 10px 10px 0; } .pl-phases span{ font-size:13px; color:var(--muted); }
+.pl-weeks{ display:grid; gap:0; max-height:46vh; overflow:auto; margin-bottom:12px; } .pl-weeks > div{ padding:9px 2px; border-top:1px solid rgba(255,255,255,.07); } .pl-weeks .pw-h{ display:flex; justify-content:space-between; gap:8px; } .pl-weeks .pw-h span{ font-size:12.5px; color:var(--muted); } .pl-weeks p{ margin:3px 0 0; font-size:13px; color:var(--text); } .pl-weeks .easy .pw-h span{ color:#5fd3c8; }
 .ic{ width:1em; height:1em; vertical-align:-.15em; flex:none; }
 .pill .ic{ width:15px; height:15px; margin-right:2px; } .pill .ic{ color:#ffb02e; } .pill.z2 .ic{ color:#ff4d4d; }
 .tc-ic .ic, .pl-ic .ic{ width:26px; height:26px; } .tcard.yellow .tc-ic{ color:var(--yellow); } .tcard.red .tc-ic{ color:#ff5a5a; } .tcard.teal .tc-ic{ color:#5fd3c8; } .tcard.pink .tc-ic{ color:#ff8fc0; }
@@ -6584,7 +6587,8 @@ function planSection(){
       ${I.before ? `<p class="small muted pl-phase">Base phase, ${baseInfo(I).wb} week${baseInfo(I).wb === 1 ? '' : 's'} until the 8-week test block starts ${I.start.toLocaleDateString('default', { month:'short', day:'numeric' })}.${baseInfo(I).easy ? ' This is an easier week so your body can catch up.' : ''}</p>` : ''}
       <div class="pl-today ${done ? 'done' : ''}"><div class="pl-ic">${PLAN_IC[today.k]}</div><div><div class="kicker">Today</div><b>${today.title}</b><p class="small">${today.what}</p></div></div>
       <div class="row wrap">${planButtons(today)}${['rest','base','done'].includes(today.k) ? '' : `<button class="btn ${done ? '' : 'ghost'}" id="plDone">${done ? '✓ Done' : 'Mark done'}</button>`}</div>
-      <div class="pl-week">${week.slice(1).map(({ d, s }) => `<div><span>${d.toLocaleDateString('default', { weekday:'short' })}</span><i>${PLAN_IC[s.k]}</i><small>${s.title}</small></div>`).join('')}</div>
+      <div class="pl-week">${week.slice(1).map(({ d, s }, k) => `<div class="pl-d" data-k="${k + 1}" role="button" tabindex="0"><span>${d.toLocaleDateString('default', { weekday:'short' })}</span><i>${PLAN_IC[s.k]}</i><small>${s.title}</small></div>`).join('')}</div>
+      <button class="btn pl-all" id="plAll">See the full plan</button>
       <p class="small muted">Test day ${I.test.toLocaleDateString('default', { weekday:'short', month:'short', day:'numeric' })} · <button class="linkbtn" id="plEdit">Change date</button> · <button class="linkbtn" id="plEnd">End plan</button></p>
     </section>`;
 }
@@ -6596,11 +6600,45 @@ function planButtons(s){
   if (s.k === 'gym') return `<button class="btn redbtn" id="plRun">▶ Build workout</button>`;
   return '';
 }
+const PLAN_WHY = {
+  gym:'Strong legs and hips protect your hamstrings and calves and help you accelerate. Strength work also keeps injuries away when the running gets harder.',
+  z2:'Easy aerobic work builds your engine, so your heart rate comes down faster in the walks between test reps.',
+  long:'Steady hard efforts raise the pace you can hold. This is the work that makes the test feel easier.',
+  speed:'Short, relaxed fast running keeps your top speed and teaches quick, efficient strides without fatigue.',
+  reps:'Practice at exact test speed so the pace becomes automatic and you know where you stand.',
+  test:'Test day. Trust the work.', rest:'Fitness is built while you recover. Rest days make the hard days count.', done:'' };
+function planDaySheet(d){
+  const s = planDay(d), when = d.toLocaleDateString('default', { weekday:'long', month:'short', day:'numeric' });
+  sheet(`<div class="kicker red">${when}${s.base ? ' · ' + s.base : s.wk ? ' · Week ' + s.wk + ' of 8' : ''}</div><h3>${s.title}</h3>
+    <p>${s.what}</p>${PLAN_WHY[s.k] ? `<p class="small muted"><b>Why:</b> ${PLAN_WHY[s.k]}</p>` : ''}
+    <button class="btn big" id="pdOk">Close</button>`);
+  $('#pdOk').onclick = closeSheet;
+}
+function planOverview(){
+  const I = planInfo(); if (!I) return;
+  const weeks = []; let cur = null;
+  for (let d = new Date(I.now); d <= I.test; d = new Date(d.getTime() + dayMs)){
+    const s = planDay(d), ph = s.base || (s.wk ? 'Test block' : ''), mon = d.getDay() === 1 || !cur;
+    if (mon){ cur = { start:new Date(d), ph, label: s.base ? s.base : `Week ${s.wk} of 8`, easy: s.base && baseInfo(planInfo(d)).easy, items:[] }; weeks.push(cur); }
+    cur.items.push(s.title.replace(/^Strength: (.*)$/, 'Strength ($1)'));
+  }
+  const fmt = d => d.toLocaleDateString('default', { month:'short', day:'numeric' });
+  const phases = [['General base','Strength twice a week, Zone 2 and relaxed strides. Builds the base.'],['Aerobic build','Longer Zone 2 and a weekly fartlek.'],['Pre-plan','Tempo runs and accelerations get you ready for the test block.'],['Test block','8 weeks of test reps, long intervals and speed, with an easy week 4 and a taper into test day.']]
+    .filter(([n]) => weeks.some(w => w.ph === n));
+  sheet(`<h3>Your plan to ${fmt(I.test)}</h3>
+    <div class="pl-phases">${phases.map(([n, d]) => `<div><b>${n}</b><span>${d}</span></div>`).join('')}</div>
+    <div class="pl-weeks">${weeks.map(w => `<div class="${w.easy ? 'easy' : ''}"><div class="pw-h"><b>${fmt(w.start)}</b><span>${w.label}${w.easy ? ' · easier week' : ''}</span></div><p>${[...new Set(w.items)].filter(x => !/^Rest/.test(x)).join(' · ')}</p></div>`).join('')}</div>
+    <button class="btn big" id="poOk">Close</button>`);
+  $('#poOk').onclick = closeSheet;
+}
 function bindPlan(){
   const go = $('#plGo');
   if (go){ go.onclick = () => { const v = $('#plDate').value; if (!v){ toast('Pick your test date'); return; } S.plan = { test:v, made:today(), done:{} }; S.profile = S.profile || {}; S.profile.testDate = v; save(); renderTest(); toast('Plan set. Here is today.'); }; return; }
   if (!planState()) return;
   const s = planDay();
+  $$('.pl-d').forEach(el => el.onclick = () => planDaySheet(new Date(Date.now() + (+el.dataset.k) * dayMs)));
+  if ($('#plAll')) $('#plAll').onclick = planOverview;
+  if ($('.pl-today')) $('.pl-today').onclick = () => planDaySheet(new Date());
   if ($('#plDone')) $('#plDone').onclick = () => { const k = dkey(new Date()); S.plan.done = S.plan.done || {}; S.plan.done[k] = !S.plan.done[k]; save(); renderTest(); };
   $('#plEdit').onclick = () => { sheet(`<h3>Change test date</h3><input type="date" class="txt" id="plNew" value="${esc(S.plan.test)}"><div class="row"><button class="btn" id="plNo">Cancel</button><button class="btn primary grow" id="plOk">Save</button></div>`);
     $('#plNo').onclick = closeSheet; $('#plOk').onclick = () => { const v = $('#plNew').value; if (v){ S.plan.test = v; S.profile.testDate = v; save(); } closeSheet(); renderTest(); }; };
