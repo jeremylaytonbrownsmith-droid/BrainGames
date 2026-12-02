@@ -5952,10 +5952,15 @@ function offSet(L, count = 10){
   const keep = L === 1 ? [] : L === 2 ? [5] : [Math.random() < .5 ? 1 : 5, 9];   // keeper off his line
   const second = Array.from({ length:count }, (_, i) => i % 2 === 0).sort(() => Math.random() - .5);
   const pick = off => { const pool = off ? ['vis','rebound','deflect'] : L === 3 ? ['vis','rebound','deliberate'] : ['vis','rebound','deliberate','throw']; return pool[Math.floor(Math.random() * pool.length)]; };
+  // keep every player on the pitch: rebuild any play where someone ends up past the goal line or the touchlines
+  const onPitch = P => { if (P.kind) return true; const end = (P.two ? P.two.t2 : 0) + 1.2, ps = P.atts.concat(P.defs, P.two ? [P.two.rec] : []);
+    for (let t = -1.5; t <= end; t += .1) for (const p of ps){ const q = at(p, t); if (q.y < 1 || Math.abs(q.x) > 32) return false; } return true; };
+  const fresh = (mk) => { let P; for (let k = 0; k < 30; k++){ P = mk(); if (onPitch(P)) break; } return P; };
   const set = calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
-    : keep.includes(i) ? makeKeeperPlay(L, off, Math.max(3, OFF_LV[L].sizes[i] || 3))
-    : makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined));
-  set.forEach(P => { P.venue = pickVenue(L); const r = Math.random(); P.wx = r < .18 ? 'rain' : r < .36 && P.venue !== 'night' && P.venue !== 'half' ? 'dusk' : 'clear'; });
+    : keep.includes(i) ? fresh(() => makeKeeperPlay(L, off, Math.max(3, OFF_LV[L].sizes[i] || 3)))
+    : fresh(() => makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined)));
+  set.forEach(P => { if (Math.random() < .33){ P.women = true; const ps = new Set([...(P.atts || []), ...(P.defs || []), P.gk, P.passer, P.rec, P.two && P.two.rec].filter(Boolean)); ps.forEach(p => { p.fem = true; p.hs = pickOf([4, 4, 5, 3, 1]); }); P._ar = { skin: pickOf(SKIN), hair: pickOf(HAIR), hs: 4, fem: true, boot: '#111318' }; }
+    P.venue = pickVenue(L); const r = Math.random(); P.wx = r < .18 ? 'rain' : r < .36 && P.venue !== 'night' && P.venue !== 'half' ? 'dusk' : 'clear'; });
   return set;
 }
 /* velocity can change once (p.m): from t0 it blends over 'ramp' seconds to v + m.v, so players slow, turn and speed up instead of snapping */
@@ -6063,7 +6068,7 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
   const W = (c, wd, sd) => ({ x: c.x + nx * wd * s * sd, y: c.y + ny * wd * s * sd });
   const chest = lerp(hip, sh, .72);
   ctx.beginPath();
-  { const a = W(hip, .14, 1), b = W(chest, .175, 1), c = W(sh, .16, 1), d = W(sh, .16, -1), e = W(chest, .165, -1), f = W(hip, .135, -1);
+  { const fw = pl.fem ? .9 : 1, a = W(hip, .14, 1), b = W(chest, .175 * fw, 1), c = W(sh, .16 * fw, 1), d = W(sh, .16 * fw, -1), e = W(chest, .165 * fw, -1), f = W(hip, .135, -1);
     ctx.moveTo(a.x, a.y); ctx.quadraticCurveTo(b.x, b.y, c.x, c.y); ctx.quadraticCurveTo(sh.x + ax * .05 * s, sh.y + ay * .05 * s, d.x, d.y); ctx.quadraticCurveTo(e.x, e.y, f.x, f.y); ctx.closePath(); }
   const tg = ctx.createLinearGradient(hip.x - dir * .18 * s, 0, hip.x + dir * .18 * s, 0); tg.addColorStop(0, kit.shirt2); tg.addColorStop(.55, kit.shirt); tg.addColorStop(1, mix(kit.shirt, '#fff', .2));
   ctx.lineWidth = o * 2; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.stroke(); ctx.fillStyle = tg; ctx.fill();
@@ -6087,6 +6092,10 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
     ctx.fillStyle = mix(pl.skin, '#000', .1); ctx.beginPath(); ctx.moveTo(hc.x + dir * hr * .9, hc.y - hr * .1); ctx.lineTo(hc.x + dir * hr * 1.12, hc.y + hr * .18); ctx.lineTo(hc.x + dir * hr * .88, hc.y + hr * .25); ctx.fill();   // nose
     ctx.fillStyle = mix(pl.skin, '#000', .25); ctx.beginPath(); ctx.arc(hc.x - dir * hr * .1, hc.y + hr * .05, hr * .16, 0, 7); ctx.fill();   // ear
   }
+  if (pl.hs === 4 && !small){ const sw = Math.sin(ph * 2) * .05 * s * Math.min(1, spd / 3), bx = hc.x - dir * hr * .9, by = hc.y - hr * .35;
+    ctx.fillStyle = pl.hair; ctx.beginPath(); ctx.moveTo(bx, by - hr * .25); ctx.quadraticCurveTo(bx - dir * hr * 1.1, by + hr * .2 + sw, bx - dir * hr * .9 + sw * dir, by + hr * 1.5); ctx.quadraticCurveTo(bx - dir * hr * .35, by + hr * .6, bx + dir * hr * .1, by + hr * .2); ctx.fill();
+    ctx.fillStyle = '#e8302a'; ctx.beginPath(); ctx.arc(bx - dir * hr * .15, by - hr * .05, hr * .14, 0, 7); ctx.fill(); }
+  if (pl.hs === 5 && !small){ ctx.fillStyle = pl.hair; ctx.beginPath(); ctx.arc(hc.x - dir * hr * .35, hc.y - hr * 1.05, hr * .42, 0, 7); ctx.fill(); }
   ctx.fillStyle = pl.hair;
   if (pl.hs === 1){ ctx.globalAlpha = .75; ctx.beginPath(); ctx.arc(hc.x - dir * .01 * s, hc.y - .005 * s, hr * 1.02, Math.PI * (dir > 0 ? 1.0 : 1.1), Math.PI * (dir > 0 ? 1.9 : 2.0)); ctx.fill(); ctx.globalAlpha = 1; }
   else if (pl.hs === 2){ ctx.beginPath(); ctx.arc(hc.x - dir * .02 * s, hc.y - .02 * s, hr * 1.12, Math.PI * (dir > 0 ? .85 : 1.15), Math.PI * (dir > 0 ? 1.85 : 2.15)); ctx.fill(); }
@@ -6518,7 +6527,7 @@ function planDay(when = new Date()){
   const { wk, left } = I, dow = dparse(dkey(when)).getDay();
   const T = S.settings.test, R = PLAN.reps[wk], Lg = PLAN.long[wk], Sp = PLAN.speed[wk];
   const S_ = (k, title, what, extra = {}) => ({ k, title, what, wk, ...extra });
-  if (I.before) return S_('base', 'Build your base', 'The plan starts ' + I.start.toLocaleDateString('default', { month:'short', day:'numeric' }) + '. Until then: 2 strength days and 2 or 3 Zone 2 sessions a week.');
+  if (I.before) return baseDay(I, dow, S_);
   if (I.after) return S_('done', 'Test is done', 'How did it go? Log your result on the test timer, then set a new test date.');
   // taper: counts back from test day
   if (left === 0) return S_('test', 'Test day', `${T.reps} reps, ${T.run} s run and ${T.walk} s walk. Warm up for 15 minutes with easy jogging and 3 short build-ups. You are ready.`, { reps:T.reps, sets:1 });
@@ -6537,21 +6546,42 @@ function planDay(when = new Date()){
     default: return S_('rest', 'Rest', 'Full rest. Walk, stretch, sleep.');
   }
 }
+/* ---------- base phase: from today until the 8-week block starts ----------
+   Builds the aerobic engine and leg strength first, adds strides and fartlek, then tempo running in the last 4 weeks,
+   with every 4th week easier. Weeks are counted back from the start of the 8-week block. */
+function baseInfo(I){ const wb = Math.max(1, Math.ceil((I.start - I.now) / dayMs / 7)); const stage = wb > 8 ? 1 : wb > 4 ? 2 : 3; return { wb, stage, easy: wb % 4 === 0, name: ['', 'General base', 'Aerobic build', 'Pre-plan'][stage] }; }
+function baseDay(I, dow, S_){
+  const B = baseInfo(I), e = B.easy, z = B.stage === 1 ? 30 : B.stage === 2 ? 40 : 45, zl = B.stage === 1 ? 45 : B.stage === 2 ? 50 : 60;
+  const tag = { base:B.name, wb:B.wb };
+  switch (dow){
+    case 1: return S_('gym', 'Strength: legs and core', `Garage Gym workout, legs and core. ${e ? 'Easy week: 2 sets per exercise.' : 'Leg strength protects your hamstrings and calves for sprinting.'}`, { ...tag, areas:['legs','core'] });
+    case 2: return S_('z2', 'Zone 2', `${e ? z - 10 : z} minutes easy on the bike, treadmill or a jog. You should be able to talk in full sentences.`, { ...tag, min: e ? z - 10 : z });
+    case 3:
+      if (B.stage === 1 || e) return S_('speed', 'Zone 2 + strides', `20 minutes easy, then ${e ? 4 : 6} relaxed strides of about 60 m at 80 percent. Walk back between.`, { ...tag, n: e ? 4 : 6, label:'Strides', run:12, back:48, cue:'Relaxed and tall, about 80 percent over 60 m.', warm:1200 });
+      if (B.stage === 2) return S_('long', 'Fartlek', `${B.wb > 6 ? 6 : 8} × 1 min steady (about 75 percent) with 1 min easy jog between. Warm up 10 minutes first.`, { ...tag, n: B.wb > 6 ? 6 : 8, hard:60, easy:60, label:'Fartlek', cue:'Steady, about 75 percent. In control.' });
+      return S_('long', 'Tempo', `${B.wb > 2 ? 3 : 4} × 5 min comfortably hard (you can say a few words, not sentences), 2 min easy between. Warm up 10 minutes first.`, { ...tag, n: B.wb > 2 ? 3 : 4, hard:300, easy:120, label:'Tempo', cue:'Comfortably hard. A few words, not sentences.' });
+    case 4: return S_('gym', 'Strength: full body', `Garage Gym full-body workout${e ? ', easy week: keep it light' : ''}. Add calf raises and a single-leg move.`, { ...tag, areas:['legs','push','pull','core'] });
+    case 5: return B.stage === 3 && !e ? S_('speed', 'Accelerations', '20 minutes easy, then 6 × 30 m accelerations from a jog. Then 5 minutes of side shuffles and backpedals.', { ...tag, n:6, label:'Accelerations', run:6, back:54, cue:'Build fast from a jog over 30 m.', warm:1200 }) : S_('rest', 'Rest or mobility', 'Rest, or 15 minutes from the Recovery tab: hips, calves and hamstrings.', tag);
+    case 6: return S_('z2', 'Match or long Zone 2', `Refereeing today? That is your session. If not, ${e ? zl - 15 : zl} minutes of easy Zone 2.`, { ...tag, min: e ? zl - 15 : zl });
+    default: return S_('rest', 'Rest', 'Full rest. Walk, stretch, sleep.', tag);
+  }
+}
 const PLAN_IC = new Proxy({ reps:'timer', long:'intervals', speed:'bolt', z2:'heart', gym:'dumbbell', rest:'moon', test:'finish', base:'base', done:'check' }, { get:(o, k) => ic(o[k] || 'check') });
 
 function planSection(){
   const I = planInfo();
   if (!I) return `<section class="card plancard"><div class="kicker red">Pass your fitness test</div><h2>8-week test plan</h2>
-      <p class="muted">Enter your test date. The plan counts back 8 weeks and tells you what to do each day: test reps, long intervals, speed, Zone 2, strength and rest, with an easy week and a taper.</p>
+      <p class="muted">Enter your test date. You get a day-by-day plan from today: a base phase of strength and Zone 2 that builds into fartlek and tempo runs, then 8 weeks of test reps, long intervals and speed, with easier weeks and a taper.</p>
       <label>Test date<input type="date" id="plDate" value="${esc((S.profile && S.profile.testDate) || '')}"></label>
       <button class="btn redbtn" id="plGo">Start my plan</button>
       <p class="small is-ev"><b>The evidence:</b> In a 2018 trial, 8 weeks of intervals twice a week improved fitness about as much as three times a week. Longer intervals of 2 minutes or more, done for 4 to 12 weeks, gave the biggest gains in a 2019 review.</p></section>`;
   const today = planDay(), done = (I.p.done || {})[dkey(new Date())];
   const week = Array.from({ length:7 }, (_, k) => { const d = new Date(Date.now() + k * dayMs), s = planDay(d); return { d, s }; });
-  const pct = Math.max(0, Math.min(100, (56 - I.left) / 56 * 100));
+  const total = Math.max(56, Math.round((I.test - dparse(I.p.made || dkey(new Date()))) / dayMs)), pct = Math.max(0, Math.min(100, (total - I.left) / total * 100));
   return `<section class="card plancard"><div class="kicker red">Pass your fitness test</div>
-      <div class="pl-head"><h2>${I.after ? 'Plan complete' : I.before ? 'Plan starts soon' : `Week ${I.wk} of 8`}</h2><span>${I.left >= 0 ? `${I.left} day${I.left === 1 ? '' : 's'} to test` : 'Test done'}</span></div>
+      <div class="pl-head"><h2>${I.after ? 'Plan complete' : I.before ? `${baseInfo(I).name}` : `Week ${I.wk} of 8`}</h2><span>${I.left >= 0 ? `${I.left} day${I.left === 1 ? '' : 's'} to test` : 'Test done'}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
+      ${I.before ? `<p class="small muted pl-phase">Base phase, ${baseInfo(I).wb} week${baseInfo(I).wb === 1 ? '' : 's'} until the 8-week test block starts ${I.start.toLocaleDateString('default', { month:'short', day:'numeric' })}.${baseInfo(I).easy ? ' This is an easier week so your body can catch up.' : ''}</p>` : ''}
       <div class="pl-today ${done ? 'done' : ''}"><div class="pl-ic">${PLAN_IC[today.k]}</div><div><div class="kicker">Today</div><b>${today.title}</b><p class="small">${today.what}</p></div></div>
       <div class="row wrap">${planButtons(today)}${['rest','base','done'].includes(today.k) ? '' : `<button class="btn ${done ? '' : 'ghost'}" id="plDone">${done ? '✓ Done' : 'Mark done'}</button>`}</div>
       <div class="pl-week">${week.slice(1).map(({ d, s }) => `<div><span>${d.toLocaleDateString('default', { weekday:'short' })}</span><i>${PLAN_IC[s.k]}</i><small>${s.title}</small></div>`).join('')}</div>
@@ -6583,18 +6613,18 @@ function bindPlan(){
       if (s.sets > 1) toast(`Set 1 of ${s.sets}. Walk 4 min between sets.`);
     } else if (s.k === 'long'){
       const ph = [{ l:'WARM UP', sec:600, c:'prep', cue:'Easy jog, build gradually.' }];
-      for (let i = 0; i < s.n; i++){ ph.push({ l:`HARD ${i+1} of ${s.n}`, sec:s.hard, c:'work', cue:'About 90 percent effort. Hard but steady.' }); if (i < s.n - 1) ph.push({ l:'EASY', sec:s.easy, c:'rest', cue:'Easy jog. Breathe.' }); }
+      for (let i = 0; i < s.n; i++){ ph.push({ l:`HARD ${i+1} of ${s.n}`, sec:s.hard, c:'work', cue: s.cue || 'About 90 percent effort. Hard but steady.' }); if (i < s.n - 1) ph.push({ l:'EASY', sec:s.easy, c:'rest', cue:'Easy jog. Breathe.' }); }
       ph.push({ l:'COOL DOWN', sec:300, c:'cool', cue:'Walk or easy jog.' });
-      planTimer('Long intervals', ph);
+      planTimer(s.label || 'Long intervals', ph);
     } else if (s.k === 'speed'){
-      const ph = [{ l:'WARM UP', sec:480, c:'prep', cue:'Easy jog, then 3 build-ups.' }];
-      for (let i = 0; i < s.n; i++){ ph.push({ l:`SPRINT ${i+1} of ${s.n}`, sec:8, c:'work', cue:'40 m all out.' }); ph.push({ l:'WALK BACK', sec:52, c:'rest', cue:'Walk back slowly.' }); }
+      const ph = [{ l:'WARM UP', sec:s.warm || 480, c:'prep', cue: s.warm ? 'Easy Zone 2 jog.' : 'Easy jog, then 3 build-ups.' }];
+      for (let i = 0; i < s.n; i++){ ph.push({ l:`${s.label ? s.label.toUpperCase().replace(/S$/, '') : 'SPRINT'} ${i+1} of ${s.n}`, sec:s.run || 8, c:'work', cue: s.cue || '40 m all out.' }); ph.push({ l:'WALK BACK', sec:s.back || 52, c:'rest', cue:'Walk back slowly.' }); }
       ph.pop(); ph.push({ l:'COOL DOWN', sec:300, c:'cool', cue:'Side shuffles, backpedals, then walk.' });
-      planTimer('Speed', ph);
+      planTimer(s.label || 'Speed', ph);
     } else if (s.k === 'z2'){
       planTimer('Zone 2', [{ l:'ZONE 2', sec:s.min * 60, c:'work', cue: zone2() ? 'Heart rate ' + z2Text() : 'Easy pace. You can still talk in full sentences.' }]);
     } else if (s.k === 'gym'){
-      startWorkout(pickForMe(+S.settings.pickCount));
+      const n = +S.settings.pickCount || 7; startWorkout(s.areas ? build(Array.from({ length:n }, (_, i) => s.areas[i % s.areas.length]), n, s.title.replace('Strength: ', ''), 'plan') : pickForMe(n));
     }
   };
 }
