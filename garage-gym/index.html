@@ -263,7 +263,8 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .tag.lv1{ background:#14361f; color:#6fe39a; } .tag.lv2{ background:#3a3214; color:#ffd36a; } .tag.lv3{ background:#3d1717; color:#ff8a8a; }
 .reftabs{ margin:4px 0 12px; }
 .lvl.two{ grid-template-columns:1fr 1fr; }
-.offx{ z-index:55; background:#0f1216; }
+.offx{ z-index:55; background:#0f1216; touch-action:manipulation; -webkit-user-select:none; user-select:none; } .offx button{ touch-action:manipulation; }
+.of-msg b, .of-msg span{ overflow-wrap:anywhere; }
 .of-cv{ position:relative; flex:1; min-height:0; margin:10px -16px 8px; overflow:hidden; background:#000; }
 .of-cv canvas{ position:absolute; inset:0; width:100%; height:100%; }
 .of-msg{ position:absolute; left:12px; right:12px; top:12px; display:none; flex-direction:column; gap:2px; padding:10px 14px; border-radius:12px; background:rgba(10,12,16,.82); backdrop-filter:blur(4px); }
@@ -5892,11 +5893,12 @@ function makeLawPlay(L, sub, n){
                   : 'The defender got set, controlled it and kicked it. A deliberate play by a defender, even a bad one, starts a new phase. The attacker is not penalised.';
   } else {   // throw-in
     P.off = false;
-    const T = { x: side * 34.4, y: yD + rnd(-1, 4), vx: 0, vy: 0, face: 1, ...look() };
-    const A = { x: side * rnd(18, 24), y: yD - rnd(1.5, 3.5), vx: -side * .5, vy: -rnd(1, 2.5), ...look() };
+    const T = { x: -34.7, y: yD + rnd(3, 6), vx: 0, vy: 0, face: 1, thrower: true, ...look() };
+    const A = { x: -rnd(21, 27), y: yD - rnd(1.5, 3.5), vx: .5, vy: -rnd(1, 2.5), ...look() };
+    P.throwIn = true;
     P.passer = T; P.rec = A; P.atts.push(A);
     const A1 = at(A, .9); kf.push({ t:0, x:T.x, y:T.y }, { t:.9, x:A1.x + .3, y:A1.y - .4 });
-    P.ticks = [0]; P.stop = 2; P.cx = side * 19;
+    P.ticks = [0]; P.stop = 2; P.cx = -19;
     P.help = 'Throw-in. Offside, or play on?'; P.onLabel = 'Play on';
     P.verdict = 'Play on: no offside from a throw-in';
     P.why = 'He was past the line, but there is no offside offence when a player receives the ball directly from a throw-in. Same for a goal kick and a corner kick.';
@@ -5920,7 +5922,7 @@ function offSet(L, count = 10){
   const law = L === 1 ? [3, 7] : [2, 4, 6, 8];   // Law 11 situations mixed in
   const keep = L === 1 ? [] : L === 2 ? [5] : [Math.random() < .5 ? 1 : 5, 9];   // keeper off his line
   const second = Array.from({ length:count }, (_, i) => i % 2 === 0).sort(() => Math.random() - .5);
-  const pick = off => { const pool = off ? ['vis','rebound','deflect'] : ['vis','rebound','deliberate','throw']; return pool[Math.floor(Math.random() * pool.length)]; };
+  const pick = off => { const pool = off ? ['vis','rebound','deflect'] : L === 3 ? ['vis','rebound','deliberate'] : ['vis','rebound','deliberate','throw']; return pool[Math.floor(Math.random() * pool.length)]; };
   const set = calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
     : keep.includes(i) ? makeKeeperPlay(L, off, Math.max(3, OFF_LV[L].sizes[i] || 3))
     : makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined));
@@ -5933,6 +5935,7 @@ const mK = (m, t) => { if (!m || t <= m.t0 || t > m.t1) return 0; return m.ramp 
 const at = (p, t) => { const f = mF(p.m, t); return { x: p.x + p.vx * t + (p.m ? p.m.vx * f : 0), y: p.y + p.vy * t + (p.m ? p.m.vy * f : 0) }; };
 const vel = (p, t) => { const k = mK(p.m, t); return { vx: p.vx + (p.m ? p.m.vx * k : 0), vy: p.vy + (p.m ? p.m.vy * k : 0) }; };
 function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P.camOff || 0); }
+function camLineY(P, t){ let s = 0; for (let i = 0; i < 8; i++) s += secondLastY(P, t - i * .07); return s / 8; }
 /* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
 /* facing follows the way he is actually moving; when nearly still he keeps facing the play */
 const pdir = (p, t = 0) => { const v = vel(p, t); return Math.abs(v.vy) > .25 ? (v.vy <= 0 ? 1 : -1) : (p.face || (p.vy <= 0 ? 1 : -1)); };
@@ -5940,12 +5943,13 @@ const pspd = (p, t = 0) => { const v = vel(p, t); return Math.hypot(v.vx, v.vy);
 /* stride phase from distance covered, so legs slow down and speed up with the player */
 const phase = (p, t) => { let d = 0; const a = -3, n = 40, h = (t - a) / n; for (let i = 0; i < n; i++) d += pspd(p, a + (i + .5) * h) * h; return d / 1.05 * Math.PI + p.x; };
 function pose(spd, ph, dir){
-  const run = spd > .6, amp = run ? Math.min(.75, .2 + spd * .07) : .06, bob = run ? Math.abs(Math.sin(ph)) * .035 : 0, lean = run ? dir * .14 : 0;
+  const rb = Math.max(0, Math.min(1, (spd - .3) / 1.4)), r = rb * rb * (3 - 2 * rb), run = r > .5;
+  const amp = .06 * (1 - r) + Math.min(.75, .2 + spd * .07) * r, bob = Math.abs(Math.sin(ph)) * .035 * r, lean = dir * .14 * r;
   const hip = { x:0, y:.95 + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
-  const legs = [0, 1].map(k => { const a = Math.sin(ph + k * Math.PI) * amp, flex = run ? .25 + .95 * Math.max(0, -Math.cos(ph + k * Math.PI)) : .05;
+  const legs = [0, 1].map(k => { const a = Math.sin(ph + k * Math.PI) * amp, flex = .05 * (1 - r) + (.25 + .95 * Math.max(0, -Math.cos(ph + k * Math.PI))) * r;
     const kn = { x: Math.sin(a) * .47 * dir, y: hip.y - Math.cos(a) * .47 }, b = a - flex, ft = { x: kn.x + Math.sin(b) * .47 * dir, y: Math.max(0, kn.y - Math.cos(b) * .47) };
     return { kn, ft, toe: { x: ft.x + .12 * dir, y: ft.y }, heel: { x: ft.x - .03 * dir, y: ft.y } }; });
-  const arms = [0, 1].map(k => { const a = -Math.sin(ph + k * Math.PI) * (run ? amp * 1.1 : .08) + lean, el = { x: sh.x + Math.sin(a) * .3 * dir, y: sh.y - Math.cos(a) * .3 }, fa = a + (run ? 1.3 : .2); return { el, hd: { x: el.x + Math.sin(fa) * .27 * dir, y: el.y - Math.cos(fa) * .27 } }; });
+  const arms = [0, 1].map(k => { const a = -Math.sin(ph + k * Math.PI) * (.08 * (1 - r) + amp * 1.1 * r) + lean, el = { x: sh.x + Math.sin(a) * .3 * dir, y: sh.y - Math.cos(a) * .3 }, fa = a + .2 + 1.1 * r; return { el, hd: { x: el.x + Math.sin(fa) * .27 * dir, y: el.y - Math.cos(fa) * .27 } }; });
   const head = { x: sh.x + Math.sin(lean) * .2, y: sh.y + .2 };
   return { run, amp, lean, hip, sh, legs, arms, head };
 }
@@ -5985,6 +5989,9 @@ function offDraw(cv, P, t, o = {}){
 /* one player seen side-on. s = pixels per metre at his depth, dir = +1 / -1 screen direction he is running */
 function player(ctx, sx, sy, s, pl, kit, spd, ph, dir){
   const Z = pose(spd, ph, dir);
+  if (pl.throwT != null){ const k = Math.max(0, Math.min(1, pl.throwT / .3)), sh = Z.sh;
+    const el = { x: sh.x + (-.08 + .3 * k) * dir, y: sh.y + .3 - .1 * k }, hd = { x: sh.x + (-.1 + .55 * k) * dir, y: sh.y + .55 - .25 * k };
+    Z.arms = [{ el, hd }, { el:{ x: el.x + .02 * dir, y: el.y }, hd:{ x: hd.x + .02 * dir, y: hd.y } }]; }
   if (pl.flag === 'up') Z.arms[1] = { el:{ x: Z.sh.x + .05 * dir, y: Z.sh.y + .29 }, hd:{ x: Z.sh.x + .08 * dir, y: Z.sh.y + .56 } };
   const P = v => ({ x: sx + v.x * s, y: sy - v.y * s }), lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k });
   const o = Math.max(.8, s * .022), small = s < 9;
@@ -6085,8 +6092,8 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = P.kind === 'vis' || P.kind === 'law', yC = lawv ? P.camFix : (o.camY ?? secondLastY(P, Math.max(-5, t - (P.L === 3 ? .35 : P.L === 2 ? .2 : .1)))), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
-  const hor = lawv ? h * .12 : h * (w > h ? .3 : .22) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
+  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
+  const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .3) : (P.throwIn ? .12 : .22)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h * (lawv ? 1 : TL * 1.9) - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
   const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
@@ -6151,7 +6158,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : (p.kit || kit), sp: pspd(p, t), dir: pdir(p, t) }); };
   P.defs.forEach(d => add(d, KIT.def)); add(P.gk, KIT.gk);
   P.atts.forEach(a => add(a, KIT.att, a === P.rec)); add(P.passer, KIT.att);
-  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
+  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t } : z.p, z.kit, z.sp, phase(z.p, t), z.dir); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
   if (!lawv){ const q = pr(-35.4, yC), ya = secondLastY(P, t - .4), yb = secondLastY(P, t), v = (yb - ya) / .4;
@@ -6225,6 +6232,10 @@ function drawTop(ctx, w, h, P, t, o, hide){
 }
 function ballAt(P, t){
   let b;
+  if (P.throwIn){ const T = P.passer, A1 = P.bk[1], k = Math.max(0, Math.min(1, t / .9));
+    if (t < 0) return { x: T.x, y: T.y + .12 + Math.min(.1, -t * .05), z: 2.05 };
+    if (t <= .9) return { x: T.x + (A1.x - T.x) * k, y: T.y + (A1.y - T.y) * k, z: 2.05 * (1 - k) + .35 * k + 2.4 * k * (1 - k) };
+    const r = at(P.rec, t); return { x: r.x + .3, y: r.y - .4, z: 0 }; }
   if (t < 0) { const p = at(P.passer, t); b = { x: p.x + .5, y: p.y - .5 }; }
   else if (P.bk){ const K = P.bk; let j = 0; while (j < K.length - 2 && t > K[j + 1].t) j++; const a = K[j], c = K[j + 1], k = Math.max(0, Math.min(1, (t - a.t) / (c.t - a.t))); b = { x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k }; }
   else if (P.kind === 'vis'){ const p0 = { x: P.los.x2, y: P.los.y2 }, k = Math.min(1, t / .8); b = { x: p0.x + (P.target.x - p0.x) * k, y: p0.y + (P.target.y - p0.y) * k }; if (k >= 1){ const n = Math.min(1, (t - .8) / .3); b = { x: P.target.x, y: -1.6 * n }; } }
@@ -6236,8 +6247,8 @@ function offBall(ctx, P, t, pr, persp){
   const b = ballAt(P, t);
   if (t > 0) for (let k = 5; k >= 1; k--){ const q = ballAt(P, t - k * .03); if (Math.hypot(q.x - b.x, q.y - b.y) < .25 * k) continue; const g = pr(q.x, q.y), rr = Math.max(1.6, .11 * g.s * (persp ? 1 : 2.2)); ctx.fillStyle = `rgba(255,255,255,${.22 - k * .035})`; ctx.beginPath(); ctx.arc(g.x, g.y - (persp ? rr : 0), rr, 0, 7); ctx.fill(); }
   const s = pr(b.x, b.y), r = Math.max(2.2, .13 * s.s * (persp ? 1 : 2.2));
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(s.x, s.y + (persp ? 0 : 2), r, r * .45, 0, 0, 7); ctx.fill();
-  const cy = s.y - (persp ? r : 0);
+  ctx.fillStyle = `rgba(0,0,0,${.3 - Math.min(.2, (b.z || 0) * .06)})`; ctx.beginPath(); ctx.ellipse(s.x, s.y + (persp ? 0 : 2), r, r * .45, 0, 0, 7); ctx.fill();
+  const cy = s.y - (persp ? r : 0) - (b.z || 0) * (persp ? s.s : 0);
   const bg = ctx.createRadialGradient(s.x - r * .35, cy - r * .4, r * .1, s.x, cy, r); bg.addColorStop(0, '#ffffff'); bg.addColorStop(.7, '#e9edf2'); bg.addColorStop(1, '#9aa3ad');
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = .8; ctx.stroke();
   { ctx.save(); ctx.beginPath(); ctx.arc(s.x, cy, r, 0, 7); ctx.clip(); const roll = (b.y + b.x * .3) / .11; ctx.fillStyle = '#1d2026';
@@ -6278,6 +6289,7 @@ function openOffside(){
   if (!OFS.rz){ OFS.rz = 1; const rz = () => { const o = $('#off'); if (!o || o.hidden || !OFS.resize) return; OFS.resize(); if (OFS.last) offDraw(...OFS.last); }; window.addEventListener('resize', () => setTimeout(rz, 120)); window.addEventListener('orientationchange', () => setTimeout(rz, 450)); }
   playOne();
 }
+document.addEventListener('gesturestart', e => { const o = document.getElementById('off'); if (o && !o.hidden) e.preventDefault(); }, { passive:false });
 function closeOffside(){ cancelAnimationFrame(OFS.raf); const el = $('#off'); el.hidden = true; el.innerHTML = ''; document.body.classList.remove('fs-open'); if (view === 'test') renderTest(); }
 function playOne(){
   { const ag = $('#ofAgain'); if (ag) ag.remove(); }
@@ -6359,9 +6371,9 @@ function feedback(P, res){
     const sweep = now => { const lk = Math.min(1, (now - t0) / 450); offDraw(cv, k ? Q : P, t, { view:pv, lines:true, lineK: 1 - Math.pow(1 - lk, 3), camY:Q.yD }); if (lk < 1) OFS.raf = requestAnimationFrame(sweep); };
     OFS.raf = requestAnimationFrame(sweep);
     const head = r.bod ? '✓ Flag down, good call' : r.ok ? '✓ Correct' : r.kind === 'flag' ? '✗ Flag error' : '✗ Missed offside';
-    const tally = two ? `<em>${res.filter(x => x.ok).length} of 2 right</em>` : '';
+    const meta = [two ? `${res.filter(x => x.ok).length} of 2 right` : '', P.watched ? `watched ${P.watched + 1} times` : ''].filter(Boolean).join(' · '), tally = meta ? `<em>${meta}</em>` : '';
     $('#ofMsg').className = 'of-msg show ' + (r.ok ? 'good' : 'bad') + (pv === 'top' ? ' low' : '');
-    $('#ofMsg').innerHTML = `${P.watched ? `<em>Watched ${P.watched + 1} times</em>` : ''}${tally}<b>${two ? `Pass ${k + 1}: ` : ''}${head}</b><span>${ex.verdict}${vis ? '' : ' at the pass'} · ${r.rt.toFixed(2)} s</span>`;
+    $('#ofMsg').innerHTML = `${tally}<b>${two ? `Pass ${k + 1}: ` : ''}${head}</b><span>${ex.verdict}${vis ? '' : ' at the pass'} · ${r.rt.toFixed(2)} s</span>`;
     $('#ofHelp').innerHTML = `${ex.text || (r.rt < .6 ? 'Quick and right.' : 'Right call.')}<br><span class="of-key">${P.kind === 'vis' ? '<i class="k3"></i>Keeper\'s line of sight <i class="k2"></i>Attacker in question' : P.kind === 'law' ? '<i class="k1"></i>Second-last defender <i class="k2"></i>Attacker in question' : `<i class="k1"></i>${Q.dPart.n === 'ball' ? 'The ball' : 'Second-last defender'} <i class="k2"></i>Attacker\'s nearest part`}</span>`;
     $$('.of-pass button').forEach(b => b.classList.toggle('on', +b.dataset.k === k));
   };
