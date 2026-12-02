@@ -2889,6 +2889,12 @@ const EXERCISES = [
   A:{ hip:[70,116], t:0, th1:90, sh1:90, ft1:118, an2:[108,F], ua1:15, fa1:60, ua2:12, fa2:58 },
   B:{ hip:[70,116], t:0, th1:90, sh1:90, ft1:168, an2:[108,F], ua1:15, fa1:60, ua2:12, fa2:58 },
   props:[{type:'bench',x1:30,x2:86,y:120},{type:'wall',x:196},{type:'band',from:[196,124],to:'to1'}] },
+{ id:'bandinvert', n:'Banded Ankle Inversion', a:['feet'], sub:'Ankle strength', m:['tib','feet'], eq:['band'], foot:'in',
+  sets:3, reps:'12 each foot', load:'Light band. Anchor it to the outside of the working foot.',
+  cues:['Sit with the leg straight and the heel resting on the floor or bench.','Loop the band around the ball of the foot, anchored to the outside.','Turn the sole of the foot in, toward the other foot, against the band.','Return slowly. Move only at the ankle, not the knee or hip.'] },
+{ id:'bandevert', n:'Banded Ankle Eversion', a:['feet'], sub:'Ankle strength', m:['calves','feet'], eq:['band'], foot:'out',
+  sets:3, reps:'12 each foot', load:'Light band. Anchor it to the inside, or loop it around the other foot.',
+  cues:['Sit with the leg straight and the heel resting on the floor or bench.','Loop the band around the ball of the foot, anchored to the inside.','Turn the sole of the foot out, away from the other foot, against the band.','Return slowly. This one protects against rolled ankles.'] },
 { id:'balance', n:'Single-Leg Balance', a:['feet'], sub:'Ankle stability', m:['feet','calves','tib'], eq:[],
   sets:3, reps:'30 sec each foot', load:'Bodyweight. Progress: eyes closed, then stand on a folded towel.',
   cues:['Stand on one foot, knee soft.','Grip lightly with the toes and keep the arch lifted.','Stay tall, hips level.','Hold steady, then switch.'], hold:true,
@@ -3824,14 +3830,14 @@ const ISSUES = [
   { r:'ankle', spot:'Outside', title:'Rolled ankle, now stiff or wobbly', often:'Often a mild ankle sprain',
     feels:['Rolled it inward','Sore on the outside bump','Feels loose or unsteady'],
     why:'The ligaments on the outside of the ankle get stretched. After the first few days, motion, strength and balance work help it heal stronger.',
-    items:[['anklecircle','10 each way, a few times a day'],['bandankle','2 x 12'],['heelraise','3 x 12'],['tibraise','2 x 15'],['balance','3 x 30 sec, progress to eyes closed']],
+    items:[['anklecircle','10 each way, a few times a day'],['bandevert','2 x 12, the key one after a rolled ankle'],['bandinvert','2 x 12'],['bandankle','2 x 12'],['heelraise','3 x 12'],['tibraise','2 x 15'],['balance','3 x 30 sec, progress to eyes closed']],
     tips:'Balance work is the big one for preventing the next sprain. Keep going for 6 weeks even after it feels fine.',
     ev:'Reviews show at least 6 weeks of balance training after a sprain cuts the risk of spraining it again by about a third or more.',
     flags:['Could not take 4 steps right after it happened','Tender right on the ankle bone or the outside of the midfoot','Numbness, or the foot looks out of place'] },
   { r:'ankle', spot:'Inside', title:'Pain on the inside of the ankle', often:'Often an irritated posterior tibial tendon',
     feels:['Ache just behind the inside ankle bone','Worse with running or hills','Arch feels weaker'],
     why:'The tendon that supports your arch runs behind the inside ankle bone and gets overloaded.',
-    items:[['shortfoot','3 x 10 x 5 sec'],['heelraise','3 x 12, heels squeezing a ball'],['bandankle','2 x 12'],['balance','3 x 30 sec']],
+    items:[['shortfoot','3 x 10 x 5 sec'],['bandinvert','3 x 12, slow, the key one for this tendon'],['heelraise','3 x 12, heels squeezing a ball'],['balance','3 x 30 sec']],
     tips:'Supportive shoes and less hill running while it settles.',
     flags:['Swelling behind the inside ankle bone','Cannot rise up on the toes of that foot','The arch is flattening over time'] },
   /* SHIN */
@@ -4082,6 +4088,7 @@ class Figure {
       d.innerHTML = '<defs><linearGradient id="gBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dde3"/></linearGradient><linearGradient id="gHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ec4f26"/></linearGradient><radialGradient id="gHead" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d8de"/></radialGradient></defs>';
       document.body.appendChild(d);
     }
+    if (ex.foot){ this.footInit(); return; }
     this.front = ex.view === 'front'; const BASE = this.front ? FSTAND : STAND;
     this.A = { ...BASE, ...ex.A }; this.B = { ...BASE, ...ex.B };
     this.K = ex.K ? ex.K.map(k => ({ ...BASE, ...k })) : null;
@@ -4162,7 +4169,34 @@ class Figure {
       this.dyn.push({ pr, node });
     });
   }
+  /* close-up of the right foot from above, for banded inversion and eversion */
+  footInit(){
+    const s = this.svg, inv = this.ex.foot === 'in'; s.setAttribute('viewBox', '0 0 200 170');
+    el('rect', { x:0, y:0, width:200, height:170, fill:'#1c2027' }, s);
+    el('rect', { x:58, y:118, width:84, height:52, rx:8, fill:'#3a414b' }, s);                       // bench edge under the calf
+    el('path', { d:'M30,170 L30,120 Q30,104 44,104 L56,104 Q66,104 66,118 L66,170 Z', fill:'#5a6270', opacity:.55 }, s);   // other leg, relaxed
+    el('path', { d:'M84,170 L86,104 Q100,94 114,104 L116,170 Z', fill:'url(#gBody)', stroke:'#121418', 'stroke-width':1.6 }, s);   // shin
+    this.fg = el('g', {}, s);
+    el('path', { d:'M88,108 Q86,90 88,72 Q90,46 96,36 Q100,30 106,32 Q115,36 116,56 Q118,80 114,96 Q112,110 100,112 Q90,112 88,108 Z', fill:'#e9b48e', stroke:'#121418', 'stroke-width':1.6 }, this.fg);
+    [[93,34,5.4],[101,30,4],[107,31,3.6],[112,35,3.2],[116,41,2.8]].forEach(([x, y, r]) => el('circle', { cx:x, cy:y, r, fill:'#e9b48e', stroke:'#121418', 'stroke-width':1.2 }, this.fg));
+    el('circle', { cx:100, cy:100, r:3.2, fill:'#121418', opacity:.25 }, s);
+    this.ax = inv ? 196 : 4; this.band = el('path', { fill:'none', stroke:'#ff7a1a', 'stroke-width':3.2, 'stroke-linecap':'round' }, s);
+    el('rect', { x: inv ? 190 : 0, y:44, width:10, height:30, rx:3, fill:'#6b7380' }, s);            // anchor post
+    this.arrow = el('path', { fill:'none', stroke:'#ffc21a', 'stroke-width':2.4, 'stroke-linecap':'round', 'stroke-linejoin':'round' }, s);
+    el('text', { x:100, y:162, 'text-anchor':'middle', fill:'#9aa3ad', 'font-size':9, 'font-weight':700, 'letter-spacing':'1' }, s).textContent = inv ? 'SOLE TURNS IN' : 'SOLE TURNS OUT';
+  }
+  footRender(phase){
+    const e = u => u*u*u*(u*(u*6-15)+10), k = phase < .08 ? 0 : phase < .5 ? e((phase-.08)/.42) : phase < .6 ? 1 : e(1-(phase-.6)/.4);
+    const inv = this.ex.foot === 'in', ang = (inv ? -1 : 1) * 26 * k;
+    this.fg.setAttribute('transform', `rotate(${ang.toFixed(1)} 100 100)`);
+    const r = ang * Math.PI / 180, fx = 100 + (inv ? 13 : -12), fy = 52, px = 100 + (fx - 100) * Math.cos(r) - (fy - 100) * Math.sin(r), py = 100 + (fx - 100) * Math.sin(r) + (fy - 100) * Math.cos(r);
+    this.band.setAttribute('d', `M${this.ax},60 Q${((this.ax + px) / 2).toFixed(1)},${(62 + 4 * (1 - k)).toFixed(1)} ${px.toFixed(1)},${py.toFixed(1)}`);
+    this.band.setAttribute('stroke-width', (3.2 - 1.2 * k).toFixed(2));
+    const d = inv ? -1 : 1, ax = 100 + d * 30; this.arrow.setAttribute('d', `M${100 + d * 8},24 Q${100 + d * 22},18 ${ax},28 M${ax - d * 6},22 L${ax},28 L${ax - d * 7},31`);
+    this.arrow.setAttribute('opacity', (0.35 + 0.65 * (phase < .5 ? 1 : 0.3)).toFixed(2));
+  }
   render(phase){
+    if (this.ex.foot) return this.footRender(phase);
     const ex = this.ex; let p;
     if (ex.crank){
       p = { ...this.A }; const a = phase*2*Math.PI, c = ex.crank;
