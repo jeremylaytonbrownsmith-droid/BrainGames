@@ -66,12 +66,12 @@ header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
 .btn.big{ width:100%; padding:16px; font-size:17px; margin:10px 0 20px; }
 .grow{ flex:1; }
 .focus{ margin-top:12px; border-top:1px solid #3a3320; padding-top:10px; } .focus summary{ color:var(--muted); font-size:13.5px; font-weight:600; cursor:pointer; } .focus .row{ margin-top:8px; } .focus select{ flex:1; }
-.blk{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:12px; }
-.blk.warm{ background:linear-gradient(160deg,#2a2410,#1d2026 60%); border-color:#4a3d12; } .blk.cool{ background:linear-gradient(160deg,#12242a,#1d2026 60%); border-color:#1f4450; }
+.blk{ background:none; border:0; border-radius:0; padding:4px 0 6px; }
+.blk-dose{ flex:none; min-width:64px; text-align:right; font-size:13px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums; }
 .blk.done{ opacity:.75; }
 .blk-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px; } .blk-head h4{ font-size:18px; margin-top:4px; } .blk-head .btn{ padding:9px 12px; white-space:nowrap; }
 .tag.warm{ background:#3a3214; color:#ffd666; } .tag.cool{ background:#15323b; color:#8fd8ee; }
-.blk-row{ display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid rgba(255,255,255,.06); }
+.blk-row{ display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.07); } .blk-row:last-child{ border-bottom:1px solid rgba(255,255,255,.07); }
 .blk-row .thumb{ width:58px; height:52px; flex:none; border-radius:10px; border:0; padding:0; background:radial-gradient(ellipse at 50% 85%, #262b33, #15171b 70%); }
 .blk-row .txt{ flex:1; min-width:0; text-align:left; background:none; border:0; padding:0; } .blk-row .txt b{ display:block; font-size:15px; } .blk-row .txt span{ font-size:12.5px; color:var(--muted); }
 .blk-row .chk{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); background:var(--panel2); font-weight:700; flex:none; }
@@ -259,7 +259,7 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .lvl-row{ display:flex; align-items:center; gap:12px; margin:12px 0 4px; } .lvl-row .kicker{ margin:0; }
 .lvl{ flex:1; display:grid; grid-template-columns:repeat(3,1fr); background:#1a1d22; border:1px solid var(--line); border-radius:12px; padding:3px; gap:3px; }
 .lvl button{ background:none; border:0; color:var(--muted); font-weight:700; font-size:14px; padding:9px 0; border-radius:9px; }
-.lvl button.on{ background:var(--yellow); color:#111; }
+.lvl button.on{ background:#2b313b; color:var(--yellow); }
 .tag.lv1{ background:#14361f; color:#6fe39a; } .tag.lv2{ background:#3a3214; color:#ffd36a; } .tag.lv3{ background:#3d1717; color:#ff8a8a; }
 .reftabs{ margin:4px 0 12px; }
 .lvl.two{ grid-template-columns:1fr 1fr; }
@@ -338,7 +338,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 /* section sub-tabs: same shape everywhere, colour says where you are */
 .subtabs{ display:flex; gap:4px; background:#16191e; border:1px solid var(--line); border-radius:14px; padding:4px; margin:2px 0 14px; position:sticky; top:calc(env(safe-area-inset-top) + 4px); z-index:5; box-shadow:0 6px 16px rgba(0,0,0,.35); }
 .subtabs button{ flex:1; background:none; border:0; color:var(--muted); font-weight:700; font-size:13.5px; padding:10px 4px; border-radius:10px; white-space:nowrap; }
-.subtabs.tr button.on{ background:var(--yellow); color:#111; } .subtabs.ref button.on{ background:#e0362c; color:#fff; } .subtabs.rec button.on{ background:#2bb3a6; color:#042220; }
+.subtabs button.on{ background:#2b313b; } .subtabs.tr button.on{ color:var(--yellow); } .subtabs.ref button.on{ color:#ff6a5f; } .subtabs.rec button.on{ color:#5fd3c8; }
 /* Today */
 .today-h h2{ font-size:28px; margin:2px 0 10px; }
 .wk7{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:12px 0 4px; } .wk7 div{ background:#1a1d22; border:1px solid var(--line); border-radius:10px; padding:6px 0 8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
@@ -362,7 +362,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .t-log b small{ font:600 13px Inter, sans-serif; color:var(--muted); }
 /* Test plan card spacing */
 .plancard .row .btn{ white-space:nowrap; width:100%; }
-#test .lvl button.on{ background:#e0362c; color:#fff; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2bb3a6; color:#042220; }
+#test .lvl button.on{ background:#2b313b; color:#ff6a5f; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2b313b; color:#5fd3c8; }
 .plancard .row{ display:grid; grid-template-columns:1fr auto; gap:8px; margin-top:4px; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
 .plancard .pl-week{ margin-top:14px; }
 .ic{ width:1em; height:1em; vertical-align:-.15em; flex:none; }
@@ -385,7 +385,9 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .ex-card .open{ background:none; border:0; padding:0; text-align:left; }
 .ex-card > .open{ width:104px; flex:none; background:radial-gradient(ellipse at 50% 85%, #262b33, #15171b 70%); border-radius:12px; }
 .fig{ width:100%; height:100%; display:block; }
-.ex-card svg.fig{ height:112px; }
+.ex-card svg.fig{ height:96px; } .ex-card > .open{ width:92px; }
+.ex-card.next{ border-color:#4a4f5a; } .ex-card.next > .open{ width:128px; } .ex-card.next svg.fig{ height:140px; } .ex-card.next .ex-body h4{ font-size:21px; }
+.dose .dn{ color:var(--text); font-size:14px; }
 .ex-body{ flex:1; min-width:0; }
 .ex-body h4{ font-size:18px; line-height:1.15; margin:4px 0 2px; cursor:pointer; }
 .tag{ display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:#3a2219; color:#ffb49c; margin-right:4px; }
@@ -397,7 +399,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .ex-tools{ display:flex; flex-direction:column; justify-content:space-between; align-items:center; }
 .ex-tools button{ background:var(--panel2); border:1px solid var(--line); border-radius:10px; width:48px; padding:6px 0; font-size:18px; line-height:1; display:flex; flex-direction:column; align-items:center; }
 .ex-tools small{ font-size:10px; color:var(--muted); margin-top:2px; } .ex-tools .rm{ font-size:13px; color:var(--muted); border:0; background:none; }
-.z2-card{ background:linear-gradient(160deg,#2a1716,#1d2026 60%); border:1px solid #4d2a26; border-radius:var(--r); padding:14px; }
+.z2-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:14px; }
 .z2-card.done{ border-color:#2f5a3c; }
 .z2-top{ display:flex; justify-content:space-between; gap:10px; } .z2-top h4{ font-size:20px; margin:4px 0 2px; }
 .z2-sw{ display:flex; flex-direction:column; gap:6px; } .z2-sw button{ background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:6px 10px; font-size:12px; font-weight:700; } .z2-sw button.on{ border-color:var(--red); color:var(--red); }
@@ -4651,13 +4653,13 @@ function renderWorkout(){
     <div class="bar"><i style="width:${total? doneN/total*100 : 0}%"></i></div>
     ${w.items.length ? `<div class="lvl-row"><span class="kicker">Level</span>${levelBar()}</div>` : ''}
     <p class="muted tip">Keep rests short (${S.settings.restSec}s) so your heart rate stays up near Zone 2${zone2() ? ' ('+z2Text()+')' : ''}.</p>
-    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? `<div class="main-h"><div class="kicker main-k">Main workout</div>${w.items.some(i => !i.done.every(Boolean)) ? '<button class="btn primary blk-go2" id="mainGo">▶ Guide me</button>' : ''}</div>` : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
+    <div class="list">${blockCard('warm', w.warm)}${w.items.length ? `<div class="main-h"><div class="kicker main-k">Main workout</div>${w.items.some(i => !i.done.every(Boolean)) ? '<button class="btn blk-go2" id="mainGo">▶ Guide me</button>' : ''}</div>` : ''}${w.items.map((it, i) => card(it, i)).join('')}${w.test ? testCard() : ''}${w.z2 ? z2Card(w.z2) : ''}${blockCard('cool', w.cool)}</div>
     <div class="w-actions">
       <button class="btn" id="addOne">+ Add exercise</button>
       <button class="btn" id="saveR">Save as routine</button>
       <button class="btn ghost" id="discard">Discard</button>
     </div>
-    <button class="btn primary big" id="finish">Finish workout</button>`;
+    <button class="btn ${w.items.every(x => x.done.every(Boolean)) ? 'primary' : ''} big" id="finish">Finish workout</button>`;
   Anim.clear();
   $$('.ex-card').forEach(c => { const i = +c.dataset.i; mountFigure($('svg.fig', c), withVar(EX[w.items[i].id], w.items[i].v || autoVar(w.items[i].id))); });
   if (w.z2) mountFigure($('#z2fig'), EX[w.z2.id]);
@@ -4696,15 +4698,18 @@ function renderWorkout(){
   $('#discard').onclick = () => confirmBox('Discard this workout without logging it?', () => { S.current = null; save(); stopZ2(); keepAwake(false); go('home'); });
   $('#finish').onclick = finish;
 }
+/* short dose for lists: '10 steps forward, 10 back' -> '10 + 10', '2 × 15 m each way' kept short */
+function shortDose(r){ r = String(r || ''); const m = r.match(/^(\d+)\s+steps? forward,\s*(\d+)\s+back/i); if (m) return `${m[1]} + ${m[2]} steps`; const f = r.match(/^(\d+)\s+forward,\s*(\d+)\s+back/i); if (f) return `${f[1]} + ${f[2]}`; return r.replace(/,\s*walking( slowly)?$/i, '').replace(/ each (leg|side)$/i, ' each'); }
 function holdSec(ex){ const m = String(ex.reps).match(/(\d+)\s*(?:to\s*(\d+)\s*)?sec/); return m ? +(m[1]) : 30; }
 function card(it, i){
   const ex = withVar(EX[it.id], it.v || autoVar(it.id)), all = it.done.every(Boolean), wt = S.weights[ex.id];
-  return `<article class="ex-card ${all?'done':''}" data-i="${i}">
+  const next = !all && S.current && S.current.items.findIndex(x => !x.done.every(Boolean)) === i;
+  return `<article class="ex-card ${all?'done':''} ${next?'next':''}" data-i="${i}">
     <button class="open" aria-label="Open ${esc(ex.n)}"><svg class="fig"></svg></button>
     <div class="ex-body">
       <div class="ex-top"><span class="tag">${esc(ex.sub)}</span><span class="tag lv${lvlOf(it.id)}">${LEVEL_NAMES[lvlOf(it.id)]}</span>${ex.side?'<span class="tag dim">each side</span>':''}${it.v?'<span class="tag var">Variation</span>':(varsFor(it.id).length?'<span class="tag dim">+'+varsFor(it.id).length+' variation'+(varsFor(it.id).length>1?'s':'')+'</span>':'')}</div>
       <h4 class="open">${esc(ex.n)}</h4>
-      <div class="dose">${it.done.length} × ${esc(ex.reps)}${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
+      <div class="dose"><b class="dn">${it.done.length} × ${esc(shortDose(ex.reps))}</b>${wt ? ` · <b>${esc(wt)} lb</b>` : ''}</div>
       <div class="fresh ${lastDone(ex.id) ? '' : 'new'}">${lastLabel(ex.id)}</div>
       <div class="sets">${it.done.map((d,k) => `<button class="set ${d?'on':''}" data-k="${k}" aria-label="Set ${k+1}">${d?'✓':k+1}</button>`).join('')}${ex.hold && !all ? `<button class="holdgo" aria-label="Start hold timer">⏱ ${holdSec(ex)}s</button>` : ''}</div>
     </div>
@@ -4729,10 +4734,10 @@ function blockCard(b, blk){
   const all = blk.done.every(Boolean);
   return `<article class="blk ${b} ${all?'done':''}">
     <div class="blk-head"><div><span class="tag ${b==='warm'?'warm':'cool'}">${b==='warm'?'Warm-up':'Cool-down'}</span><h4>${b==='warm'?'Get loose':'Stretch it out'} · ${mins} min</h4></div>
-    <button class="btn ${all?'':'primary'} blk-go" data-b="${b}">${all ? 'Done ✓' : '▶ Guide me'}</button></div>
+    <button class="btn blk-go" data-b="${b}">${all ? 'Done ✓' : '▶ Guide me'}</button></div>
     ${blk.ids.map((id, k) => { const e = EXV(id); return `<div class="blk-row ${blk.done[k]?'on':''}" data-b="${b}" data-k="${k}" data-id="${id}">
       <button class="bn thumb" aria-label="How to do ${esc(e.n)}"><svg class="fig"></svg></button>
-      <button class="bn txt"><b>${esc(e.n)}</b><span>${esc(e.reps)}${e.eq.includes('loop') ? ' · booty band' : ''}</span></button>
+      <button class="bn txt"><b>${esc(e.n)}</b>${e.eq.includes('loop') ? '<span>Booty band</span>' : ''}</button><span class="blk-dose">${esc(shortDose(e.reps))}</span>
       <button class="chk" aria-label="Mark done">${blk.done[k]?'✓':''}</button></div>`; }).join('')}
   </article>`;
 }
