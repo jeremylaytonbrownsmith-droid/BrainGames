@@ -380,6 +380,9 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 #test .lvl button.on{ background:#2b313b; color:#ff6a5f; } #rehab .lvl button.on, #mom .lvl button.on{ background:#2b313b; color:#5fd3c8; }
 .plancard .row, .plancard .row.wrap{ display:grid; width:100%; max-width:none; padding:0; margin-left:0; margin-right:0; box-sizing:border-box; justify-content:stretch; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; } .plancard .row .btn{ height:52px; font-size:16px; padding:0 10px; display:flex; align-items:center; justify-content:center; } .plancard .row .btn{ margin:0; } .plancard .row .redbtn:only-child{ grid-column:1/-1; }
 .plancard .pl-week{ margin-top:14px; } .pl-d{ cursor:pointer; } .pl-d:active{ background:#252a32 !important; } .pl-today{ cursor:pointer; }
+.pl-more{ display:inline-block; margin-top:8px; font-size:14px; font-weight:700; color:#ff8a8a; }
+.pl-how{ margin:8px 0; } .pl-how ol{ margin:6px 0 12px; padding-left:20px; } .pl-how li{ margin:5px 0; } .pl-how .kicker{ margin-top:10px; }
+.pl-eff{ display:grid; gap:2px; padding:8px 10px; margin:6px 0; border-radius:10px; background:rgba(255,255,255,.04); } .pl-eff span{ font-size:13.5px; color:var(--muted); }
 .pl-all{ width:100%; margin:4px 0 10px; }
 .pl-phases{ display:grid; gap:8px; margin:10px 0 14px; } .pl-phases div{ display:grid; gap:2px; padding:10px 12px; border-left:3px solid #ff5a5a; background:rgba(255,255,255,.03); border-radius:0 10px 10px 0; } .pl-phases span{ font-size:13px; color:var(--muted); }
 .pl-weeks{ display:grid; gap:0; max-height:46vh; overflow:auto; margin-bottom:12px; } .pl-weeks > div{ padding:9px 2px; border-top:1px solid rgba(255,255,255,.07); } .pl-weeks .pw-h{ display:flex; justify-content:space-between; gap:8px; } .pl-weeks .pw-h span{ font-size:12.5px; color:var(--muted); } .pl-weeks p{ margin:3px 0 0; font-size:13px; color:var(--text); } .pl-weeks .easy .pw-h span{ color:#5fd3c8; }
@@ -6585,7 +6588,7 @@ function planSection(){
       <div class="pl-head"><h2>${I.after ? 'Plan complete' : I.before ? `${baseInfo(I).name}` : `Week ${I.wk} of 8`}</h2><span>${I.left >= 0 ? `${I.left} day${I.left === 1 ? '' : 's'} to test` : 'Test done'}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       ${I.before ? `<p class="small muted pl-phase">Base phase, ${baseInfo(I).wb} week${baseInfo(I).wb === 1 ? '' : 's'} until the 8-week test block starts ${I.start.toLocaleDateString('default', { month:'short', day:'numeric' })}.${baseInfo(I).easy ? ' This is an easier week so your body can catch up.' : ''}</p>` : ''}
-      <div class="pl-today ${done ? 'done' : ''}"><div class="pl-ic">${PLAN_IC[today.k]}</div><div><div class="kicker">Today</div><b>${today.title}</b><p class="small">${today.what}</p></div></div>
+      <div class="pl-today ${done ? 'done' : ''}"><div class="pl-ic">${PLAN_IC[today.k]}</div><div><div class="kicker">Today</div><b>${today.title}</b><p class="small">${today.what}</p>${planHow(today) ? '<span class="pl-more">How to do it ›</span>' : ''}</div></div>
       <div class="row wrap">${planButtons(today)}${['rest','base','done'].includes(today.k) ? '' : `<button class="btn ${done ? '' : 'ghost'}" id="plDone">${done ? '✓ Done' : 'Mark done'}</button>`}</div>
       <div class="pl-week">${week.slice(1).map(({ d, s }, k) => `<div class="pl-d" data-k="${k + 1}" role="button" tabindex="0"><span>${d.toLocaleDateString('default', { weekday:'short' })}</span><i>${PLAN_IC[s.k]}</i><small>${s.title}</small></div>`).join('')}</div>
       <button class="btn pl-all" id="plAll">See the full plan</button>
@@ -6607,10 +6610,40 @@ const PLAN_WHY = {
   speed:'Short, relaxed fast running keeps your top speed and teaches quick, efficient strides without fatigue.',
   reps:'Practice at exact test speed so the pace becomes automatic and you know where you stand.',
   test:'Test day. Trust the work.', rest:'Fitness is built while you recover. Rest days make the hard days count.', done:'' };
+/* plain how-to for each session, with an effort guide anyone can use */
+const PLAN_HOW = {
+  Fartlek:{ what:'Fartlek is Swedish for "speed play": a continuous run where you switch between a steady push and an easy jog. You never stop.',
+    steps:['Jog easy for 10 minutes to warm up.','Run 1 minute steady, then 1 minute easy jog. That is one rep.','Repeat for all the reps without stopping, then jog or walk 5 minutes to cool down.'],
+    effort:[['Easy jog','3 to 4 out of 10. You could chat in full sentences.'],['Steady (75%)','6 to 7 out of 10. Breathing harder but in rhythm. You can say a short sentence, not chat. Not a sprint.']],
+    where:'Road, track, park or treadmill. On a treadmill: if your easy jog is 6 mph, steady is about 7 to 7.5 mph.' },
+  Tempo:{ what:'A tempo run is a sustained "comfortably hard" effort. It raises the pace you can hold before your legs fill up.',
+    steps:['Jog easy for 10 minutes to warm up.','Run 5 minutes comfortably hard, then jog 2 minutes easy.','Repeat for all the reps, then jog or walk 5 minutes to cool down.'],
+    effort:[['Easy jog','3 to 4 out of 10.'],['Comfortably hard','7 out of 10. You can say a few words at a time, not sentences. You could hold it for about 30 to 40 minutes if you had to.']],
+    where:'Flat road, track or treadmill. On a treadmill: about 1 to 1.5 mph faster than your easy jog.' },
+  Strides:{ what:'Strides are short, relaxed fast runs. They teach quick, smooth running without tiring you out.',
+    steps:['Run 20 minutes easy Zone 2 first.','Accelerate smoothly over about 60 m, hold it for a few seconds, then ease off.','Walk back to the start, which is your rest. Repeat.'],
+    effort:[['Stride','About 80 percent: fast but relaxed. Tall posture, loose shoulders, quick feet. Never strain.']],
+    where:'Grass, a field or a track. Flat is best.' },
+  Accelerations:{ what:'Short builds from a jog, like an AR reacting to a long ball.',
+    steps:['Run 20 minutes easy first.','From a jog, build fast over 30 m, then ease off.','Walk back. After the last one, do 5 minutes of side shuffles and backpedals.'],
+    effort:[['Acceleration','Build to about 90 percent by the end of the 30 m. Stay relaxed.']], where:'Grass, a field or a track.' },
+  'Long intervals':{ what:'Hard, sustained repeats of 3 to 5 minutes. This is the main engine builder for the test.',
+    steps:['Jog easy for 10 minutes to warm up.','Run the hard rep at about 90 percent, then jog 3 minutes easy.','Repeat for all reps, then cool down.'],
+    effort:[['Hard (90%)','8 to 9 out of 10. Hard but even pace from start to finish. Only a word or two.']], where:'Track, road or treadmill.' },
+  Speed:{ what:'Short sprints with full rest, for top speed.', steps:['Warm up 8 minutes, then 3 build-ups.','Sprint 40 m all out.','Walk back slowly, about 60 seconds per rep.'], effort:[['Sprint','All out, but with good form.']], where:'Grass or a track.' },
+  'Zone 2':{ what:'Easy, steady aerobic work. It should feel almost too easy.', steps:['Keep the same easy effort for the whole time.','Bike, treadmill, jog or brisk walk all count.'], effort:[['Zone 2','3 to 4 out of 10. You can talk in full sentences. If you have a heart rate watch, stay in your Zone 2 range.']], where:'Anywhere.' },
+};
+function planHow(s){
+  const key = s.k === 'z2' ? 'Zone 2' : s.label || (s.k === 'long' ? 'Long intervals' : s.k === 'speed' ? 'Speed' : null), H = key && PLAN_HOW[key];
+  if (!H) return '';
+  return `<div class="pl-how"><p>${H.what}</p><div class="kicker">How to do it</div><ol>${H.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    <div class="kicker">Effort guide</div>${H.effort.map(([a, b]) => `<div class="pl-eff"><b>${a}</b><span>${b}</span></div>`).join('')}
+    <p class="small muted"><b>Where:</b> ${H.where}</p></div>`;
+}
 function planDaySheet(d){
   const s = planDay(d), when = d.toLocaleDateString('default', { weekday:'long', month:'short', day:'numeric' });
   sheet(`<div class="kicker red">${when}${s.base ? ' · ' + s.base : s.wk ? ' · Week ' + s.wk + ' of 8' : ''}</div><h3>${s.title}</h3>
-    <p>${s.what}</p>${PLAN_WHY[s.k] ? `<p class="small muted"><b>Why:</b> ${PLAN_WHY[s.k]}</p>` : ''}
+    <p>${s.what}</p>${planHow(s)}${PLAN_WHY[s.k] ? `<p class="small muted"><b>Why:</b> ${PLAN_WHY[s.k]}</p>` : ''}
     <button class="btn big" id="pdOk">Close</button>`);
   $('#pdOk').onclick = closeSheet;
 }
