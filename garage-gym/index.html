@@ -6118,7 +6118,16 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))), TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
+  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
+  if (live){
+    // two touches: glide over to the second line after the first pass
+    if (P.two){ const u = Math.max(0, Math.min(1, (t - .15) / Math.max(.3, P.two.t2 - .45))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
+    // keep the receiver, the ball and the second receiver on screen
+    const keys = [at(P.rec, t), ballAt(P, t)]; if (P.two && t > 0) keys.push(at(P.two.rec, t));
+    const m = w * .1; let lo = -1e9, hi = 1e9;
+    keys.forEach(k => { const d = Math.max(.5, k.x - camX), a1 = k.y - (cx - m) * d / f, a2 = k.y - (cx - (w - m)) * d / f; lo = Math.max(lo, Math.min(a1, a2)); hi = Math.min(hi, Math.max(a1, a2)); });
+    if (lo <= hi) yC = Math.max(lo, Math.min(hi, yC)); else yC = (lo + hi) / 2;
+  }
   const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .3) : (P.throwIn ? .12 : .22)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h * (lawv ? 1 : TL * 1.9) - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
