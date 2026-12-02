@@ -3376,13 +3376,13 @@ const EXERCISES = [
       { hip:[95,90], an1:[82,F-8], an2:[108,F], us1:.7, us2:.7, ha1:[85,62], ha2:[105,62], ea1:1, ea2:-1 },
       { hip:[90,92], an1:[70,F], an2:[110,F], us1:.7, us2:.7, ha1:[80,64], ha2:[100,64], ea1:1, ea2:-1 },
       { hip:[95,90], an1:[82,F], an2:[108,F-8], us1:.7, us2:.7, ha1:[85,62], ha2:[105,62], ea1:1, ea2:-1 } ] },
-{ id:'crosscrawl', n:'Cross-Body Knee to Hand', a:['warmup'], sub:'Cross-lateral', m:['abs','obliques','hipflex'], eq:[], time:45, tempo:.7, view:'front',
+{ id:'crosscrawl', n:'Cross-Body Knee to Hand', a:['warmup'], sub:'Cross-lateral', m:['abs','obliq','hipflex'], eq:[], time:45, tempo:.7, view:'front',
   sets:1, reps:'10 each side', load:'Bodyweight. March in place or walk forward.',
   cues:['Stand tall, arms relaxed.','Lift one knee up and across toward the middle of your body.','Reach the opposite hand down to tap the knee.','Switch sides with a steady rhythm, like a slow march.'],
-  K:[ { hip:[100,77], an1:[92,F], an2:[108,F] },
-      { hip:[100,78], t:-6, an1:[92,F], an2:[100,118], ka2:1, ha1:[101,100], ea1:-1, ua2:40, fa2:30 },
-      { hip:[100,77], an1:[92,F], an2:[108,F] },
-      { hip:[100,78], t:6, an1:[100,118], ka1:-1, an2:[108,F], ha2:[99,100], ea2:1, ua1:-40, fa1:-30 } ] },
+  K:[ { hip:[100,77], th1:-2, ts1:1, sh1:-1, th2:2, ts2:1, sh2:1 },
+      { hip:[100,78], t:-5, shy:-3, th1:-1, ts1:1, sh1:-1, th2:-158, ts2:.42, sh2:-12, ha1:[101,93], ea1:-1, ua2:30, fa2:20 },
+      { hip:[100,77], th1:-2, ts1:1, sh1:-1, th2:2, ts2:1, sh2:1 },
+      { hip:[100,78], t:5, shy:3, th1:158, ts1:.42, sh1:12, th2:1, ts2:1, sh2:1, ha2:[99,93], ea2:1, ua1:-30, fa1:-20 } ] },
 /* ---------------- COOL-DOWN ---------------- */
 { id:'kneehug', n:'Walking Knee Hug', a:['cooldown'], sub:'Glutes & hips', m:['glutes','hams','hipflex'], eq:[], time:45, tempo:.9,
   sets:1, reps:'8 each leg, walking slowly', load:'Bodyweight. Rise onto the toes of the standing foot if balance allows.',
@@ -3981,8 +3981,8 @@ function solveFront(p){
     if (p['ha'+i]) { const r = ik(root, p['ha'+i], LEN.ua*s, LEN.fa*s, p['ea'+i] ?? (i===1 ? -1 : 1)); J['el'+i]=r[0]; J['ha'+i]=r[1]; }
     else { J['el'+i] = seg(root, p['ua'+i], LEN.ua*s); J['ha'+i] = seg(J['el'+i], p['fa'+i], LEN.fa*s*(p['fs'+i] ?? 1)); }
     const hr = J['hp'+i];
-    if (p['an'+i]) { const r = ik(hr, p['an'+i], LEN.th, LEN.sh, p['ka'+i] ?? (i===1 ? 1 : -1)); J['kn'+i]=r[0]; J['an'+i]=r[1]; }
-    else { J['kn'+i] = seg(hr, p['th'+i], LEN.th); J['an'+i] = seg(J['kn'+i], p['sh'+i], LEN.sh); }
+    if (p['an'+i] && p['th'+i] == null) { const r = ik(hr, p['an'+i], LEN.th, LEN.sh, p['ka'+i] ?? (i===1 ? 1 : -1)); J['kn'+i]=r[0]; J['an'+i]=r[1]; }
+    else { J['kn'+i] = seg(hr, p['th'+i], LEN.th*(p['ts'+i] ?? 1)); J['an'+i] = seg(J['kn'+i], p['sh'+i], LEN.sh); }
     J['to'+i] = seg(J['an'+i], p['ft'+i], LEN.ft*0.62);
   }
   return J;
