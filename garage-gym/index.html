@@ -320,6 +320,11 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 .ob-dots{ display:flex; gap:6px; justify-content:center; margin-bottom:8px; } .ob-dots i{ width:28px; height:4px; border-radius:2px; background:#2b3038; } .ob-dots i.on{ background:var(--yellow); }
 .ob-logo{ width:72px; margin:4px auto 0; } .ob-logo svg{ width:100%; height:auto; }
 .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px; } .chip{ background:#1f232a; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:9px 14px; font-weight:600; font-size:14px; } .chip.on{ background:var(--yellow); color:#111; border-color:var(--yellow); }
+.ob-roles{ display:grid; gap:10px; margin:14px 0; } .ob-role{ text-align:left; background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:14px 16px; color:var(--text); display:grid; gap:4px; }
+.ob-role b{ font-size:17px; } .ob-role span{ font-size:13px; color:var(--muted); font-weight:500; } .ob-role.on{ border-color:var(--yellow); box-shadow:inset 0 0 0 1px var(--yellow); }
+.ob-form label{ display:grid; gap:6px; margin:12px 0; font-size:14px; font-weight:600; } .ob-form label .muted{ font-weight:500; }
+.ob-form input{ width:100%; min-width:0; min-height:48px; box-sizing:border-box; } .ob-form .three{ margin:4px 0; } .ob-form .three label{ margin:0; }
+.ob-form input[type=date]{ -webkit-appearance:none; appearance:none; text-align:left; display:block; }
 .three{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .three label{ font-size:12.5px; color:var(--muted); font-weight:600; display:grid; gap:4px; } .three input{ width:100%; min-width:0; }
 .eqgrid{ display:grid; grid-template-columns:1fr 1fr; gap:6px; } .eqc{ display:flex; gap:8px; align-items:center; background:#1a1d22; border:1px solid var(--line); border-radius:10px; padding:9px 10px; font-size:13px; } .eqc input{ width:18px; height:18px; accent-color:var(--yellow); flex:none; }
 .ob-tip{ background:#10261a; border:1px solid #2f5a3c; border-radius:12px; padding:10px 12px; margin:14px 0 4px; display:flex; flex-direction:column; gap:3px; font-size:13px; } .ob-tip span{ color:#c9e9d3; }
@@ -6646,7 +6651,7 @@ function planHome(){
 const APP_URL = 'https://jeremylaytonbrownsmith-droid.github.io/BrainGames/garage-gym/';
 const FEEDBACK_EMAIL = '';           // set an address to turn on the Send feedback button
 const APP_VERSION = '2.0';
-const ROLES = [['ref','Referee'],['ar','Assistant referee'],['youth','Youth referee'],['assignor','Assignor or instructor'],['train','Just training']];
+const ROLES = [['ref','I referee','Fitness test plan, interval timer and the offside trainer, plus workouts.'],['train','Just training','Home workouts and recovery. You can turn on the Referee tab later in Settings.']];
 
 /* existing users keep everything on and skip setup */
 (function initProfile(){
@@ -6710,21 +6715,20 @@ function onboard(step = 1){
     sheet(`${dots}<div class="ob-logo">${LOGO}</div><h3>Welcome to Garage Gym</h3>
       ${S.group ? `<p class="small"><b>Recommended by ${esc(S.group.name)}.</b></p>` : ''}
       <p class="small muted">Home workouts, a FIFA fitness test timer and an offside trainer. Everything stays on your phone. No account.</p>
-      <div class="kicker">I am a</div>
-      <div class="chips">${ROLES.map(([k,l]) => `<button class="chip ${P.role===k?'on':''}" data-r="${k}">${l}</button>`).join('')}</div>
+      <div class="ob-roles">${ROLES.map(([k,l,d]) => `<button class="ob-role ${(P.role===k || (k==='ref' && isRef))?'on':''}" data-r="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
       <button class="btn primary big" id="ob1" ${P.role?'':'disabled'}>Next</button>`);
-    $$('.chip[data-r]').forEach(b => b.onclick = () => { P.role = b.dataset.r; const ref = b.dataset.r !== 'train'; st.mods.test = ref; save(); onboard(1); });
+    $$('.ob-role[data-r]').forEach(b => b.onclick = () => { P.role = b.dataset.r; const ref = b.dataset.r !== 'train'; st.mods.test = ref; save(); onboard(1); });
     $('#ob1').onclick = () => onboard(2);
     return;
   }
   if (step === 2){
     const T = st.test;
-    sheet(`${dots}<h3>About you</h3>
+    sheet(`${dots}<h3>About you</h3><div class="ob-form">
       <label>Age, for your Zone 2 heart rate<input type="number" inputmode="numeric" id="obAge" value="${esc(st.age)}" placeholder="e.g. 34"></label>
       ${isRef ? `<div class="kicker" style="margin-top:14px">My fitness test standard</div>
       <p class="small muted">Use the run and walk times for your level. Check with your association if you are not sure.</p>
       <div class="three"><label>Run (s)<input type="number" inputmode="numeric" id="obRun" value="${T.run}"></label><label>Walk (s)<input type="number" inputmode="numeric" id="obWalk" value="${T.walk}"></label><label>Reps<input type="number" inputmode="numeric" id="obReps" value="${T.reps}"></label></div>
-      <label>Next test date (optional)<input type="date" id="obDate" value="${esc(P.testDate||'')}"></label>` : ''}
+      <label><span>Next test date <span class="muted">(optional)</span></span><input type="date" id="obDate" value="${esc(P.testDate||'')}"></label>` : ''}</div>
       <div class="row"><button class="btn" id="obB">Back</button><button class="btn primary grow" id="ob2">Next</button></div>`);
     const keep = () => {
       st.age = $('#obAge').value;
