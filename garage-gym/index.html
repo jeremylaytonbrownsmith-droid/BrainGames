@@ -2990,8 +2990,8 @@ const EXERCISES = [
   sets:3, reps:'12', load:'10 to 25 lb dumbbells. Go lighter than your press.',
   cues:['Lie on the bench, dumbbells up, palms facing.','Soft elbows, open the arms wide like a hug.','Feel the stretch across the chest.','Squeeze back to the top.'],
   view:'front', top:true,
-  A:{ hip:[100,112], tl:1, an1:[60,170], an2:[140,170], ka1:-1, ka2:1, ft1:-100, ft2:100, ua1:78, fa1:84, ua2:-78, fa2:-84, us1:.22, us2:.22 },
-  B:{ hip:[100,112], tl:1, an1:[60,170], an2:[140,170], ka1:-1, ka2:1, ft1:-100, ft2:100, ua1:-96, fa1:-82, ua2:96, fa2:82, us1:1, us2:1 },
+  A:{ hip:[100,112], tl:1, th1:-4, ts1:.95, sh1:-72, ss1:.55, ft1:-40, th2:4, ts2:.95, sh2:72, ss2:.55, ft2:40, ua1:78, fa1:84, ua2:-78, fa2:-84, us1:.22, us2:.22 },
+  B:{ hip:[100,112], tl:1, th1:-4, ts1:.95, sh1:-72, ss1:.55, ft1:-40, th2:4, ts2:.95, sh2:72, ss2:.55, ft2:40, ua1:-96, fa1:-82, ua2:96, fa2:82, us1:1, us2:1 },
   props:[{type:'benchTop'},{type:'db',at:'ha1'},{type:'db',at:'ha2'}] },
 { id:'trxpress', n:'TRX Chest Press', a:['chest'], sub:'Chest', m:['chest','triceps','abs'], eq:['trx'],
   sets:3, reps:'12', load:'Bodyweight. Step feet back to make it harder.',
@@ -3964,7 +3964,7 @@ function solvePose(p){
     if (p['ha'+i]) { const r = ik(J.sh, p['ha'+i], LEN.ua, LEN.fa, p['ea'+i] ?? 1); J['el'+i]=r[0]; J['ha'+i]=r[1]; }
     else { J['el'+i] = seg(J.sh, p['ua'+i], LEN.ua); J['ha'+i] = seg(J['el'+i], p['fa'+i], LEN.fa); }
     if (p['an'+i]) { const r = ik(J.hip, p['an'+i], LEN.th, LEN.sh, p['ka'+i] ?? -1); J['kn'+i]=r[0]; J['an'+i]=r[1]; }
-    else { J['kn'+i] = seg(J.hip, p['th'+i], LEN.th); J['an'+i] = seg(J['kn'+i], p['sh'+i], LEN.sh); }
+    else { J['kn'+i] = seg(J.hip, p['th'+i], LEN.th); J['an'+i] = seg(J['kn'+i], p['sh'+i], LEN.sh*(p['ss'+i] ?? 1)); }
     J['to'+i] = seg(J['an'+i], p['ft'+i], LEN.ft);
   }
   return J;
@@ -4008,8 +4008,10 @@ function drawStatic(g, pr){
     if (pr.type==='box') el('rect',{x:pr.x1+3,y:pr.y+6,width:pr.x2-pr.x1-6,height:FLOOR_Y-pr.y-6,fill:C.bench,opacity:.55},g);
     else { el('rect',{x:pr.x1+6,y:pr.y+6,width:4,height:FLOOR_Y-pr.y-6,fill:C.bench},g); el('rect',{x:pr.x2-10,y:pr.y+6,width:4,height:FLOOR_Y-pr.y-6,fill:C.bench},g); }
   } else if (pr.type==='benchTop'){   // bench seen from above
-    el('rect',{x:84,y:30,width:32,height:128,rx:5,fill:C.bench},g);
-    el('rect',{x:87,y:33,width:26,height:122,rx:4,fill:C.benchTop},g);
+    el('rect',{x:18,y:8,width:164,height:170,rx:12,fill:'#242a33'},g);
+    el('rect',{x:80,y:26,width:40,height:128,rx:6,fill:'#4a525d'},g);
+    el('rect',{x:83,y:29,width:34,height:122,rx:5,fill:'#8a95a2'},g);
+    el('line',{x1:83,y1:100,x2:117,y2:100,stroke:'#6f7a87','stroke-width':1.2},g);
   } else if (pr.type==='incline'){
     el('line',{x1:pr.x1,y1:pr.y1,x2:pr.x2,y2:pr.y2,stroke:C.benchTop,'stroke-width':6,'stroke-linecap':'round'},g);
     el('rect',{x:pr.seat[0],y:pr.y2-2,width:pr.seat[1]-pr.seat[0],height:6,rx:2,fill:C.benchTop},g);
