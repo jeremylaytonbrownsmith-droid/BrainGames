@@ -3488,8 +3488,9 @@ const EXERCISES = [
 { id:'pelvictilt', n:'Pelvic Tilts', a:['mom'], sub:'Core', m:['abs','lowback'], eq:[], time:60,
   sets:1, reps:'10 slow', load:'Bodyweight.',
   cues:['Lie on your back, knees bent, feet flat.','Breathe out and gently flatten your low back into the floor.','Breathe in and let it return to a small natural arch.','Small, slow and pain free.'],
-  A:{ hip:[100,152], t:-90, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
-  B:{ hip:[100,148], t:-96, an1:[140,F], an2:[137,F], ua1:92, fa1:92, ua2:92, fa2:92 } },
+  A:{ hip:[100,151], t:-92, arch:1, an1:[140,F], an2:[137,F], ua1:90, fa1:90, ua2:90, fa2:90 },
+  B:{ hip:[101,147], t:-99, arch:0, an1:[140,F], an2:[137,F], ua1:92, fa1:92, ua2:92, fa2:92 },
+  props:[{ type:'tilt' }] },
 { id:'heelslide', n:'Heel Slides', a:['mom'], sub:'Deep core', m:['abs','hipflex'], eq:[], time:60, side:true,
   sets:1, reps:'8 each leg', load:'Bodyweight. A towel under the heel helps it glide.',
   cues:['Lie on your back, knees bent.','Breathe out, gently draw the belly in, and slide one heel away along the floor.','Keep the pelvis still and level.','Breathe in as you slide it back. Switch legs.'],
@@ -4155,6 +4156,7 @@ class Figure {
       else if (pr.type==='bandh'){ node = el('path',{stroke:'#ff7a1a','stroke-width':3,fill:'none'},this.svg); }
       else if (pr.type==='ball'){ node = el('circle',{r:5,fill:'#4fb3d9',stroke:'#121418','stroke-width':1.2},this.svg); }
       else if (pr.type==='kball'){ node = el('circle',{r:6,fill:'#ff8a3d',stroke:'#121418','stroke-width':1.2},this.svg); }
+      else if (pr.type==='tilt'){ node = el('g',{},this.svg); { el('path',{class:'tg',fill:'rgba(255,122,26,.35)',stroke:'#ff7a1a','stroke-width':1.4},node); el('path',{class:'ta',fill:'none',stroke:'#ffc21a','stroke-width':2,'stroke-linecap':'round'},node); el('path',{class:'th',fill:'#ffc21a'},node); } }
       else if (pr.type==='loop'){ node = el('rect',{x:-7,y:-2.6,width:14,height:5.2,rx:2.6,fill:'#ff4fa0',stroke:'#121418','stroke-width':1},this.svg); }
       else return;
       this.dyn.push({ pr, node });
@@ -4176,7 +4178,7 @@ class Figure {
       if (ex.spin && this.front){ const a = phase*2*Math.PI, sy = p.hip[1]-50+4; p.ha1 = [100-12.5-47+7*Math.cos(a), sy+7*Math.sin(a)]; p.ha2 = [100+12.5+47-7*Math.cos(a), sy+7*Math.sin(a)]; }
       else if (ex.spin){ const a = phase*360; p.ua1 = p.fa1 = p.ua2 = p.fa2 = a; }
     }
-    const J = this.front ? solveFront(p) : solvePose(p); this.J = J;
+    const J = this.front ? solveFront(p) : solvePose(p); this.J = J; this.lp = p;
     for (const s of this.segs){
       const a = J[s.a], b = J[s.b], [ra, rb] = s.r; let dx = b.x-a.x, dy = b.y-a.y; const l = Math.hypot(dx,dy) || 0.01; dx/=l; dy/=l; const nx = -dy, ny = dx;
       const P = (p, r, sgn) => (p.x+nx*r*sgn).toFixed(1)+','+(p.y+ny*r*sgn).toFixed(1);
@@ -4227,6 +4229,17 @@ class Figure {
         d.line.setAttribute('x1',p1.x-3); d.line.setAttribute('y1',p1.y); d.line.setAttribute('x2',p2.x+3); d.line.setAttribute('y2',p2.y);
       } else if (pr.type==='loop'){
         const h = J.hip, k = J.kn1; d.node.setAttribute('transform', `translate(${(h.x+(k.x-h.x)*0.82).toFixed(1)},${(h.y+(k.y-h.y)*0.82).toFixed(1)}) rotate(${(Math.atan2(k.y-h.y,k.x-h.x)*180/Math.PI+90).toFixed(1)})`);
+      } else if (pr.type==='tilt'){
+        // low-back arch: a gap under the waist that closes as the back flattens, plus an arrow at the pelvis
+        const a = Math.max(0, Math.min(1, this.lp.arch ?? 0)), h = J.hip, s = J.sh, mx = h.x + (s.x - h.x) * .38, gy = FLOOR_Y - 1;
+        const top = gy - 2 - a * 11;
+        d.node.querySelector('.tg').setAttribute('d', `M${(h.x - 4).toFixed(1)},${gy} Q${mx.toFixed(1)},${top.toFixed(1)} ${(h.x + (s.x - h.x) * .75).toFixed(1)},${gy} Z`);
+        d.node.querySelector('.tg').setAttribute('opacity', (0.25 + a * .75).toFixed(2));
+        const cx = h.x + 2, cy = h.y - 12, r = 9, dir = a < .5 ? 1 : -1, a0 = -2.4, a1 = -.6;
+        const p0 = { x: cx + r * Math.cos(a0), y: cy + r * Math.sin(a0) }, p1 = { x: cx + r * Math.cos(a1), y: cy + r * Math.sin(a1) };
+        d.node.querySelector('.ta').setAttribute('d', `M${p0.x.toFixed(1)},${p0.y.toFixed(1)} A${r},${r} 0 0 1 ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`);
+        const tip = dir > 0 ? p1 : p0, ang = dir > 0 ? a1 + Math.PI / 2 : a0 - Math.PI / 2;
+        d.node.querySelector('.th').setAttribute('d', `M${(tip.x + Math.cos(ang) * 4).toFixed(1)},${(tip.y + Math.sin(ang) * 4).toFixed(1)} L${(tip.x + Math.cos(ang + 2.4) * 3.5).toFixed(1)},${(tip.y + Math.sin(ang + 2.4) * 3.5).toFixed(1)} L${(tip.x + Math.cos(ang - 2.4) * 3.5).toFixed(1)},${(tip.y + Math.sin(ang - 2.4) * 3.5).toFixed(1)}Z`);
       } else if (pr.type==='bandh'){
         d.node.setAttribute('d', `M${J.ha1.x},${J.ha1.y} L${J.ha2.x},${J.ha2.y}`);
       }
