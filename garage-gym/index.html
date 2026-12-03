@@ -7289,6 +7289,14 @@ function bindInstall(){
 }
 
 </script>
-<script>if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js'); } catch(e){} }</script>
+<script>
+const APP_VER = 'garage-gym-v81';
+if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
+// coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
+(function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
+  fetch('sw.js?ts=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(tx => { const m = tx.match(/garage-gym-v\d+/); busy = false;
+    if (m && m[0] !== APP_VER && !document.body.classList.contains('fs-open') && !(document.querySelector('#ofC') && document.querySelector('#ofC').offsetParent)) location.reload(); }).catch(() => { busy = false; }); };
+  document.addEventListener('visibilitychange', check); addEventListener('pageshow', check); setTimeout(check, 1500); })();
+</script>
 </body>
 </html>
