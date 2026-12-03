@@ -301,6 +301,10 @@ select, input[type=number], input[type=date], .txt{ background:var(--panel2); co
 @keyframes ofup{ 0%{ transform:scale(.7); opacity:0; } 60%{ transform:scale(1.06); opacity:1; } 100%{ transform:scale(1); } }
 .rbadge{ flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .of-msg.rp-hide{ opacity:0 !important; transition:opacity .2s; pointer-events:none; }
+.of-goal{position:absolute;left:50%;top:66%;transform:translate(-50%,-50%) scale(.6);font-family:Oswald,Impact,sans-serif;letter-spacing:.04em;pointer-events:none;animation:ofGoal .45s cubic-bezier(.2,1.6,.4,1) forwards;z-index:6}
+.of-goal b{display:block;font-size:44px;line-height:1;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 24px rgba(0,0,0,.5);white-space:nowrap}
+.of-goal.in b{font-size:64px;color:#ffd21a}
+@keyframes ofGoal{to{transform:translate(-50%,-50%) scale(1)}}
 .of-banner{ position:absolute; left:50%; top:30%; transform:translate(-50%,-50%); z-index:5; pointer-events:none; text-align:center; animation:ofban 1.9s cubic-bezier(.2,.8,.2,1) forwards; }
 .of-banner i{ display:block; color:#ff8a3a; } .of-banner i .ic{ width:34px; height:34px; filter:drop-shadow(0 0 10px rgba(255,138,58,.8)); }
 .of-banner b{ display:block; font:700 44px/1 Oswald, sans-serif; letter-spacing:.04em; color:#fff; text-shadow:0 0 18px rgba(255,138,58,.9), 0 3px 0 #b84a10; font-style:italic; }
@@ -6083,7 +6087,7 @@ function addMoves(P){
   const tEnd = (P.two ? P.two.t2 : 0) + .2, pre = -(P.before || 2.2) - .3;
   // human limits: about 8 m/s² of braking or burst, so faster players need longer to stop, cut or turn
   const AMAX = 8, lo = pre, hi = -.45;
-  const seg = (p, w, kp, kl, hold, ts0) => { const m = ts0 != null ? ts0 + w / 2 : (lo + hi) / 2, v = vel(p, Math.min(m, -.01)), sp = Math.hypot(v.vx, v.vy); if (sp < .8) return;
+  const seg = (p, w, kp, kl, hold, ts0) => { const m = ts0 != null ? ts0 + w / 2 : (lo + hi) / 2, v = vel(p, ts0 != null ? ts0 : Math.min(m, -.01)), sp = Math.hypot(v.vx, v.vy); if (sp < .8) return;
     let dv = Math.hypot(kp, kl) * sp; const need = dv * (hold ? 1.5 : Math.PI) / AMAX; w = Math.max(w, need);
     const room = ts0 != null ? 2 : hi - lo; if (w > room){ const f = room / w; kp *= f; kl *= f; w = room; }
     const ts = ts0 != null ? ts0 : lo + Math.random() * (hi - lo - w), ux = v.vx / sp, uy = v.vy / sp;
@@ -6095,6 +6099,10 @@ function addMoves(P){
     else if (r < .8) seg(p, rnd(.7, 1.1), rnd(.3, .5), side() * rnd(.4, .7));  // cut
     if (!inv.has(p) && Math.random() < .7) seg(p, rnd(.6, 1), rnd(.5, .85), 0, true, tEnd + rnd(0, .3));   // pulls up after the pass
   });
+  // receivers take a touch and slow to set up the shot instead of sprinting on into the goal line
+  { const fr = P.two ? P.two.rec : P.rec, tr = (P.two ? P.two.t2 : 0) + .7;
+    if (fr && fr !== P.passer){ const yr = at(fr, tr).y, v = pspd(fr, tr), close = yr < 12; seg(fr, close ? Math.max(.35, Math.min(.6, 2 * (yr - 7) / Math.max(1, v))) : rnd(.5, .7), close ? .98 : rnd(.55, .7), 0, true, tr); }
+    if (P.two && P.rec !== P.passer) seg(P.rec, .6, .6, 0, true, P.two.t2 + .3); }
   (P.defs || []).forEach(p => { if (key.has(p)) return; p.sg = null; const r = Math.random(), sp = pspd(p, -1);
     if (r < .35) seg(p, rnd(.8, 1.2), rnd(.5, .8), 0);                          // step and hold
     else if (r < .6 && sp < 4.5) seg(p, rnd(.8, 1.1), rnd(1.3, 1.6), 0);       // step up, then turn and drop
@@ -6207,7 +6215,7 @@ const KIT = {
   rec:{ shirt:'#ffd21a', shirt2:'#d6a800', shorts:'#f4f4f4', socks:'#ffd21a', trim:'#111111' },
 };
 function offDraw(cv, P, t, o = {}){
-  OFS.last = [cv, P, t, o];
+  OFS.last = [cv, P, t, o]; P._tNow = t;
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = cv._dpr || 1;
   ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,W,H); ctx.scale(dpr, dpr);
   const w = W / dpr, h = H / dpr, view = o.view || 'line';
@@ -6218,6 +6226,11 @@ function offDraw(cv, P, t, o = {}){
 /* one player seen side-on. s = pixels per metre at his depth, dir = +1 / -1 screen direction he is running */
 function player(ctx, sx, sy, s, pl, kit, spd, ph, dir, acc = 0){
   const Z = pose(spd, ph, dir, acc);
+  if (pl._kick != null){ // striking leg: wind back, swing through the ball, follow through high
+    const k = Math.max(0, Math.min(1, pl._kick)), D = Math.PI / 180, th = (k < .38 ? -35 * (k / .38) : -35 + 120 * Math.min(1, (k - .38) / .4)) * D, kn = (k < .38 ? 25 + 75 * (k / .38) : Math.max(5, 100 - 190 * (k - .38))) * D;
+    const g = Z.legs[0], H = Z.hip, kx = H.x + Math.sin(th) * .47 * dir, ky = H.y - Math.cos(th) * .47, b = th - kn, fx = kx + Math.sin(b) * .47 * dir, fy = Math.max(.03, ky - Math.cos(b) * .47);
+    g.kn = { x: kx, y: ky }; g.ft = { x: fx, y: fy }; g.toe = { x: fx + Math.sin(b + Math.PI / 2 - .3) * .13 * dir, y: fy - Math.cos(b + Math.PI / 2 - .3) * .13 }; g.heel = { x: fx - .03 * dir, y: fy };
+    Z.lean += -.12 * dir * Math.sin(Math.PI * k); }
   if (pl.throwT != null){ const k = Math.max(0, Math.min(1, pl.throwT / .3)), sh = Z.sh;
     const el = { x: sh.x + (-.08 + .3 * k) * dir, y: sh.y + .3 - .1 * k }, hd = { x: sh.x + (-.1 + .55 * k) * dir, y: sh.y + .55 - .25 * k };
     Z.arms = [{ el, hd }, { el:{ x: el.x + .02 * dir, y: el.y }, hd:{ x: hd.x + .02 * dir, y: hd.y } }]; }
@@ -6326,7 +6339,7 @@ function tex(){
   return TEX;
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
+  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL * (o.zoom || 1), cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
   if (live){
     // An assistant referee's camera: it follows the offside line, glides to the new line on two-touch plays and is settled before the second pass.
     // It never chases the ball. Receivers are kept in frame by soft limits. The whole path is worked out once, then smoothed.
@@ -6396,8 +6409,12 @@ function drawLine(ctx, w, h, P, t, o, hide){
   // goal with net
   { const P1 = [pr(-3.66, 0, 0), pr(-3.66, 0, 2.44), pr(3.66, 0, 2.44), pr(3.66, 0, 0)], back = [pr(-3.66, -2, 0), pr(-3.66, -1.6, 2.2), pr(3.66, -1.6, 2.2), pr(3.66, -2, 0)];
     ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 1;
-    for (let k = 0; k <= 8; k++){ const x = -3.66 + k * 7.32 / 8, a = pr(x, 0, 2.44), b = pr(x, -1.6, 2.2), c = pr(x, -2, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }
-    for (let k = 0; k <= 4; k++){ const z = k * 2.44 / 4, a = pr(-3.66, -1.8, z), b = pr(3.66, -1.8, z); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    // the net billows where the ball hits it, then settles
+    const S = P.shot, e = S && S.goal && P._tNow != null ? P._tNow - S.ts - S.d : -1, amp = e > 0 ? .75 * Math.exp(-e * 2.6) * Math.min(1, e / .12) * (1 + .25 * Math.sin(e * 22) * Math.exp(-e * 4)) : 0;
+    const bl = (x, z) => amp ? amp * Math.exp(-(((x - S.C.x) / 1.4) ** 2) - (((z - S.z) / 1.1) ** 2)) : 0;
+    ctx.strokeStyle = amp ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.28)';
+    for (let k = 0; k <= 8; k++){ const x = -3.66 + k * 7.32 / 8; ctx.beginPath(); for (let j = 0; j <= 6; j++){ const z = 2.44 - j * 2.44 / 6, yb = j === 0 ? 0 : -1.6 - .4 * (j / 6) - bl(x, z), q = pr(x, yb, j === 0 ? 2.44 : z); j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
+    for (let k = 0; k <= 4; k++){ const z = k * 2.44 / 4; ctx.beginPath(); for (let j = 0; j <= 12; j++){ const x = -3.66 + j * 7.32 / 12, q = pr(x, -1.8 - bl(x, z), z); j ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y); } ctx.stroke(); }
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, .12 * P1[1].s); ctx.beginPath(); ctx.moveTo(P1[0].x, P1[0].y); ctx.lineTo(P1[1].x, P1[1].y); ctx.lineTo(P1[2].x, P1[2].y); ctx.lineTo(P1[3].x, P1[3].y); ctx.stroke(); }
   if (park){
     ctx.strokeStyle = 'rgba(200,205,210,.7)'; ctx.lineWidth = 1;
@@ -6418,7 +6435,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   const KA = P.ta ? P.ta[2] : KIT.att, KD = P.td ? P.td[2] : KIT.def;
   P.defs.forEach(d => add(d, KD)); add(P.gk, KIT.gk);
   P.atts.forEach(a => add(a, KA, a === P.rec)); add(P.passer, KA);
-  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
+  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t } : P.shot && z.p === P.shot.r && t > P.shot.ts - .22 && t < P.shot.ts + .35 ? { ...z.p, _kick: (t - P.shot.ts + .22) / .57 } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
   if (!lawv){ const q = pr(-35.4, yC), ya = secondLastY(P, t - .4), yb = secondLastY(P, t), v = (yb - ya) / .4;
@@ -6503,7 +6520,36 @@ function drawTop(ctx, w, h, P, t, o, hide){
   offBall(ctx, P, t, pr, false);
 }
 function loftZ(Q, dist, k){ if (Q._loft == null) Q._loft = dist > 14 && Math.random() < .55 ? Math.min(4.5, dist * .14) : 0; return Q._loft * 4 * k * (1 - k); }
+/* the finish: after the call is made, the last receiver strikes it. About two in three hit the back of the net, the rest go wide or over. */
+function planShot(P, tNow){
+  if (P.kind || P.throwIn || P.shot) return P.shot;
+  const r = P.two ? P.two.rec : P.rec, tr = (P.two ? P.two.t2 : 0) + .75, near = Math.hypot(at(r, tr).x, at(r, tr).y) < 11;
+  // close to goal he hits it first time (the finish cuts back to the touch); further out he takes a touch and sets himself
+  const ts = near ? tr + .08 : Math.max(tNow + .45, tr + .25), tStart = Math.min(tNow, ts - .55);
+  const b0 = ballAt(P, ts), dg = Math.hypot(b0.x, b0.y), goal = Math.random() < (dg < 16 ? .72 : dg < 24 ? .55 : .3), side = b0.x > 0 ? -1 : 1;   // aims across goal, away from his side
+  let C, z;
+  if (goal){ C = { x: side * rnd(.6, 3.2) * (Math.random() < .75 ? 1 : -1), y: 0 }; z = Math.random() < .55 ? rnd(.15, .6) : rnd(1.2, 2.2); }
+  else if (Math.random() < .7){ C = { x: (Math.random() < .5 ? -1 : 1) * rnd(4.3, 7.5), y: 0 }; z = rnd(.2, 1.6); }   // wide
+  else { C = { x: rnd(-3, 3), y: 0 }; z = rnd(2.8, 3.8); }   // over the bar
+  const dist = Math.hypot(C.x - b0.x, C.y - b0.y), v = rnd(23, 29);
+  P.shot = { ts, tStart, b0, C, z, goal, d: dist / v, ux: (C.x - b0.x) / dist, uy: (C.y - b0.y) / dist, v, r };
+  // the keeper reacts a beat late and dives toward the ball, reaching it only on the misses he can cover
+  if (P.gk){ const g0 = at(P.gk, ts), want = Math.max(-3.4, Math.min(3.4, C.x)) - g0.x, w = .55, reach = goal ? .55 : .8, vx = want * reach / (w / 2);
+    (P.gk.sg = (P.gk.sg || []).filter(q => q.ts < 0)).push({ ts: ts + .08, w, hold: false, dx: Math.max(-9, Math.min(9, vx)), dy: 0 }); P.gk._dive = { t0: ts + .08, side: Math.sign(want) || 1 }; }
+  return P.shot;
+}
+function shotBall(P, t){
+  const S = P.shot, u = t - S.ts;
+  if (u <= S.d){ const k = u / S.d; return { x: S.b0.x + (S.C.x - S.b0.x) * k, y: S.b0.y + (S.C.y - S.b0.y) * k, z: S.z * k + Math.min(1.2, S.d * 1.6) * k * (1 - k) * (S.z > 1 ? .6 : .25) }; }
+  const e = u - S.d;
+  if (S.goal){ // into the net: slowed by the mesh, then drops
+    const k = Math.min(1, e / .14), y = -1.55 * (1 - Math.pow(1 - k, 2)), drop = Math.max(0, e - .14), z = Math.max(0, S.z * Math.max(0, 1 - drop / .35) - 4.9 * drop * drop);
+    return { x: S.C.x + S.ux * 1.2 * k, y, z }; }
+  const k = 1 - Math.exp(-e * 1.2), dd = S.v * k / 1.2;   // past the post, slowing down
+  return { x: S.C.x + S.ux * dd, y: S.C.y + S.uy * dd, z: Math.max(0, S.z - 4.9 * e * e + 2 * e) };
+}
 function ballAt(P, t){
+  if (P.shot && t >= P.shot.ts) return shotBall(P, t);
   let b;
   if (P.throwIn){ const T = P.passer, A1 = P.bk[1], k = Math.max(0, Math.min(1, t / .9));
     if (t < 0) return { x: T.x, y: T.y + .12 + Math.min(.1, -t * .05), z: 2.05 };
@@ -6586,7 +6632,7 @@ function playOne(){
       r.pts = pt.pts; total += pt.pts; pt.tags.forEach(t => { if (!tags.includes(t)) tags.push(t); }); OFS.res.push(r); });
     OFS.score += total; offHud(); offPop(total, tags, res.some(r => r.ok), lost);
     if ([3, 5, 8, 10].includes(OFS.streak)) setTimeout(() => offBanner(OFS.streak === 10 ? 'PERFECT 10' : OFS.streak === 8 ? 'UNSTOPPABLE' : OFS.streak === 5 ? 'ON FIRE' : '3 IN A ROW', OFS.streak), 450);
-    feedback(P, res);
+    offFinish(P, () => feedback(P, res));
   };
   const bind = () => { $('#ofFlag').onclick = () => answer(true); $('#ofOn').onclick = () => answer(false); };
   bind();
@@ -6634,6 +6680,27 @@ function explain(Q, kind, rt, vis, which){
     : kind === 'flag' ? 'Flash-lag: the runner looked further forward than he was at the pass.'
     : kind === 'miss' ? 'He was already past the line when the ball was played.' : '';
   return { verdict, text: [parts, why].filter(Boolean).join(' ') };
+}
+/* after the call: the play runs on, the receiver shoots, the camera follows the ball. Tap to skip. */
+function offFinish(P, done){
+  const cv = $('#ofC'), pv = OFS.view, L0 = OFS.last;
+  if (P.kind || P.throwIn || !L0 || L0[1] !== P) return done();
+  const S = planShot(P, L0[2]); if (!S) return done(); const tNow = S.tStart;
+  const C0 = P._cam, y0 = C0 ? C0.sm[Math.max(0, Math.min(C0.N - 1, Math.round((tNow + 5) / C0.DT)))] : camLineY(P, tNow);
+  const tEnd = S.ts + S.d + (S.goal ? 1.25 : 1.0), start = performance.now(); let cy = y0, last = start, shown = false, over = false;
+  const box = cv.parentElement, end = () => { if (over) return; over = true; cancelAnimationFrame(OFS.raf); cv.onclick = null; const b = box.querySelector('.of-goal'); if (b) setTimeout(() => b.remove(), 500); done(); };
+  cv.onclick = end;
+  const step = now => { if (over) return; const t = tNow + (now - start) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+    // pull back a little and follow the ball; it settles with the goal in shot
+    const b = ballAt(P, t), aim = Math.max(b.y - 3.5, 3.2), ease = Math.min(1, (t - tNow) / .5), zk = Math.min(1, (t - tNow) / .9), zoom = 1 - .4 * zk * zk * (3 - 2 * zk);
+    cy += ((y0 + (aim - y0) * ease) - cy) * (1 - Math.exp(-dt / .18));
+    offDraw(cv, P, t, { view: pv, camY: cy, zoom });
+    if (!shown && t >= S.ts + S.d){ shown = true; const d = document.createElement('div'); d.className = 'of-goal' + (S.goal ? ' in' : '');
+      d.innerHTML = S.goal ? '<b>GOAL!</b>' : `<b>${S.z > 2.6 ? 'OVER THE BAR' : 'WIDE'}</b>`; box.appendChild(d);
+      if (soundOn()){ try { audioUnlock(); const t0 = audioCtx.currentTime + .02; (S.goal ? [523, 659, 784, 1047] : [392, 330]).forEach((f, k) => tone(f, t0 + k * .09, .18, .2, 'triangle')); } catch(e){} } }
+    if (t >= tEnd) return end();
+    OFS.raf = requestAnimationFrame(step); };
+  cancelAnimationFrame(OFS.raf); OFS.raf = requestAnimationFrame(step);
 }
 function feedback(P, res){
   const cv = $('#ofC'), vis = P.kind === 'vis' || P.kind === 'law', pv = OFS.view, two = !!P.two;
