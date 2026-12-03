@@ -5835,6 +5835,22 @@ function offPop(total, tags, ok, lost){
 function offState(){ S.offside = S.offside || { level:3, view:'line', sessions:[] }; return S.offside; }
 
 /* one play, in metres. x across the pitch (-34..34), y = distance from the goal line. Positions are at the pass (t = 0); p(t) = p + v t */
+/* club kits, two different-looking teams per play (none yellow, green or lime: those are the receiver, keeper and referee) */
+const TEAMS = [
+  ['RED','r',{ shirt:'#d62f2a', shirt2:'#a91f1b', shorts:'#f4f4f4', socks:'#d62f2a', trim:'#ffffff' }],
+  ['UTD','r',{ shirt:'#c8102e', shirt2:'#8f0b20', shorts:'#111111', socks:'#111111', trim:'#ffffff' }],
+  ['ARS','m',{ shirt:'#7a1f2b', shirt2:'#55141d', shorts:'#e9d7a8', socks:'#7a1f2b', trim:'#e9d7a8' }],
+  ['BLU','b',{ shirt:'#1f5fd6', shirt2:'#1747a3', shorts:'#13204a', socks:'#f4f4f4', trim:'#9fd0ff' }],
+  ['CTY','s',{ shirt:'#6cb4ee', shirt2:'#4a8fc7', shorts:'#f4f4f4', socks:'#13204a', trim:'#13204a' }],
+  ['WHT','w',{ shirt:'#f4f4f4', shirt2:'#c9ccd2', shorts:'#13204a', socks:'#f4f4f4', trim:'#13204a' }],
+  ['RVR','w',{ shirt:'#f4f4f4', shirt2:'#c9ccd2', shorts:'#111111', socks:'#d62f2a', trim:'#d62f2a' }],
+  ['BLK','k',{ shirt:'#1a1c22', shirt2:'#0b0c10', shorts:'#1a1c22', socks:'#1a1c22', trim:'#e7c35a' }],
+  ['ORA','o',{ shirt:'#f28a1c', shirt2:'#c56a0c', shorts:'#1a1c22', socks:'#f28a1c', trim:'#1a1c22' }],
+  ['PUR','p',{ shirt:'#6a3fb8', shirt2:'#4c2a8a', shorts:'#f4f4f4', socks:'#6a3fb8', trim:'#f4f4f4' }],
+  ['NAV','k',{ shirt:'#14234a', shirt2:'#0b1530', shorts:'#14234a', socks:'#f4f4f4', trim:'#e7c35a' }],
+  ['TEA','t',{ shirt:'#138a8a', shirt2:'#0c6262', shorts:'#f4f4f4', socks:'#138a8a', trim:'#f4f4f4' }]];
+const CLASH = { r:'mo', m:'rk', o:'r', b:'sk', s:'bw', w:'s', k:'mb', p:'', t:'' };
+function pickTeams(){ for (;;){ const a = pickOf(TEAMS), d = pickOf(TEAMS); if (a !== d && a[1] !== d[1] && !CLASH[a[1]].includes(d[1])) return [a, d]; } }
 const SKIN = ['#f1c7a5','#e0ac85','#c68863','#a0663f','#7a4a2a','#5b3620'];
 const HAIR = ['#1b1410','#2b1d14','#4a3020','#6b4a2a','#151515'];
 const BOOTS = ['#111318','#111318','#f2f2f2','#ff4fa3','#29d3ff','#ffb000','#7cf04f'];
@@ -5842,23 +5858,32 @@ const pickOf = a => a[Math.floor(Math.random() * a.length)];
 const look = () => ({ skin:pickOf(SKIN), hair:pickOf(HAIR), num:2 + Math.floor(Math.random()*20), hs:Math.floor(Math.random() * 4), boot:pickOf(BOOTS), ls: Math.random() < .22 });
 /* n = players per side (2 = 2 attackers v 2 defenders + keeper). The passer counts as an attacker. */
 function makePlay(L, off, n, off2){
-  const C = OFF_LV[L], two = off2 !== undefined, yD = two ? rnd(19, 28) : rnd(11, 26);
+  const C = OFF_LV[L], two = off2 !== undefined, yD = two ? rnd(19, 28) : rnd(9, 31);
+  // how the attack is built: straight run, diagonal run, coming short, ball from the wing, long ball from deep
+  const run = two ? pickOf(['straight', 'straight', 'diag']) : pickOf(['straight', 'diag', 'diag', 'check', 'straight']), from = pickOf(['mid', 'mid', 'wide', 'deep']);
   const MR = off && C.marginOff ? C.marginOff : C.margin, margin = rnd(MR[0], MR[1]);
-  const xR = rnd(-13, 13), rs = rnd(C.spd[0], C.spd[1]);
+  const xR = from === 'wide' ? 0 : rnd(-17, 17), rs = rnd(C.spd[0], C.spd[1]), shift = rnd(-5, 5);
   const step = Math.random() < C.step, dv = step ? (C.flat ? rnd(2.5, 4.5) : rnd(1.5, 3.5)) : -rnd(0, 1.5);
   const P = { L, off, margin, n, defs:[], atts:[] };
   // defenders spread across the width; the deepest one is the second-last opponent, the keeper is last
   const lanes = n === 2 ? [-9, 9] : n === 3 ? [-15, 0, 15] : [-20, -7, 7, 20];
   const deep = Math.floor(Math.random() * n);
-  lanes.forEach((x, i) => P.defs.push({ x: x + rnd(-3, 3), y: i === deep ? yD : yD + (C.flat ? rnd(.15, .9) : rnd(.5, 3)), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), face:-1, ...look() }));
+  lanes.forEach((x, i) => P.defs.push({ x: x + shift + rnd(-3, 3), y: i === deep ? yD : yD + (C.flat ? rnd(.15, .9) : rnd(.5, 3)), vx: rnd(-.6, .6), vy: dv + rnd(-.3, .3), face:-1, ...look() }));
   P.gk = { x: rnd(-3, 3), y: rnd(3, 7), vx: rnd(-.3, .3), vy: 0, face:-1, ...look() };
-  P.rec = { x: xR, y: yD, vx: rnd(-1.2, 1.2), vy: -rs, ...look() };
+  const wing = Math.random() < .5 ? -1 : 1, xr = from === 'wide' ? -wing * rnd(0, 10) : xR;
+  let rv;
+  if (run === 'diag'){ const dx = (xr > 3 ? -1 : xr < -3 ? 1 : pickOf([-1, 1])) * (Math.random() < .75 ? 1 : -1), vx = dx * rnd(2.5, Math.min(4.5, rs * .7)); rv = { vx, vy: -Math.sqrt(Math.max(4, rs * rs - vx * vx)) }; }
+  else if (run === 'check') rv = { vx: rnd(-1, 1), vy: rnd(1, 2.6) };   // comes back toward the ball from an advanced position
+  else rv = { vx: rnd(-1.2, 1.2), vy: -rs };
+  P.rec = { x: xr, y: yD, ...rv, ...look() }; P.run = run; P.from = from;
   P.atts.push(P.rec);
   for (let k = 0; k < n - 2; k++){
     const side = (xR > 0 ? -1 : 1) * (k % 2 ? -1 : 1);
     P.atts.push({ x: Math.max(-19, Math.min(19, xR + side * rnd(8, 16))), y: yD + rnd(-2.5, 4), vx: rnd(-1, 1), vy: -rnd(C.spd[0] - 1, C.spd[1] - 1), ...look() });
   }
-  P.passer = { x: rnd(-12, 12), y: yD + rnd(6, 10), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
+  P.passer = from === 'wide' ? { x: wing * rnd(20, 28), y: yD + rnd(1, 7), vx: -wing * rnd(0, 1.5), vy: -rnd(1, 3.5), ...look() }
+    : from === 'deep' ? { x: rnd(-15, 15), y: yD + rnd(15, 24), vx: rnd(-.8, .8), vy: -rnd(.5, 2.5), ...look() }
+    : { x: rnd(-12, 12), y: yD + rnd(6, 10), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
   // the line is the second-last defender's part nearest the goal line (head, body or feet)
   const dl = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
   P.tie = !off && Math.random() < (C.tie || .25);                 // some plays are exactly level, which is onside
@@ -6022,6 +6047,8 @@ function offSet(L, count = 10){
     : fresh(() => makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined)));
   const wIdx = new Set(); const wN = 3 + (Math.random() < .5 ? 1 : 0); while (wIdx.size < Math.min(wN, set.length)) wIdx.add(Math.floor(Math.random() * set.length));
   set.forEach((P, pi) => { if (wIdx.has(pi)){ P.women = true; const ps = new Set([...(P.atts || []), ...(P.defs || []), P.gk, P.passer, P.rec, P.two && P.two.rec].filter(Boolean)); ps.forEach(p => { p.fem = true; p.hs = pickOf([4, 4, 5, 3, 1]); }); P._ar = { skin: pickOf(SKIN), hair: pickOf(HAIR), hs: 4, fem: true, boot: '#111318' }; }
+    [P.ta, P.td] = pickTeams(); if (P.gk && P.gk.kit === KIT.def) P.gk.kit = P.td[2];
+    P.score = Math.floor(Math.random() * 4) + ' - ' + Math.floor(Math.random() * 3); P.min = 3 + Math.floor(Math.random() * 88);
     P.venue = pickVenue(L); const r = Math.random(); P.wx = r < .18 ? 'rain' : r < .36 && P.venue !== 'night' && P.venue !== 'half' ? 'dusk' : 'clear'; });
   return set;
 }
@@ -6248,13 +6275,34 @@ function tex(){
 function drawLine(ctx, w, h, P, t, o, hide){
   const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
   if (live){
-    // two touches: glide over to the second line after the first pass
-    if (P.two){ const u = Math.max(0, Math.min(1, (t - .15) / Math.max(.3, P.two.t2 - .45))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
-    // keep the receiver, the ball and the second receiver on screen
-    const keys = [at(P.rec, t), ballAt(P, t)]; if (P.two && t > 0) keys.push(at(P.two.rec, t));
-    const m = w * .1; let lo = -1e9, hi = 1e9;
-    keys.forEach(k => { const d = Math.max(.5, k.x - camX), a1 = k.y - (cx - m) * d / f, a2 = k.y - (cx - (w - m)) * d / f; lo = Math.max(lo, Math.min(a1, a2)); hi = Math.min(hi, Math.max(a1, a2)); });
-    if (lo <= hi) yC = Math.max(lo, Math.min(hi, yC)); else yC = (lo + hi) / 2;
+    // the raw aim (line, two-touch glide, keep key players in frame) is worked out across the whole play, then smoothed, so the camera glides instead of jerking
+    const ck = w + 'x' + h + ':' + P.L;
+    if (!P._cam || P._cam.k !== ck){
+      const lag = P.L === 3 ? .3 : P.L === 2 ? .15 : .05, DT = .02, T1 = (P.two ? P.two.t2 : 0) + 3.5, N = Math.ceil((T1 + 5) / DT) + 1, raw = new Float64Array(N), LB = new Float64Array(N), HB = new Float64Array(N);
+      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag));
+        // two touches: glide over to the second line after the first pass
+        if (P.two){ const u = Math.max(0, Math.min(1, (t - .15) / Math.max(.3, P.two.t2 - .45))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
+        // keep the receiver, the ball and the second receiver on screen
+        const keys = P.two && t > 0 ? [at(P.two.rec, t), at(P.rec, t), ballAt(P, t)] : [at(P.rec, t), ballAt(P, t)];
+        const m = w * .1; let lo = -1e9, hi = 1e9;
+        keys.forEach(k => { const d = Math.max(.5, k.x - camX), a1 = k.y - (cx - m) * d / f, a2 = k.y - (cx - (w - m)) * d / f, nl = Math.max(lo, Math.min(a1, a2)), nh = Math.min(hi, Math.max(a1, a2)); if (nl <= nh){ lo = nl; hi = nh; } });   // receivers first; the ball only if it fits
+        if (lo <= hi) yC = Math.max(lo, Math.min(hi, yC)); else yC = (lo + hi) / 2;
+        // hard limits a little wider than the aim, so the smoothed camera never loses a key player
+        let l2 = -1e9, h2 = 1e9; keys.forEach(k => { const d = Math.max(.5, k.x - camX), m3 = w * .04, a1 = k.y - (cx - m3) * d / f, a2 = k.y - (cx - (w - m3)) * d / f; nl = Math.max(l2, Math.min(a1, a2)), nh = Math.min(h2, Math.max(a1, a2)); if (nl <= nh){ l2 = nl; h2 = nh; } });
+        if (l2 > h2) l2 = h2 = (l2 + h2) / 2;
+        raw[n] = yC; LB[n] = l2; HB[n] = h2; }
+      const gauss = (src, sig) => { const R = Math.ceil(sig * 3), wts = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sig * sig))), out = new Float64Array(N);
+        for (let n = 0; n < N; n++){ let a = 0, b = 0; for (let k = -R; k <= R; k++){ const m2 = Math.max(0, Math.min(N - 1, n + k)), q = wts[k + R]; a += src[m2] * q; b += q; } out[n] = a / b; } return out; };
+      // smooth, pull back inside the limits, and repeat: a path that glides and still keeps everyone in frame
+      // limits that jump (a new receiver to follow) become ramps the camera can follow at up to 12 m/s (faster than any sprinter)
+      const VM = 12 * DT; for (let n = 1; n < N; n++){ LB[n] = Math.max(LB[n], LB[n - 1] - VM); HB[n] = Math.min(HB[n], HB[n - 1] + VM); }
+      for (let n = N - 2; n >= 0; n--){ LB[n] = Math.max(LB[n], LB[n + 1] - VM); HB[n] = Math.min(HB[n], HB[n + 1] + VM); }
+      for (let n = 0; n < N; n++) if (LB[n] > HB[n]) LB[n] = HB[n] = (LB[n] + HB[n]) / 2;
+      let sm = raw; [.35, .3, .25, .2, .15].forEach(sg => { sm = gauss(sm, sg / DT); for (let n = 0; n < N; n++) sm[n] = Math.max(LB[n], Math.min(HB[n], sm[n])); });
+      sm = gauss(sm, .1 / DT);   // round off the last corners
+      P._cam = { k: ck, sm, DT, N };
+    }
+    const C2 = P._cam, f2 = Math.max(0, Math.min(C2.N - 1.001, (t + 5) / C2.DT)), i2 = Math.floor(f2); yC = C2.sm[i2] + (C2.sm[i2 + 1] - C2.sm[i2]) * (f2 - i2);
   }
   const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .3) : (P.throwIn ? .12 : .22)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * (CAM.h * (lawv ? 1 : TL * 1.9) - z) / d, s: f / d, d }; };
@@ -6320,21 +6368,22 @@ function drawLine(ctx, w, h, P, t, o, hide){
   if (hide){ ctx.fillStyle = 'rgba(10,12,16,.86)'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = '600 15px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Make your call', w/2, h/2); return; }
   const all = [];
   const add = (p, kit, isRec) => { const q = at(p, t); all.push({ q, p, kit: isRec && o.lines ? KIT.rec : (p.kit || kit), sp: pspd(p, t), dir: pdir(p, t), ac: pacc(p, t) }); };
-  P.defs.forEach(d => add(d, KIT.def)); add(P.gk, KIT.gk);
-  P.atts.forEach(a => add(a, KIT.att, a === P.rec)); add(P.passer, KIT.att);
+  const KA = P.ta ? P.ta[2] : KIT.att, KD = P.td ? P.td[2] : KIT.def;
+  P.defs.forEach(d => add(d, KD)); add(P.gk, KIT.gk);
+  P.atts.forEach(a => add(a, KA, a === P.rec)); add(P.passer, KA);
   all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
   if (!lawv){ const q = pr(-35.4, yC), ya = secondLastY(P, t - .4), yb = secondLastY(P, t), v = (yb - ya) / .4;
     P._ar = P._ar || { skin: SKIN[2], hair: HAIR[0], hs: 1, boot: '#111318' };
     player(ctx, q.x, q.y, q.s, { ...P._ar, flag: o.lines && P.off ? 'up' : 'down' }, KIT.ref, o.lines ? 0 : Math.min(6, Math.abs(v)), t * 9, v > 0 ? -1 : 1); }
-  if (!o.lines && !park && !o.push){ const min = 67 + Math.floor((P.yD || 20) % 20), sec = Math.floor(((t + 30) % 60 + 60) % 60), x0 = 10, y0 = 10, hgt = 20;
+  if (!o.lines && !park && !o.push){ const min = P.min != null ? P.min : 67, sec = Math.floor(((t + 30) % 60 + 60) % 60), x0 = 10, y0 = 10, hgt = 20;
     ctx.save(); ctx.font = '700 11px Oswald, Impact, sans-serif'; ctx.textBaseline = 'middle';
     const seg = (x, wd, bg, tx, col) => { ctx.fillStyle = bg; ctx.fillRect(x, y0, wd, hgt); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(tx, x + wd / 2, y0 + hgt / 2 + .5); return x + wd; };
     let x = seg(x0, 30, '#0d1017', 'LIVE', '#ff5a4a');
-    ctx.fillStyle = KIT.att.shirt; ctx.fillRect(x, y0, 4, hgt); x = seg(x + 4, 34, 'rgba(240,242,246,.95)', 'RED', '#111');
-    x = seg(x, 30, '#1b2130', '1 - 0', '#fff');
-    x = seg(x, 34, 'rgba(240,242,246,.95)', 'BLU', '#111'); ctx.fillStyle = KIT.def.shirt; ctx.fillRect(x, y0, 4, hgt); x += 4;
+    ctx.fillStyle = P.ta ? P.ta[2].shirt : KIT.att.shirt; ctx.fillRect(x, y0, 4, hgt); x = seg(x + 4, 34, 'rgba(240,242,246,.95)', P.ta ? P.ta[0] : 'RED', '#111');
+    x = seg(x, 30, '#1b2130', P.score || '1 - 0', '#fff');
+    x = seg(x, 34, 'rgba(240,242,246,.95)', P.td ? P.td[0] : 'BLU', '#111'); ctx.fillStyle = P.td ? P.td[2].shirt : KIT.def.shirt; ctx.fillRect(x, y0, 4, hgt); x += 4;
     seg(x, 40, '#0d1017', `${min}:${String(sec).padStart(2, '0')}`, '#fff'); ctx.restore(); }
   if (P.wx === 'dusk'){ const dg = ctx.createLinearGradient(0, 0, 0, h); dg.addColorStop(0, 'rgba(255,120,50,.28)'); dg.addColorStop(.5, 'rgba(255,150,80,.12)'); dg.addColorStop(1, 'rgba(60,30,80,.18)'); ctx.fillStyle = dg; ctx.fillRect(0, 0, w, h); }
   if (P.wx === 'rain'){
@@ -6401,8 +6450,9 @@ function drawTop(ctx, w, h, P, t, o, hide){
     Z.legs.forEach((g, i) => { const b = pr(q.x + (i ? .13 : -.13), q.y - g.toe.x); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(b.x, b.y, .07 * sc, .13 * sc, 0, 0, 7); ctx.fill(); });
     const hp = pr(q.x, q.y - Z.head.x); ctx.fillStyle = p.hair; ctx.beginPath(); ctx.arc(hp.x, hp.y, r * .55, 0, 7); ctx.fill();
   };
-  P.defs.forEach(d => top(d, KIT.def)); top(P.gk, KIT.gk);
-  P.atts.forEach(a => top(a, KIT.att, a === P.rec)); top(P.passer, KIT.att);
+  const KA = P.ta ? P.ta[2] : KIT.att, KD = P.td ? P.td[2] : KIT.def;
+  P.defs.forEach(d => top(d, KD)); top(P.gk, KIT.gk);
+  P.atts.forEach(a => top(a, KA, a === P.rec)); top(P.passer, KA);
   offBall(ctx, P, t, pr, false);
 }
 function loftZ(Q, dist, k){ if (Q._loft == null) Q._loft = dist > 14 && Math.random() < .55 ? Math.min(4.5, dist * .14) : 0; return Q._loft * 4 * k * (1 - k); }
