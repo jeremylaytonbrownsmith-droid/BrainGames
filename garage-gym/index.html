@@ -171,6 +171,8 @@ body.fs-open{ overflow:hidden; }
 .sp-name{ font:700 clamp(30px, 9vw, 52px) Oswald, Impact, sans-serif; letter-spacing:.08em; color:#fff; opacity:0; animation:spname .6s 1.35s ease forwards; }
 @keyframes spname{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
 .fl-link{ display:block; text-align:center; margin-top:10px; font-size:13px; font-weight:600; color:#ffb3b3; text-decoration:none; }
+.inst{ position:relative; border-color:#4a3d12; } .inst-x{ position:absolute; right:8px; top:6px; width:32px; height:32px; border:0; background:none; color:var(--muted); font-size:22px; }
+.inst-steps{ margin:8px 0 2px; padding-left:20px; } .inst-steps li{ margin:6px 0; font-size:14px; } .inst-steps .ic{ width:16px; height:16px; vertical-align:-3px; }
 .tbest{ margin-top:10px; font-size:14px; color:#ffb3b3; } .tbest b{ color:#fff; }
 .t-log{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-top:1px solid var(--line); gap:10px; } .t-log:first-of-type{ border-top:0; } .t-log b{ font:700 20px Oswald, sans-serif; } .t-log span{ font-size:12.5px; color:var(--muted); text-align:right; }
 .teal{ color:#5fd3c8 !important; } .tealbtn{ background:#2bb3a6; border-color:#2bb3a6; color:#042220; } .tealbar{ background:linear-gradient(90deg,#7de3da,#2bb3a6) !important; }
@@ -4629,7 +4631,7 @@ function renderHome(){
     const has = (arr, f) => (Array.isArray(arr) ? arr : []).some(f);
     return { x, gym: has(S.history, h => h.date === key), ref: !!((S.plan && (S.plan.done || {})[key]) || has(S.offside && S.offside.sessions, o => o.date === key) || has(S.testLog, t => t.date === key)), rec: has(S.rehab && S.rehab.history, r => r.date === key) || has(S.mom && S.mom.log, l => l.date === key) }; });
   $('#home').innerHTML = `
-    ${groupBanner()}
+    ${groupBanner()}${installCard()}
     <div class="today-h"><div><div class="kicker">${d.toLocaleDateString('default', { weekday:'long', month:'long', day:'numeric' })}</div><h2>${greet}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</h2></div></div>
     <div class="pills"><span class="pill">${ic('flame')} ${s} day streak</span><span class="pill z2">${ic('heart')} Zone 2: ${z2Text()}</span></div>
     <div class="wk7">${days.map(x => `<div><span>${x.x.toLocaleDateString('default', { weekday:'narrow' })}</span><i class="${x.gym ? 'g' : ''}"></i><i class="${x.ref ? 'r' : ''}"></i><i class="${x.rec ? 't' : ''}"></i></div>`).join('')}</div>
@@ -4647,6 +4649,7 @@ function renderHome(){
   if ($('#tdOff')) $('#tdOff').onclick = () => { S.testTab = 'off'; save(); go('test'); openOffside(); };
   $('#tdRec').onclick = () => go('rehab');
   if ($('#tdMom')) $('#tdMom').onclick = () => go('mom');
+  bindInstall();
 }
 function builderHTML(){
   const fk = nextFocus(), f = FOCI[fk];
@@ -7027,6 +7030,26 @@ function bindAppSection(){
   $('#aShare').onclick = openShare; $('#aAbout').onclick = openAbout; if ($('#aFb')) $('#aFb').onclick = openFeedback;
   $('#aExp').onclick = exportData; $('#aImp').onclick = importData; $('#aSetup').onclick = () => onboard(1);
   if ($('#grpLeave')) $('#grpLeave').onclick = () => { S.group = null; save(); renderSettings(); };
+}
+
+/* ---- add to home screen: a short how-to for anyone who opened the link in a browser ---- */
+const isStandalone = () => window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+let installEvt = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (typeof rerender === 'function') rerender(); });
+function installSteps(){
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+  if (ios) return [`Tap the <b>Share</b> button ${ic('share')} at the bottom of Safari (or top right in Chrome).`, 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. Open Garage Gym from the new icon from now on.'];
+  if (android) return ['Tap the <b>menu</b> (three dots) in Chrome.', 'Tap <b>Add to Home screen</b> or <b>Install app</b>.', 'Open Garage Gym from the new icon from now on.'];
+  return ['In your browser menu, choose <b>Install</b> or <b>Add to Home Screen</b>.', 'Open Garage Gym from the new icon from now on.'];
+}
+function installCard(){
+  if (isStandalone() || S.installHide || navigator.webdriver) return '';
+  return `<section class="card inst"><button class="inst-x" id="instX" aria-label="Hide">×</button><div class="kicker">Put it on your home screen</div>
+    <p class="small">It opens full screen like an app, and your progress stays in one place.</p>
+    ${installEvt ? '<button class="btn primary" id="instGo">Install Garage Gym</button>' : `<ol class="inst-steps">${installSteps().map(x => `<li>${x}</li>`).join('')}</ol>`}</section>`;
+}
+function bindInstall(){
+  if ($('#instX')) $('#instX').onclick = () => { S.installHide = true; save(); rerender(); };
+  if ($('#instGo')) $('#instGo').onclick = async () => { try { installEvt.prompt(); await installEvt.userChoice; } catch(e){} installEvt = null; rerender(); };
 }
 
 </script>
