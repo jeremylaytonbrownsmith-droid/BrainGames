@@ -5784,8 +5784,8 @@ function askMode(onSelf){
    Off-field training with feedback reduced flag errors (Catteeuw 2010). */
 const OFF_LV = {
   1:{ name:'Easy',   margin:[1.5,3.0], spd:[3.5,5],   step:.3,  after:2.2, blank:false, sizes:[2,2,2,2,2,3,3,3,3,3] },
-  2:{ name:'Medium', margin:[0.5,1.3], marginOff:[0.7,1.5], spd:[5,7],     step:.5,  after:2.0, blank:false, sizes:[2,2,2,3,3,3,3,3,4,4] },
-  3:{ name:'Hard',   margin:[0.03,0.45], marginOff:[0.3,0.8],spd:[7,9.5],   step:.85, after:1.3, blank:true,  sizes:[3,3,3,3,3,4,4,4,4,4], two:true, flat:true, decoy:.7, arLag:true, tie:.3 },
+  2:{ name:'Medium', margin:[0.5,1.3], marginOff:[0.7,1.5], spd:[5,7],     step:.5,  after:2.0, blank:false, sizes:[2,2,2,3,3,3,3,3,3,4] },
+  3:{ name:'Hard',   margin:[0.03,0.45], marginOff:[0.3,0.8],spd:[7,9.5],   step:.85, after:1.3, blank:true,  sizes:[3,3,3,3,3,3,3,3,3,4], two:true, flat:true, decoy:.7, arLag:true, tie:.3 },
 };
 const OFS = { plays:[], idx:0, res:[], raf:0, t:0, phase:'idle', t0:0, answerAt:0, view:'line' };
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -5882,7 +5882,7 @@ function makePlay(L, off, n, off2){
     P.atts.push({ x: Math.max(-19, Math.min(19, xR + side * rnd(8, 16))), y: yD + rnd(-2.5, 4), vx: rnd(-1, 1), vy: -rnd(C.spd[0] - 1, C.spd[1] - 1), ...look() });
   }
   P.passer = from === 'wide' ? { x: wing * rnd(20, 28), y: yD + rnd(1, 7), vx: -wing * rnd(0, 1.5), vy: -rnd(1, 3.5), ...look() }
-    : from === 'deep' ? { x: rnd(-15, 15), y: yD + rnd(15, 24), vx: rnd(-.8, .8), vy: -rnd(.5, 2.5), ...look() }
+    : from === 'deep' ? { x: rnd(-15, 15), y: yD + rnd(13, 19), vx: rnd(-.8, .8), vy: -rnd(.5, 2.5), ...look() }
     : { x: rnd(-12, 12), y: yD + rnd(6, 10), vx: rnd(-.5, .5), vy: -rnd(1, 3), ...look() };
   // the line is the second-last defender's part nearest the goal line (head, body or feet)
   const dl = P.defs.map(d => leadPart(d, 0)).sort((a, b) => a.y - b.y)[0];
@@ -5978,6 +5978,7 @@ function makeLawPlay(L, sub, n){
     const S = { x: side * rnd(4, 10), y: rnd(17, 22), vx: 0, vy: -rnd(1, 2.5), ...look() };
     const A = P.off ? { x: -side * rnd(3, 7), y: yD - rnd(1.2, 2.5), vx: side * .4, vy: -rnd(1, 2.5), ...look() }      // already beyond the line at the shot
                     : { x: -side * rnd(3, 7), y: yD + rnd(1, 2.2), vx: side * .4, vy: -rnd(6.5, 8), ...look() };       // behind it at the shot, then runs in
+    { const M = L === 3 ? [.2, .7] : L === 2 ? [.6, 1.3] : [1.2, 2.5], m = rnd(M[0], M[1]), dl = Math.min(...P.defs.map(d => leadPart(d, 0).y)); A.y += (P.off ? dl - m : dl + m) - leadPart(A, 0).y; P.margin = m; }   // tight on Hard
     P.passer = S; P.rec = A; P.atts.push(A);
     const gk = { x: P.gk.x, y: P.gk.y }, sv = .55, rb = 1.05, A1 = at(A, rb);
     kf.push({ t:0, x:S.x + .4, y:S.y - .5 }, { t:sv, x:gk.x + side * .4, y:gk.y + .6 }, { t:rb, x:A1.x + .3, y:A1.y - .4 }, { t:rb + .45, x: side * rnd(-2.5, 2.5) * .9, y:-.2 }, { t:rb + .7, x: side * 1.5, y:-1.5 });
@@ -6039,7 +6040,16 @@ function offSet(L, count = 10){
   const second = Array.from({ length:count }, (_, i) => i % 2 === 0).sort(() => Math.random() - .5);
   const pick = off => { const pool = off ? ['vis','rebound','deflect'] : L === 3 ? ['vis','rebound','deliberate'] : ['vis','rebound','deliberate','throw']; return pool[Math.floor(Math.random() * pool.length)]; };
   // keep every player on the pitch: rebuild any play where someone ends up past the goal line or the touchlines
-  const onPitch = P => { if (P.kind) return true; const end = (P.two ? P.two.t2 : 0) + 1.2, ps = P.atts.concat(P.defs, P.two ? [P.two.rec] : []);
+  // quality: only one attacker should be the question. Another runner sitting within a metre of the line (not the planned decoy) makes the play unreadable.
+  const clear = P => { if (P.kind) return true;
+    const dec = P.decoy ? P.atts[P.atts.length - 1] : null, r1 = P.rec, r2 = P.two ? P.two.rec : null;
+    const others = t => P.atts.filter(a => a !== r1 && a !== r2 && a !== P.passer && a !== dec);
+    const bad = () => others().some(a => Math.abs(leadPart(a, 0).y - P.yD) < 1) || (P.two && others().some(a => Math.abs(leadPart(a, P.two.t2).y - P.two.line.y) < 1));
+    // move a support runner a step back to a clearly onside spot rather than throw the play away
+    for (let k = 0; k < 3 && bad(); k++) others().forEach(a => { const d = leadPart(a, 0).y - P.yD; if (Math.abs(d) < 1) a.y += 1.3 - d + rnd(0, 1.5);
+      if (P.two){ const d2 = leadPart(a, P.two.t2).y - P.two.line.y; if (Math.abs(d2) < 1) a.y += 1.3 - d2 + rnd(0, 1.5); } });
+    return !bad(); };
+  const onPitch = P => { if (!clear(P)) return false; if (P.kind) return true; const end = (P.two ? P.two.t2 : 0) + 1.2, ps = P.atts.concat(P.defs, P.two ? [P.two.rec] : []);
     for (let t = -1.5; t <= end; t += .1) for (const p of ps){ const q = at(p, t); if (q.y < 1 || Math.abs(q.x) > 32) return false; } return true; };
   const fresh = (mk) => { let P; for (let k = 0; k < 30; k++){ P = mk(); for (let j = 0; j < 4; j++){ addMoves(P); if (onPitch(P)) return P; } [...(P.atts || []), ...(P.defs || [])].forEach(p => p.sg = null); if (onPitch(P)) break; } return P; };
   const set = calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
@@ -6311,9 +6321,10 @@ function drawLine(ctx, w, h, P, t, o, hide){
       const lag = P.L === 3 ? .3 : P.L === 2 ? .15 : .05, DT = .02, T1 = (P.two ? P.two.t2 : 0) + 3.5, N = Math.ceil((T1 + 5) / DT) + 1, raw = new Float64Array(N), LB = new Float64Array(N), HB = new Float64Array(N);
       for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag));
         // two touches: glide over to the second line after the first pass
-        if (P.two){ const u = Math.max(0, Math.min(1, (t - .15) / Math.max(.3, P.two.t2 - .45))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
+        if (P.two){ const u = Math.max(0, Math.min(1, (t - .3) / Math.max(.3, P.two.t2 - .7))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
         // keep the receiver, the ball and the second receiver on screen
-        const keys = P.two && t > 0 ? [at(P.two.rec, t), at(P.rec, t), ballAt(P, t)] : [at(P.rec, t), ballAt(P, t)];
+        const bq = ballAt(P, t), rq = at(P.two && t > 0 ? P.two.rec : P.rec, t), near = Math.abs(bq.y - rq.y) < 9;   // like an AR: hold the line, pick the ball up as it arrives
+        const keys = (P.two && t > 0 ? [rq, at(P.rec, t)] : [rq]).concat(near ? [bq] : []);
         const m = w * .1; let lo = -1e9, hi = 1e9;
         keys.forEach(k => { const d = Math.max(.5, k.x - camX), a1 = k.y - (cx - m) * d / f, a2 = k.y - (cx - (w - m)) * d / f, nl = Math.max(lo, Math.min(a1, a2)), nh = Math.min(hi, Math.max(a1, a2)); if (nl <= nh){ lo = nl; hi = nh; } });   // receivers first; the ball only if it fits
         if (lo <= hi) yC = Math.max(lo, Math.min(hi, yC)); else yC = (lo + hi) / 2;
@@ -6330,6 +6341,10 @@ function drawLine(ctx, w, h, P, t, o, hide){
       for (let n = 0; n < N; n++) if (LB[n] > HB[n]) LB[n] = HB[n] = (LB[n] + HB[n]) / 2;
       let sm = raw; [.35, .3, .25, .2, .15].forEach(sg => { sm = gauss(sm, sg / DT); for (let n = 0; n < N; n++) sm[n] = Math.max(LB[n], Math.min(HB[n], sm[n])); });
       sm = gauss(sm, .1 / DT);   // round off the last corners
+      // at each decision (the pass, the second pass) the camera sits exactly on the line it is judging
+      const marks = [0].concat(P.two ? [P.two.t2] : []), out = new Float64Array(N);
+      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let k = 0; marks.forEach(m => { k = Math.max(k, Math.exp(-(((t - m) / .3) ** 2))); }); out[n] = sm[n] * (1 - k) + Math.max(LB[n], Math.min(HB[n], raw[n])) * k; }
+      sm = out;
       P._cam = { k: ck, sm, DT, N };
     }
     const C2 = P._cam, f2 = Math.max(0, Math.min(C2.N - 1.001, (t + 5) / C2.DT)), i2 = Math.floor(f2); yC = C2.sm[i2] + (C2.sm[i2 + 1] - C2.sm[i2]) * (f2 - i2);
