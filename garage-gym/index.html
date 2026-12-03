@@ -5949,7 +5949,7 @@ function addSecondPass(P, C, off){
   const hold = Math.random() < .6, endVy = hold ? -rnd(.3, .9) : r1.vy * rnd(.3, .45);
   r1.m = { t0: .62, t1: 99, ramp: .45, vx: -r1.vx * .6, vy: endVy - r1.vy };   // takes a touch, slows, keeps moving toward goal
   r1.face = 1;              // controls the ball and slows to a dribble
-  P.defs.forEach(d => { d.m = { t0: .05, t1: 99, ramp: .45, vx: 0, vy: -d.vy - rnd(6, 7.5) }; });   // defenders turn and recover
+  P.defs.forEach(d => { const dv = -d.vy - rnd(6, 7.5); d.m = { t0: .05, t1: 99, ramp: Math.max(.45, Math.abs(dv) * 1.5 / 8.5), vx: 0, vy: dv }; });   // defenders turn and recover at a human rate   // defenders turn and recover
   const r2 = P.atts[1]; r2.vy = -rnd(C.spd[0] - .5, C.spd[1] - .5); r2.vx = rnd(-1, 1);
   const c1 = at(r1, t2), ball = { x: c1.x + .4, y: c1.y - .5 };
   const dl = P.defs.map(d => leadPart(d, t2)).sort((a, b) => a.y - b.y)[0];
@@ -6053,8 +6053,9 @@ function offSet(L, count = 10){
   return set;
 }
 /* velocity can change once (p.m): from t0 it blends over 'ramp' seconds to v + m.v, so players slow, turn and speed up instead of snapping */
-const mF = (m, t) => { if (!m || t <= m.t0) return 0; const r = m.ramp || 0, tau = Math.min(t, m.t1) - m.t0; return r ? (tau <= r ? tau * tau / (2 * r) : r / 2 + (tau - r)) : tau; };
-const mK = (m, t) => { if (!m || t <= m.t0 || t > m.t1) return 0; return m.ramp ? Math.min(1, (t - m.t0) / m.ramp) : 1; };
+const mR = m => m.ramp ? Math.max(m.ramp, Math.min(1.4, Math.hypot(m.vx, m.vy) * 1.5 / 9)) : 0;   // never faster than a person can brake or burst
+const mF = (m, t) => { if (!m || t <= m.t0) return 0; const r = mR(m), tau = Math.min(t, m.t1) - m.t0; if (!r) return tau; const u = tau / r; return u <= 1 ? r * (u * u * u - u * u * u * u / 2) : r / 2 + (tau - r); };   // eased: no jolt at the start or end of a change
+const mK = (m, t) => { if (!m || t <= m.t0 || t > m.t1) return 0; if (!m.ramp) return 1; const u = Math.min(1, (t - m.t0) / mR(m)); return u * u * (3 - 2 * u); };
 /* stop-and-go: extra velocity bursts (p.sg). 'bump' segments rise and fall (check, cut, step up); 'hold' segments ramp and stay (pulling up).
    Displacement is anchored at t = 0, so where everyone stands at the pass never changes. */
 const sgG = (g, t) => { const u = (t - g.ts) / g.w; if (u <= 0) return 0; if (g.hold){ if (u >= 1) return 1; return u * u * (3 - 2 * u); } if (u >= 1) return 0; const s = Math.sin(Math.PI * u); return s * s; };
@@ -6093,7 +6094,10 @@ function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P
 function camLineY(P, t){ let s = 0; for (let i = 0; i < 8; i++) s += secondLastY(P, t - i * .07); return s / 8; }
 /* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
 /* facing follows the way he is actually moving; when nearly still he keeps facing the play */
-const pdir = (p, t = 0) => { const v = vel(p, t), v2 = vel(p, t - .15); const m = (v.vy + v2.vy) / 2; return Math.abs(m) > .35 ? (m <= 0 ? 1 : -1) : (p.face || (p.vy <= 0 ? 1 : -1)); };
+/* he turns through the move instead of flipping: facing is the share of his run along the pitch, eased over the last quarter second, and he keeps facing the play when nearly still */
+const pdir = (p, t = 0) => { let vx = 0, vy = 0; for (let k = 0; k < 6; k++){ const v = vel(p, t - k * .05); vx += v.vx; vy += v.vy; } vx /= 6; vy /= 6;
+  const sp = Math.hypot(vx, vy), u = Math.max(-1, Math.min(1, -vy / 2.2)), w = Math.max(0, Math.min(1, (sp - .3) / .9)), f0 = p.face || (p.vy <= 0 ? 1 : -1), e = w * w * (3 - 2 * w), d = e * u + (1 - e) * f0;
+  return Math.abs(d) < .06 ? (d < 0 ? -.06 : .06) : d; };
 const pspd = (p, t = 0) => { const v = vel(p, t); return Math.hypot(v.vx, v.vy); };
 /* stride phase from distance covered, so legs slow down and speed up with the player */
 /* stride cycles grow with speed (about 2.1 m walking to 4.5 m sprinting), integrated once per player on a fine fixed step so legs never jump */
@@ -6113,14 +6117,40 @@ const pacc = (p, t) => (pspd(p, t) - pspd(p, t - .12)) / .12;
 function pose(spd, ph, dir, acc = 0){
   const rb = Math.max(0, Math.min(1, (spd - .3) / 1.6)), r = rb * rb * (3 - 2 * rb), run = r > .5, D = Math.PI / 180;
   const sc = .55 + .45 * Math.min(1, spd / 8), cyc = ph / (2 * Math.PI);
-  const lean = dir * ((.05 + .1 * r) * (spd > .3 ? 1 : 0) + Math.max(-.16, Math.min(.14, acc * .03)) * Math.max(r, .4)), bob = r * .03 * Math.cos(cyc * 4 * Math.PI - .4);
-  const hip = { x:0, y:.95 - .02 * r + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
+  const lean = dir * ((.05 + .1 * r) * (spd > .3 ? 1 : 0) + Math.max(-.16, Math.min(.14, acc * .03)) * Math.max(r, .4));
+  const L1 = .47, L2 = .47, GY = .025;
+  // stride: one cycle covers two steps. Ground contact is short when sprinting and longer when jogging.
+  const Dc = 1.6 + spd * .36, fs = Math.max(.2, Math.min(.36, .95 / Dc)), xl = .2 + .12 * Math.min(1, spd / 9);
+  const fk = (g, hy) => { const a = gaitAt(GAIT_TH, g) * sc * D, b = a - gaitAt(GAIT_KN, g) * (.6 + .4 * sc) * D, kx = Math.sin(a) * L1, ky = hy - Math.cos(a) * L1; return { x: kx + Math.sin(b) * L2, y: Math.max(GY, ky - Math.cos(b) * L2) }; };
+  const sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+  // foot position in running coordinates (forward = +x): planted on the grass in stance, swinging through in the air
+  const footRun = (f, hy) => { f = ((f % 1) + 1) % 1;
+    if (f < fs){ const u = f / fs, push = sm((u - .6) / .4) * 55 * D, toeX = xl + .13 - f * Dc;   // toe pinned to the ground, heel lifts at push-off
+      return { ft: { x: toeX - Math.cos(push) * .13, y: GY + Math.sin(push) * .13 }, st: u, push }; }
+    const u = (f - fs) / (1 - fs), g = .36 + u * .64, F = fk(g, hy), F0 = fk(.36, hy), F1 = fk(1, hy);
+    const off = { x: xl + .13 - fs * Dc - Math.cos(55 * D) * .13, y: GY + Math.sin(55 * D) * .13 }, land = { x: xl, y: GY };
+    const w0 = 1 - sm(u / .35), w1 = sm((u - .6) / .4);
+    return { ft: { x: F.x + (off.x - F0.x) * w0 + (land.x - F1.x) * w1, y: Math.max(GY, F.y + (off.y - F0.y) * w0 + (land.y - F1.y) * w1) }, st: -1 }; };
+  // hips sink as a foot takes the weight and rise in the air between steps
+  const fA = ((cyc % 1) + 1) % 1, fB = ((cyc + .5) % 1 + 1) % 1, inSt = fA < fs ? fA / fs : fB < fs ? fB / fs : -1;
+  let hy = .95 - .02 * r + r * (inSt >= 0 ? -.045 * Math.sin(Math.PI * inSt) : .015 * Math.sin(Math.PI * Math.max(0, Math.min(1, ((fA % .5) - fs) / (.5 - fs)))));
+  const fRA = footRun(fA, hy), fRB = footRun(fB, hy);
+  [fRA, fRB].forEach(F => { if (F.st >= 0){ const dx = F.ft.x, need = F.ft.y + Math.sqrt(Math.max(0, (L1 + L2 - .012) ** 2 - dx * dx)); hy = Math.min(hy, need * r + hy * (1 - r)); } });
+  const bob = 0, hip = { x:0, y: hy + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
+  // two-bone leg: knee found from hip and foot, always bending forward
+  const ik = ft => { let dx = ft.x, dy = ft.y - hip.y, d = Math.hypot(dx, dy); const m = L1 + L2 - .002; if (d > m){ dx *= m / d; dy *= m / d; d = m; }
+    const base = Math.atan2(dy, dx), al = Math.acos(Math.min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))); const kA = base + al;
+    return { kn: { x: Math.cos(kA) * L1, y: hip.y + Math.sin(kA) * L1 }, ft: { x: dx, y: hip.y + dy } }; };
   const legs = [0, 1].map(k => {
-    const f = cyc + k * .5, walkA = Math.sin(2 * Math.PI * f) * 18 * Math.min(1, spd / .8);
-    const a = ((gaitAt(GAIT_TH, f) * sc) * r + walkA * (1 - r)) * D, flex = ((gaitAt(GAIT_KN, f) * (.6 + .4 * sc)) * r + (6 + 10 * Math.max(0, -Math.sin(2 * Math.PI * f))) * (1 - r)) * D;
-    const kn = { x: Math.sin(a) * .47 * dir, y: hip.y - Math.cos(a) * .47 }, b = a - flex, fy = kn.y - Math.cos(b) * .47, ft = { x: kn.x + Math.sin(b) * .47 * dir, y: fy > .05 ? fy : .025 + .025 * Math.exp((fy - .05) / .025) };
-    const tp = b + Math.PI / 2 - (flex > 1 ? .5 : .1);   // toes point down when the foot is up behind
-    return { kn, ft, toe: { x: ft.x + Math.sin(tp) * .13 * dir, y: ft.y - Math.cos(tp) * .13 * (fy > .06 ? 1 : 0) }, heel: { x: ft.x - .03 * dir, y: ft.y } }; });
+    const f = cyc + k * .5, FR = k ? fRB : fRA;
+    // walking keeps the gentle pendulum
+    const walkA = Math.sin(2 * Math.PI * f) * 18 * Math.min(1, spd / .8) * D, wflex = (6 + 10 * Math.max(0, -Math.sin(2 * Math.PI * f))) * D;
+    const wk = { x: Math.sin(walkA) * L1, y: hip.y - Math.cos(walkA) * L1 }, wb = walkA - wflex, wft = { x: wk.x + Math.sin(wb) * L2, y: Math.max(GY, wk.y - Math.cos(wb) * L2) };
+    const target = { x: FR.ft.x * r + wft.x * (1 - r), y: FR.ft.y * r + wft.y * (1 - r) }, J = ik(target);
+    const kn = { x: J.kn.x * dir, y: J.kn.y }, ft = { x: J.ft.x * dir, y: J.ft.y };
+    const b = Math.atan2(J.ft.x - J.kn.x, J.kn.y - J.ft.y), up = J.ft.y > .06;
+    const tp = FR.st >= 0 && r > .5 ? Math.PI / 2 + FR.push : b + Math.PI / 2 - (up ? .5 : .1);   // flat on the grass, rolling onto the toes at push-off
+    return { kn, ft, toe: { x: ft.x + Math.sin(tp) * .13 * dir, y: ft.y - Math.cos(tp) * .13 * (up || FR.st >= 0 ? 1 : 0) }, heel: { x: ft.x - .03 * dir, y: ft.y } }; });
   // arms swing from the shoulder opposite the legs, elbows bent near 90 degrees when running
   const arms = [0, 1].map(k => { const f = cyc + (1 - k) * .5, swing = -(gaitAt(GAIT_TH, f) * sc * 1.25 * r + Math.sin(2 * Math.PI * f) * 14 * (1 - r)) * D;
     const a = swing + lean * .5, el = { x: sh.x + Math.sin(a) * .29 * dir, y: sh.y - Math.cos(a) * .29 }, fa = a + (10 + 75 * r) * D;
