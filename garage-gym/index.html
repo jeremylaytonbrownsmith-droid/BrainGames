@@ -6467,9 +6467,6 @@ function drawLine(ctx, w, h, P, t, o, hide){
   all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t } : P.shot && z.p === P.shot.r && t > P.shot.ts - .22 && t < P.shot.ts + .35 ? { ...z.p, _kick: (t - P.shot.ts + .22) / .57 } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
-  if (!lawv){ const q = pr(-35.4, yC), ya = secondLastY(P, t - .4), yb = secondLastY(P, t), v = (yb - ya) / .4;
-    P._ar = P._ar || { skin: SKIN[2], hair: HAIR[0], hs: 1, boot: '#111318' };
-    player(ctx, q.x, q.y, q.s, { ...P._ar, flag: o.lines && P.off ? 'up' : 'down' }, KIT.ref, o.lines ? 0 : Math.min(6, Math.abs(v)), t * 9, v > 0 ? -1 : 1); }
   if (!o.lines && !park && !o.push){ const min = P.min != null ? P.min : 67, sec = Math.floor(((t + 30) % 60 + 60) % 60), x0 = 10, y0 = 10, hgt = 20;
     ctx.save(); ctx.font = '700 11px Oswald, Impact, sans-serif'; ctx.textBaseline = 'middle';
     const seg = (x, wd, bg, tx, col) => { ctx.fillStyle = bg; ctx.fillRect(x, y0, wd, hgt); ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.fillText(tx, x + wd / 2, y0 + hgt / 2 + .5); return x + wd; };
