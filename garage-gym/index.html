@@ -26,6 +26,8 @@ html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 h1,h2,h3,h4{ font-family:Oswald, Impact, 'Arial Narrow', sans-serif; letter-spacing:.02em; margin:0; }
 .wrap{ max-width:560px; margin:0 auto; padding:0 16px; }
 header.top{ padding:calc(10px + env(safe-area-inset-top)) 0 10px; }
+/* a solid strip behind the clock and notch so content never scrolls under them */
+body::before{ content:''; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top); background:var(--bg, #121418); z-index:40; pointer-events:none; }
 #brand{ display:flex; align-items:center; gap:12px; cursor:pointer; user-select:none; }
 #brand h1{ font-size:26px; line-height:1; } #brand small{ color:var(--muted); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
 .logo{ width:52px; height:52px; flex:none; }
@@ -4643,12 +4645,12 @@ function renderHome(){
 
     <div class="kicker sec-k">Today</div>
     ${pd ? `<button class="tcard red ${pdone ? 'done' : ''}" id="tdPlan"><span class="tc-ic">${PLAN_IC[pd.k]}</span><div><small>Test plan · week ${planInfo().wk} of 8</small><b>${pdone ? '✓ ' : ''}${pd.title}</b><em>${pd.what}</em></div><span class="chev">›</span></button>` : ''}
-    <button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">${ic('dumbbell')}</span><div><small>Train</small>
-      ${w ? `<b>${esc(w.focus)}</b><em>${wDone} of ${w.items.length} exercises done · about ${estMin(w)} min</em>` : `<b>Pick my workout</b><em>One tap builds a ${S.settings.target} minute session for your level and equipment.</em>`}</div><span class="chev">›</span></button>
+    ${!pd || w || pd.k === 'done' ? `<button class="tcard yellow ${w && wDone === w.items.length && w.items.length ? 'done' : ''}" id="tdWork"><span class="tc-ic">${ic('dumbbell')}</span><div><small>Train</small>
+      ${w ? `<b>${esc(w.focus)}</b><em>${wDone} of ${w.items.length} exercises done · about ${estMin(w)} min</em>` : `<b>Pick my workout</b><em>One tap builds a ${S.settings.target} minute session for your level and equipment.</em>`}</div><span class="chev">›</span></button>` : ''}
     ${m.test ? `<button class="tcard red" id="tdOff"><span class="tc-ic">${ic('flag')}</span><div><small>Referee · offside trainer</small><b>10 quick plays</b><em>${off ? `Last set: ${off.ok} of ${off.n} at ${OFF_LV[off.level].name}` : 'Sideline view, real Law 11 situations.'}</em></div><span class="chev">›</span></button>` : ''}
     ${m.mom ? `<button class="tcard pink" id="tdMom"><span class="tc-ic">${ic('stroller')}</span><div><small>Mom · postpartum</small><b>Today's gentle session</b><em>Breathing, pelvic floor and core, short walks.</em></div><span class="chev">›</span></button>` : ''}
     <button class="tcard teal" id="tdRec"><span class="tc-ic">${ic('plus')}</span><div><small>Recovery</small><b>Something sore?</b><em>PT-style plans by where it hurts.</em></div><span class="chev">›</span></button>`;
-  $('#tdWork').onclick = () => { if (S.current){ S.trainTab = 'w'; go('workout'); } else startWorkout(pickForMe(+S.settings.pickCount)); };
+  if ($('#tdWork')) $('#tdWork').onclick = () => { if (S.current){ S.trainTab = 'w'; go('workout'); } else startWorkout(pickForMe(+S.settings.pickCount)); };
   if ($('#tdPlan')) $('#tdPlan').onclick = () => { S.testTab = 'plan'; save(); go('test'); };
   if ($('#tdOff')) $('#tdOff').onclick = () => { S.testTab = 'off'; save(); go('test'); openOffside(); };
   $('#tdRec').onclick = () => go('rehab');
