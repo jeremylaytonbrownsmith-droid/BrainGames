@@ -6030,16 +6030,22 @@ function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P
 function camLineY(P, t){ let s = 0; for (let i = 0; i < 8; i++) s += secondLastY(P, t - i * .07); return s / 8; }
 /* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
 /* facing follows the way he is actually moving; when nearly still he keeps facing the play */
-const pdir = (p, t = 0) => { const v = vel(p, t); return Math.abs(v.vy) > .25 ? (v.vy <= 0 ? 1 : -1) : (p.face || (p.vy <= 0 ? 1 : -1)); };
+const pdir = (p, t = 0) => { const v = vel(p, t), v2 = vel(p, t - .15); const m = (v.vy + v2.vy) / 2; return Math.abs(m) > .35 ? (m <= 0 ? 1 : -1) : (p.face || (p.vy <= 0 ? 1 : -1)); };
 const pspd = (p, t = 0) => { const v = vel(p, t); return Math.hypot(v.vx, v.vy); };
 /* stride phase from distance covered, so legs slow down and speed up with the player */
-const phase = (p, t) => { let d = 0; const a = -3, n = 40, h = (t - a) / n; for (let i = 0; i < n; i++) d += pspd(p, a + (i + .5) * h) * h; return d / 1.05 * Math.PI + p.x; };
+/* stride cycles grow with speed (about 2.1 m walking to 4.5 m sprinting), integrated once per player on a fine fixed step so legs never jump */
+const STEP = .01, T0 = -4;
+const phase = (p, t) => {
+  const key = p.vx + ',' + p.vy + ',' + (p.m ? p.m.t0 + ',' + p.m.t1 + ',' + p.m.vx + ',' + p.m.vy + ',' + p.m.ramp : '');
+  if (!p._cyc || p._cycV !== key){ const c = [0]; for (let i = 1; i < 1400; i++){ const tt = T0 + (i - .5) * STEP, v = pspd(p, tt); c.push(c[i - 1] + v / (1.6 + v * .36) * STEP); } p._cyc = c; p._cycV = key; }
+  const f = Math.max(0, Math.min(1398.999, (t - T0) / STEP)), i = Math.floor(f), c = p._cyc[i] + (p._cyc[i + 1] - p._cyc[i]) * (f - i);
+  return c * 2 * Math.PI + p.x; };
 function pose(spd, ph, dir){
   const rb = Math.max(0, Math.min(1, (spd - .3) / 1.4)), r = rb * rb * (3 - 2 * rb), run = r > .5;
   const amp = .06 * (1 - r) + Math.min(.75, .2 + spd * .07) * r, bob = Math.abs(Math.sin(ph)) * .035 * r, lean = dir * .14 * r;
   const hip = { x:0, y:.95 + bob }, sh = { x: Math.sin(lean) * .52, y: hip.y + Math.cos(lean) * .52 };
   const legs = [0, 1].map(k => { const a = Math.sin(ph + k * Math.PI) * amp, flex = .05 * (1 - r) + (.25 + .95 * Math.max(0, -Math.cos(ph + k * Math.PI))) * r;
-    const kn = { x: Math.sin(a) * .47 * dir, y: hip.y - Math.cos(a) * .47 }, b = a - flex, ft = { x: kn.x + Math.sin(b) * .47 * dir, y: Math.max(0, kn.y - Math.cos(b) * .47) };
+    const kn = { x: Math.sin(a) * .47 * dir, y: hip.y - Math.cos(a) * .47 }, b = a - flex, fy = kn.y - Math.cos(b) * .47, ft = { x: kn.x + Math.sin(b) * .47 * dir, y: fy > .06 ? fy : .03 + .03 * Math.exp((fy - .06) / .03) };
     return { kn, ft, toe: { x: ft.x + .12 * dir, y: ft.y }, heel: { x: ft.x - .03 * dir, y: ft.y } }; });
   const arms = [0, 1].map(k => { const a = -Math.sin(ph + k * Math.PI) * (.08 * (1 - r) + amp * 1.1 * r) + lean, el = { x: sh.x + Math.sin(a) * .3 * dir, y: sh.y - Math.cos(a) * .3 }, fa = a + .2 + 1.1 * r; return { el, hd: { x: el.x + Math.sin(fa) * .27 * dir, y: el.y - Math.cos(fa) * .27 } }; });
   const head = { x: sh.x + Math.sin(lean) * .2, y: sh.y + .2 };
