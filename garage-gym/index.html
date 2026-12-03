@@ -499,6 +499,22 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
   .offx .fs-title{ font-size:15px; } .offx .of-b{ height:54px; font-size:19px; }
   .offx .of-msg.sum{ top:8px; bottom:8px; transform:none; overflow:auto; justify-content:center; }
 }
+
+/* desktop and large tablets: side navigation, a wider page, two columns where it helps */
+@media (min-width: 1000px) and (min-height: 560px){
+  body{ padding-bottom:40px; padding-left:232px; }
+  .nav{ top:0; right:auto; bottom:0; width:232px; flex-direction:column; justify-content:flex-start; gap:4px; padding:112px 14px 20px; border-top:0; border-right:1px solid var(--line); background:#121418; }
+  .nav button{ flex:0 0 auto; max-width:none; flex-direction:row; justify-content:flex-start; gap:12px; padding:12px 14px; border-radius:12px; font-size:15px; }
+  .nav button.on::before{ top:10px; bottom:10px; left:0; right:auto; width:3px; height:auto; border-radius:0 3px 3px 0; }
+  .nav button svg{ width:22px; height:22px; } .nav button:hover{ background:#1b1f25; color:var(--text); } .nav button.on{ background:#20242b; }
+  .wrap{ max-width:1040px; padding:0 36px; }
+  header.top{ padding:22px 0 14px; }
+  #home{ display:grid; grid-template-columns:1fr 1fr; column-gap:16px; align-items:start; } #home > *{ grid-column:1 / -1; } #home > .tcard{ grid-column:auto; margin-top:0; align-self:stretch; height:auto; } #home{ row-gap:0; }
+  .list{ grid-template-columns:repeat(3, 1fr); } .list > :not(.ex-card){ grid-column:1 / -1; }
+  .buildbar, #rest{ left:232px; }
+  #sheet{ align-items:center; } .sheet-in{ max-width:640px; border-radius:22px; max-height:86vh; }
+  .tcard:hover, .card.click:hover{ border-color:#3a414c; }
+}
 </style>
 </head>
 <body>
@@ -7340,7 +7356,7 @@ function installSteps(){
   return ['In your browser menu, choose <b>Install</b> or <b>Add to Home Screen</b>.', 'Open Garage Gym from the new icon from now on.'];
 }
 function installCard(){
-  if (isStandalone() || S.installHide || navigator.webdriver) return '';
+  if (isStandalone() || S.installHide || navigator.webdriver || matchMedia('(hover: hover) and (pointer: fine)').matches) return '';   // not on a computer
   return `<section class="card inst"><button class="inst-x" id="instX" aria-label="Hide">×</button><div class="kicker">Put it on your home screen</div>
     <p class="small">It opens full screen like an app, and your progress stays in one place.</p>
     ${installEvt ? '<button class="btn primary" id="instGo">Install Garage Gym</button>' : `<ol class="inst-steps">${installSteps().map(x => `<li>${x}</li>`).join('')}</ol>`}</section>`;
@@ -7355,7 +7371,7 @@ const OFS_BANK = {"1":[["play|1|-|2|0",382258060],["play|1|-|2|0",799319247],["p
 
 </script>
 <script>
-const APP_VER = 'garage-gym-v85';
+const APP_VER = 'garage-gym-v86';
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
 // coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
 (function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
