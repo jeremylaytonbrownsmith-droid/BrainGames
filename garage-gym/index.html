@@ -5855,7 +5855,8 @@ const SKIN = ['#f1c7a5','#e0ac85','#c68863','#a0663f','#7a4a2a','#5b3620'];
 const HAIR = ['#1b1410','#2b1d14','#4a3020','#6b4a2a','#151515'];
 const BOOTS = ['#111318','#111318','#f2f2f2','#ff4fa3','#29d3ff','#ffb000','#7cf04f'];
 const pickOf = a => a[Math.floor(Math.random() * a.length)];
-const look = () => ({ skin:pickOf(SKIN), hair:pickOf(HAIR), num:2 + Math.floor(Math.random()*20), hs:Math.floor(Math.random() * 4), boot:pickOf(BOOTS), ls: Math.random() < .22 });
+let LOOK_FEM = false;   // set while a women's play is being built, so build and hair are part of the play before anything is judged
+const look = () => ({ skin:pickOf(SKIN), hair:pickOf(HAIR), num:2 + Math.floor(Math.random()*20), hs: LOOK_FEM ? pickOf([4, 4, 5, 3, 1]) : Math.floor(Math.random() * 4), boot:pickOf(BOOTS), ls: Math.random() < .22, ...(LOOK_FEM ? { fem: true } : {}) });
 /* n = players per side (2 = 2 attackers v 2 defenders + keeper). The passer counts as an attacker. */
 function makePlay(L, off, n, off2){
   const C = OFF_LV[L], two = off2 !== undefined, yD = two ? rnd(19, 28) : rnd(9, 31);
@@ -6052,11 +6053,12 @@ function offSet(L, count = 10){
   const onPitch = P => { if (!clear(P)) return false; if (P.kind) return true; const end = (P.two ? P.two.t2 : 0) + 1.2, ps = P.atts.concat(P.defs, P.two ? [P.two.rec] : []);
     for (let t = -1.5; t <= end; t += .1) for (const p of ps){ const q = at(p, t); if (q.y < 1 || Math.abs(q.x) > 32) return false; } return true; };
   const fresh = (mk) => { let P; for (let k = 0; k < 30; k++){ P = mk(); for (let j = 0; j < 4; j++){ addMoves(P); if (onPitch(P)) return P; } [...(P.atts || []), ...(P.defs || [])].forEach(p => p.sg = null); if (onPitch(P)) break; } return P; };
-  const set = calls.map((off, i) => law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
+  const wIdx = new Set(); const wN = 3 + (Math.random() < .5 ? 1 : 0); while (wIdx.size < Math.min(wN, calls.length)) wIdx.add(Math.floor(Math.random() * calls.length));
+  const set = calls.map((off, i) => (LOOK_FEM = wIdx.has(i), 0) || law.includes(i) ? (s => s === 'vis' ? makeVisPlay(L, off, OFF_LV[L].sizes[i] || 3) : s === 'rebound' ? (() => { let p; do { p = makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3); } while (p.off !== off); return p; })() : makeLawPlay(L, s, OFF_LV[L].sizes[i] || 3))(pick(off))
     : keep.includes(i) ? fresh(() => makeKeeperPlay(L, off, Math.max(3, OFF_LV[L].sizes[i] || 3)))
     : fresh(() => makePlay(L, off, Math.max(OFF_LV[L].two ? 3 : 2, OFF_LV[L].sizes[i] || 3), OFF_LV[L].two ? second[i] : undefined)));
-  const wIdx = new Set(); const wN = 3 + (Math.random() < .5 ? 1 : 0); while (wIdx.size < Math.min(wN, set.length)) wIdx.add(Math.floor(Math.random() * set.length));
-  set.forEach((P, pi) => { if (wIdx.has(pi)){ P.women = true; const ps = new Set([...(P.atts || []), ...(P.defs || []), P.gk, P.passer, P.rec, P.two && P.two.rec].filter(Boolean)); ps.forEach(p => { p.fem = true; p.hs = pickOf([4, 4, 5, 3, 1]); }); P._ar = { skin: pickOf(SKIN), hair: pickOf(HAIR), hs: 4, fem: true, boot: '#111318' }; }
+  LOOK_FEM = false;
+  set.forEach((P, pi) => { if (wIdx.has(pi)){ P.women = true; P._ar = { skin: pickOf(SKIN), hair: pickOf(HAIR), hs: 4, fem: true, boot: '#111318' }; }
     [P.ta, P.td] = pickTeams(); if (P.gk && P.gk.kit === KIT.def) P.gk.kit = P.td[2];
     P.score = Math.floor(Math.random() * 4) + ' - ' + Math.floor(Math.random() * 3); P.min = 3 + Math.floor(Math.random() * 88);
     P.venue = pickVenue(L); const r = Math.random(); P.wx = r < .18 ? 'rain' : r < .36 && P.venue !== 'night' && P.venue !== 'half' ? 'dusk' : 'clear'; });
@@ -6166,21 +6168,31 @@ function pose(spd, ph, dir, acc = 0){
     const a = swing + lean * .5, el = { x: sh.x + Math.sin(a) * .29 * dir, y: sh.y - Math.cos(a) * .29 }, fa = a + (10 + 75 * r) * D;
     return { el, hd: { x: el.x + Math.sin(fa) * .26 * dir, y: el.y - Math.cos(fa) * .26 } }; });
   const head = { x: sh.x + Math.sin(lean) * .2, y: sh.y + .2 };
-  return { run, amp: sc, lean, hip, sh, legs, arms, head };
+  return { run, amp: sc, lean, hip, sh, legs, arms, head, dir };
 }
 /* parts that count for offside: head, body and feet. Arms and hands never count. */
-function playable(Pz){
-  const L = [];
-  Pz.legs.forEach((g, i) => { L.push({ ox:g.toe.x, oy:g.toe.y, n: i ? 'back foot' : 'front foot' }, { ox:g.heel.x, oy:g.heel.y, n:'heel' }, { ox:g.kn.x + .07, oy:g.kn.y, n:'knee' }, { ox:g.kn.x - .07, oy:g.kn.y, n:'knee' }); });
-  [Pz.hip, Pz.sh].forEach(c => { L.push({ ox:c.x + .17, oy:c.y, n:'body' }, { ox:c.x - .17, oy:c.y, n:'body' }); });
-  L.push({ ox:Pz.head.x + .115, oy:Pz.head.y, n:'head' }, { ox:Pz.head.x - .115, oy:Pz.head.y, n:'head' });
+function playable(Pz, pl = {}){
+  // Built from exactly what is drawn: every limb is a rounded capsule with a 2.2 cm outline, so the furthest point on screen is the point that is judged.
+  const O = .022, L = [], dir = Pz.dir != null ? Pz.dir : (Pz.legs[0].toe.x >= Pz.legs[0].heel.x ? 1 : -1);
+  const cap = (a, ra, b, rb, n) => { L.push({ ox: a.x + ra + O, oy: a.y, n }, { ox: a.x - ra - O, oy: a.y, n }, { ox: b.x + rb + O, oy: b.y, n }, { ox: b.x - rb - O, oy: b.y, n }); };
+  const lp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }), H = Pz.hip;
+  Pz.legs.forEach((g, i) => { const mid = lp(H, g.kn, .58), sk = lp(g.kn, g.ft, .32);
+    cap(H, .13, mid, .11, 'thigh'); cap(mid, .075, g.kn, .0575, 'knee'); cap(g.kn, .0575, sk, .06, 'shin'); cap(sk, .055, g.ft, .0375, 'ankle');
+    cap(g.heel, .05, g.toe, .0375, 'foot'); L[L.length - 2].n = L[L.length - 1].n = i ? 'back foot' : 'front foot'; L[L.length - 4].n = L[L.length - 3].n = 'heel'; });
+  // torso outline: the same curves the shirt is drawn with
+  const ux = Pz.sh.x - H.x, uy = Pz.sh.y - H.y, ul = Math.hypot(ux, uy) || 1, nx = uy / ul, ny = -ux / ul, fw = pl.fem ? .9 : 1, ch = lp(H, Pz.sh, .72);
+  [[1, .14, .175 * fw, .16 * fw], [-1, .135, .165 * fw, .16 * fw]].forEach(([sd, w0, w1, w2]) => { const A = { x: H.x + nx * w0 * sd, y: H.y + ny * w0 * sd }, B = { x: ch.x + nx * w1 * sd, y: ch.y + ny * w1 * sd }, C = { x: Pz.sh.x + nx * w2 * sd, y: Pz.sh.y + ny * w2 * sd };
+    for (let k = 0; k <= 10; k++){ const t = k / 10, q = { x: (1 - t) * (1 - t) * A.x + 2 * (1 - t) * t * B.x + t * t * C.x, y: (1 - t) * (1 - t) * A.y + 2 * (1 - t) * t * B.y + t * t * C.y }; L.push({ ox: q.x + O * nx * sd, oy: q.y, n: k > 6 ? 'shoulder' : 'body' }); } });
+  // head: the drawn oval with its outline, the nose, and big hair
+  const hc = Pz.head, hr = .112; L.push({ ox: hc.x + hr * .95 + O, oy: hc.y, n:'head' }, { ox: hc.x - hr * .95 - O, oy: hc.y, n:'head' }, { ox: hc.x + dir * hr * 1.12, oy: hc.y - hr * .18, n:'head' });
+  if (pl.hs === 2){ const cx = hc.x - dir * .02; L.push({ ox: cx + hr * 1.32, oy: hc.y + .03, n:'head' }, { ox: cx - hr * 1.32, oy: hc.y + .03, n:'head' }); }
   return L;
 }
 /* nearest-to-goal point of a player at time t: y on the pitch, height, and which part */
 function leadPart(p, t, arms){
   const Pz = pose(pspd(p, t), phase(p, t), pdir(p, t), pacc(p, t)), q = at(p, t);
   let best = null;
-  const list = arms ? Pz.arms.map(a => ({ ox:a.hd.x, oy:a.hd.y, n:'hand' })) : playable(Pz);
+  const list = arms ? Pz.arms.map(a => ({ ox:a.hd.x, oy:a.hd.y, n:'hand' })) : playable(Pz, p);
   list.forEach(c => { if (!best || c.ox > best.ox) best = c; });
   return { y: q.y - best.ox, z: best.oy, n: best.n, x: q.x };
 }
@@ -6220,9 +6232,10 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir, acc = 0){
   };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // contact shadow plus four soft shadows from the corner floodlights
+  if (!pl._bare){
   const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, .45 * s); sg.addColorStop(0, 'rgba(0,0,0,.42)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(sx + .06 * s, sy, .45 * s, .1 * s, 0, 0, 7); ctx.fill();
   if (OFS.light === 'sun'){ ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(sx + .75 * s, sy + .06 * s, .85 * s, .09 * s, .06, 0, 7); ctx.fill(); }
-  else { ctx.fillStyle = 'rgba(0,0,0,.07)'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(sx + a * .5 * s, sy + b * .05 * s, .62 * s, .06 * s, a * b * .1, 0, 7); ctx.fill(); }); }
+  else { ctx.fillStyle = 'rgba(0,0,0,.07)'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { ctx.beginPath(); ctx.ellipse(sx + a * .5 * s, sy + b * .05 * s, .62 * s, .06 * s, a * b * .1, 0, 7); ctx.fill(); }); } }
   const hip = P(Z.hip), sh = P(Z.sh);
   const leg = (k, shade) => {
     const g = Z.legs[k], kn = P(g.kn), ft = P(g.ft), toe = P(g.toe), heel = P(g.heel), mid = lerp(hip, kn, .58), sk = lerp(kn, ft, .32);
@@ -6243,7 +6256,7 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir, acc = 0){
     else T(m, hd, .09, .07, shade(pl.skin));
   };
   const dark = c => mix(c, '#000', .3), same = c => c;
-  leg(1, dark); arm(0, dark);
+  leg(1, dark); if (!pl._bare) arm(0, dark);
   // torso: shaped chest, lit from one side, with a side panel and collar in the trim colour
   const ux = (sh.x - hip.x), uy = (sh.y - hip.y), ul = Math.hypot(ux, uy) || 1, nx = -uy / ul, ny = ux / ul, ax = ux / ul, ay = uy / ul;
   const W = (c, wd, sd) => ({ x: c.x + nx * wd * s * sd, y: c.y + ny * wd * s * sd });
@@ -6282,7 +6295,7 @@ function player(ctx, sx, sy, s, pl, kit, spd, ph, dir, acc = 0){
   else if (pl.hs === 2){ ctx.beginPath(); ctx.arc(hc.x - dir * .02 * s, hc.y - .02 * s, hr * 1.12, Math.PI * (dir > 0 ? .85 : 1.15), Math.PI * (dir > 0 ? 1.85 : 2.15)); ctx.fill(); }
   else { ctx.beginPath(); ctx.arc(hc.x - dir * .015 * s, hc.y - .015 * s, hr * 1.06, Math.PI * (dir > 0 ? .95 : 1.15), Math.PI * (dir > 0 ? 1.85 : 2.05)); ctx.fill();
     if (pl.hs === 3 && !small){ ctx.beginPath(); ctx.arc(hc.x - dir * hr * .95, hc.y - hr * .55, hr * .38, 0, 7); ctx.fill(); } }
-  arm(1, same);
+  if (!pl._bare) arm(1, same);
   if (pl.flag){ const hd = P(Z.arms[1].hd), up = pl.flag === 'up', tip = up ? { x: hd.x + dir * .04 * s, y: hd.y - .42 * s } : { x: hd.x + dir * .3 * s, y: hd.y + .18 * s };
     ctx.strokeStyle = '#222'; ctx.lineWidth = Math.max(1, .025 * s); ctx.beginPath(); ctx.moveTo(hd.x, hd.y); ctx.lineTo(tip.x, tip.y); ctx.stroke();
     const fw = .26 * s, fh = .19 * s, fx = up ? tip.x : tip.x - dir * fw * .1, fy = up ? tip.y : tip.y - fh * .2, wave = up ? Math.sin(performance.now() / 120) * .04 * s : 0;
@@ -6315,36 +6328,25 @@ function tex(){
 function drawLine(ctx, w, h, P, t, o, hide){
   const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL, cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
   if (live){
-    // the raw aim (line, two-touch glide, keep key players in frame) is worked out across the whole play, then smoothed, so the camera glides instead of jerking
+    // An assistant referee's camera: it follows the offside line, glides to the new line on two-touch plays and is settled before the second pass.
+    // It never chases the ball. Receivers are kept in frame by soft limits. The whole path is worked out once, then smoothed.
     const ck = w + 'x' + h + ':' + P.L;
     if (!P._cam || P._cam.k !== ck){
       const lag = P.L === 3 ? .3 : P.L === 2 ? .15 : .05, DT = .02, T1 = (P.two ? P.two.t2 : 0) + 3.5, N = Math.ceil((T1 + 5) / DT) + 1, raw = new Float64Array(N), LB = new Float64Array(N), HB = new Float64Array(N);
+      const g0 = .2, g1 = P.two ? Math.max(g0 + .5, P.two.t2 - .55) : 0;
       for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag));
-        // two touches: glide over to the second line after the first pass
-        if (P.two){ const u = Math.max(0, Math.min(1, (t - .3) / Math.max(.3, P.two.t2 - .7))), e = u * u * (3 - 2 * u); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
-        // keep the receiver, the ball and the second receiver on screen
-        const bq = ballAt(P, t), rq = at(P.two && t > 0 ? P.two.rec : P.rec, t), near = Math.abs(bq.y - rq.y) < 9;   // like an AR: hold the line, pick the ball up as it arrives
-        const keys = (P.two && t > 0 ? [rq, at(P.rec, t)] : [rq]).concat(near ? [bq] : []);
-        const m = w * .1; let lo = -1e9, hi = 1e9;
-        keys.forEach(k => { const d = Math.max(.5, k.x - camX), a1 = k.y - (cx - m) * d / f, a2 = k.y - (cx - (w - m)) * d / f, nl = Math.max(lo, Math.min(a1, a2)), nh = Math.min(hi, Math.max(a1, a2)); if (nl <= nh){ lo = nl; hi = nh; } });   // receivers first; the ball only if it fits
-        if (lo <= hi) yC = Math.max(lo, Math.min(hi, yC)); else yC = (lo + hi) / 2;
-        // hard limits a little wider than the aim, so the smoothed camera never loses a key player
-        let l2 = -1e9, h2 = 1e9; keys.forEach(k => { const d = Math.max(.5, k.x - camX), m3 = w * .04, a1 = k.y - (cx - m3) * d / f, a2 = k.y - (cx - (w - m3)) * d / f; nl = Math.max(l2, Math.min(a1, a2)), nh = Math.min(h2, Math.max(a1, a2)); if (nl <= nh){ l2 = nl; h2 = nh; } });
-        if (l2 > h2) l2 = h2 = (l2 + h2) / 2;
+        if (P.two){ const u = Math.max(0, Math.min(1, (t - g0) / (g1 - g0))), e = u * u * u * (u * (u * 6 - 15) + 10); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
+        const keys = P.two && t > g0 ? [at(P.two.rec, t), at(P.rec, t)] : [at(P.rec, t)];
+        let l2 = -1e9, h2 = 1e9; keys.forEach(k => { const d = Math.max(.5, k.x - camX), m3 = w * .07, a1 = k.y - (cx - m3) * d / f, a2 = k.y - (cx - (w - m3)) * d / f, nl = Math.max(l2, Math.min(a1, a2)), nh = Math.min(h2, Math.max(a1, a2)); if (nl <= nh){ l2 = nl; h2 = nh; } });
         raw[n] = yC; LB[n] = l2; HB[n] = h2; }
       const gauss = (src, sig) => { const R = Math.ceil(sig * 3), wts = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sig * sig))), out = new Float64Array(N);
         for (let n = 0; n < N; n++){ let a = 0, b = 0; for (let k = -R; k <= R; k++){ const m2 = Math.max(0, Math.min(N - 1, n + k)), q = wts[k + R]; a += src[m2] * q; b += q; } out[n] = a / b; } return out; };
-      // smooth, pull back inside the limits, and repeat: a path that glides and still keeps everyone in frame
-      // limits that jump (a new receiver to follow) become ramps the camera can follow at up to 12 m/s (faster than any sprinter)
-      const VM = 12 * DT; for (let n = 1; n < N; n++){ LB[n] = Math.max(LB[n], LB[n - 1] - VM); HB[n] = Math.min(HB[n], HB[n - 1] + VM); }
+      // limits can only move as fast as a camera operator pans
+      const VM = 9 * DT; for (let n = 1; n < N; n++){ LB[n] = Math.max(LB[n], LB[n - 1] - VM); HB[n] = Math.min(HB[n], HB[n - 1] + VM); }
       for (let n = N - 2; n >= 0; n--){ LB[n] = Math.max(LB[n], LB[n + 1] - VM); HB[n] = Math.min(HB[n], HB[n + 1] + VM); }
       for (let n = 0; n < N; n++) if (LB[n] > HB[n]) LB[n] = HB[n] = (LB[n] + HB[n]) / 2;
-      let sm = raw; [.35, .3, .25, .2, .15].forEach(sg => { sm = gauss(sm, sg / DT); for (let n = 0; n < N; n++) sm[n] = Math.max(LB[n], Math.min(HB[n], sm[n])); });
-      sm = gauss(sm, .1 / DT);   // round off the last corners
-      // at each decision (the pass, the second pass) the camera sits exactly on the line it is judging
-      const marks = [0].concat(P.two ? [P.two.t2] : []), out = new Float64Array(N);
-      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let k = 0; marks.forEach(m => { k = Math.max(k, Math.exp(-(((t - m) / .3) ** 2))); }); out[n] = sm[n] * (1 - k) + Math.max(LB[n], Math.min(HB[n], raw[n])) * k; }
-      sm = out;
+      let sm = raw; [.25, .2, .15, .12].forEach(sg => { sm = gauss(sm, sg / DT); for (let n = 0; n < N; n++) sm[n] = Math.max(LB[n], Math.min(HB[n], sm[n])); });
+      sm = gauss(sm, .06 / DT);
       P._cam = { k: ck, sm, DT, N };
     }
     const C2 = P._cam, f2 = Math.max(0, Math.min(C2.N - 1.001, (t + 5) / C2.DT)), i2 = Math.floor(f2); yC = C2.sm[i2] + (C2.sm[i2 + 1] - C2.sm[i2]) * (f2 - i2);
