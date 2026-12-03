@@ -6338,8 +6338,23 @@ function tex(){
   TEX.grass = mk(96, 96, (x, w, h) => { for (let i = 0; i < 900; i++){ x.fillStyle = R() < .5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.07)'; x.fillRect(R() * w, R() * h, 1, 1 + R() * 2); } });
   return TEX;
 }
+/* An AR times the call off the kick: the lens opens just enough to hold the passer, the line and the runner at each kick.
+   About one play in ten keeps the tight lens, like the times on a field when the kick point is screened or out of view. */
+function kickZoom(P, w, h, camX){
+  const k = w + 'x' + h; if (P._kz && P._kz.k === k) return P._kz.z;
+  if (P.hideKick == null) P.hideKick = Math.random() < .1;
+  let z = 1;
+  if (!P.hideKick && !P.kind && !P.throwIn){
+    const f0 = Math.min(w, h * (w > h ? 1.05 : .74)) * (w > h ? 2.7 : 3.3) * 2.2;
+    const fit = (pts) => { const ys = pts.map(q => q.y), d = Math.min(...pts.map(q => Math.max(.5, q.x - camX))), span = Math.max(...ys) - Math.min(...ys) + 2.2; z = Math.min(z, .8 * w * d / (span * f0)); };
+    fit([at(P.passer, 0), at(P.rec, 0), { x: at(P.rec, 0).x, y: P.yD }]);
+    if (P.two) fit([at(P.rec, P.two.t2), at(P.two.rec, P.two.t2), { x: at(P.two.rec, P.two.t2).x, y: P.two.line.y }]);
+    z = Math.max(.42, z);
+  }
+  P._kz = { k, z }; return z;
+}
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL * (o.zoom || 1), cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
+  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : 2.2, camX = -40 * TL - (TL - 1) * 14, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL * (o.zoom || (live ? kickZoom(P, w, h, camX) : 1)), cx = w * (P.keeperPlay ? .34 : .58), Hc = CAM.h * TL * 1.9;
   if (live){
     // An assistant referee's camera: it follows the offside line, glides to the new line on two-touch plays and is settled before the second pass.
     // It never chases the ball. Receivers are kept in frame by soft limits. The whole path is worked out once, then smoothed.
@@ -6347,9 +6362,15 @@ function drawLine(ctx, w, h, P, t, o, hide){
     if (!P._cam || P._cam.k !== ck){
       const lag = P.L === 3 ? .3 : P.L === 2 ? .15 : .05, DT = .02, T1 = (P.two ? P.two.t2 : 0) + 3.5, N = Math.ceil((T1 + 5) / DT) + 1, raw = new Float64Array(N), LB = new Float64Array(N), HB = new Float64Array(N);
       const g0 = .2, g1 = P.two ? Math.max(g0 + .5, P.two.t2 - .55) : 0;
-      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag));
-        if (P.two){ const u = Math.max(0, Math.min(1, (t - g0) / (g1 - g0))), e = u * u * u * (u * (u * 6 - 15) + 10); yC = yC * (1 - e) + (P.two.line.y + (P.camOff || 0)) * e; }
+      // with the kick point in shot, aim at the middle of kicker, runner and line, so nobody drags the camera at the moment of the kick
+      const mid = (a, b, c) => (Math.min(a, b, c) + Math.max(a, b, c)) / 2;
+      const off1 = P.hideKick ? 0 : mid(at(P.passer, 0).y, at(P.rec, 0).y, P.yD) - P.yD;
+      const tgt2 = P.two ? (P.hideKick ? P.two.line.y + (P.camOff || 0) : mid(at(P.rec, P.two.t2).y, at(P.two.rec, P.two.t2).y, P.two.line.y)) : 0;
+      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag)) + off1;
+        if (P.two){ const u = Math.max(0, Math.min(1, (t - g0) / (g1 - g0))), e = u * u * u * (u * (u * 6 - 15) + 10); yC = yC * (1 - e) + tgt2 * e; }
         const keys = P.two && t > g0 ? [at(P.two.rec, t), at(P.rec, t)] : [at(P.rec, t)];
+        // keep the kick point in shot: the passer as he shapes to play it, then the spot where it was struck (not the flying ball)
+        if (!P.hideKick){ if (t > -1.6 && t < .4) keys.push(at(P.passer, Math.min(t, 0))); if (P.two && t > P.two.t2 - 1.2 && t < P.two.t2 + .4) keys.push(at(P.rec, Math.min(t, P.two.t2))); }
         let l2 = -1e9, h2 = 1e9; keys.forEach(k => { const d = Math.max(.5, k.x - camX), m3 = w * .07, a1 = k.y - (cx - m3) * d / f, a2 = k.y - (cx - (w - m3)) * d / f, nl = Math.max(l2, Math.min(a1, a2)), nh = Math.min(h2, Math.max(a1, a2)); if (nl <= nh){ l2 = nl; h2 = nh; } });
         raw[n] = yC; LB[n] = l2; HB[n] = h2; }
       const gauss = (src, sig) => { const R = Math.ceil(sig * 3), wts = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sig * sig))), out = new Float64Array(N);
@@ -6692,7 +6713,7 @@ function offFinish(P, done){
   cv.onclick = end;
   const step = now => { if (over) return; const t = tNow + (now - start) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
     // pull back a little and follow the ball; it settles with the goal in shot
-    const b = ballAt(P, t), aim = Math.max(b.y - 3.5, 3.2), ease = Math.min(1, (t - tNow) / .5), zk = Math.min(1, (t - tNow) / .9), zoom = 1 - .4 * zk * zk * (3 - 2 * zk);
+    const b = ballAt(P, t), aim = Math.max(b.y - 3.5, 3.2), ease = Math.min(1, (t - tNow) / .5), zk = Math.min(1, (t - tNow) / .9), z0 = P._kz ? P._kz.z : 1, zoom = z0 * (1 - Math.max(0, 1 - .6 / z0) * zk * zk * (3 - 2 * zk));
     cy += ((y0 + (aim - y0) * ease) - cy) * (1 - Math.exp(-dt / .18));
     offDraw(cv, P, t, { view: pv, camY: cy, zoom });
     if (!shown && t >= S.ts + S.d){ shown = true; const d = document.createElement('div'); d.className = 'of-goal' + (S.goal ? ' in' : '');
