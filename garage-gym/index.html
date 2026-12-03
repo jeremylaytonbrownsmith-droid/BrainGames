@@ -366,6 +366,7 @@ textarea.txt{ width:100%; box-sizing:border-box; font:inherit; resize:vertical; 
 .today-h h2{ font-size:28px; margin:2px 0 10px; }
 .wk7{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin:12px 0 4px; } .wk7 div{ background:#1a1d22; border:1px solid var(--line); border-radius:10px; padding:6px 0 8px; display:flex; flex-direction:column; align-items:center; gap:3px; }
 .wk7 span{ font-size:11px; font-weight:700; color:var(--muted); } .wk7 i{ width:18px; height:4px; border-radius:2px; background:#2a2f37; } .wk7 i.g{ background:var(--yellow); } .wk7 i.r{ background:#ff5050; } .wk7 i.t{ background:#5fd3c8; }
+.wk7.one i{ width:22px; height:6px; border-radius:3px; } .wk7.one div.on{ border-color:rgba(255,194,26,.45); background:rgba(255,194,26,.07); } .wk7.one div.on span{ color:var(--yellow); }
 .wk7-key{ display:flex; gap:14px; font-size:11.5px; color:var(--muted); margin:2px 2px 0; } .wk7-key i{ display:inline-block; width:12px; height:4px; border-radius:2px; margin-right:5px; vertical-align:middle; } .wk7-key i.g{ background:var(--yellow); } .wk7-key i.r{ background:#ff5050; } .wk7-key i.t{ background:#5fd3c8; }
 .sec-k{ margin:20px 2px 8px; }
 .tcard{ width:100%; display:flex; align-items:center; gap:12px; text-align:left; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line); border-radius:16px; padding:14px 14px 14px 12px; margin:0 0 10px; color:var(--text); }
@@ -4635,13 +4636,13 @@ function renderHome(){
   // last 7 days: gym, referee and recovery sessions
   const days = Array.from({ length:7 }, (_, k) => { const x = new Date(Date.now() - (6 - k) * 864e5), key = dkey(x);
     const has = (arr, f) => (Array.isArray(arr) ? arr : []).some(f);
-    return { x, gym: has(S.history, h => h.date === key), ref: !!((S.plan && (S.plan.done || {})[key]) || has(S.offside && S.offside.sessions, o => o.date === key) || has(S.testLog, t => t.date === key)), rec: has(S.rehab && S.rehab.history, r => r.date === key) || has(S.mom && S.mom.log, l => l.date === key) }; });
+    return { x, gym: has(S.history, h => h.date === key) || !!(S.plan && (S.plan.done || {})[key]) || has(S.testLog, t => t.date === key), ref: !!((S.plan && (S.plan.done || {})[key]) || has(S.offside && S.offside.sessions, o => o.date === key) || has(S.testLog, t => t.date === key)), rec: has(S.rehab && S.rehab.history, r => r.date === key) || has(S.mom && S.mom.log, l => l.date === key) }; });
   $('#home').innerHTML = `
     ${groupBanner()}${installCard()}
     <div class="today-h"><div><div class="kicker">${d.toLocaleDateString('default', { weekday:'long', month:'long', day:'numeric' })}</div><h2>${greet}${S.profile && S.profile.name ? ', ' + esc(S.profile.name) : ''}</h2></div></div>
     <div class="pills"><span class="pill">${ic('flame')} ${s} day streak</span><span class="pill z2">${ic('heart')} Zone 2: ${z2Text()}</span></div>
-    <div class="wk7">${days.map(x => `<div><span>${x.x.toLocaleDateString('default', { weekday:'narrow' })}</span><i class="${x.gym ? 'g' : ''}"></i><i class="${x.ref ? 'r' : ''}"></i><i class="${x.rec ? 't' : ''}"></i></div>`).join('')}</div>
-    <div class="wk7-key"><span><i class="g"></i>Train</span>${m.test ? '<span><i class="r"></i>Referee</span>' : ''}<span><i class="t"></i>Recovery</span></div>
+    <div class="wk7 one">${days.map(x => `<div class="${x.gym ? 'on' : ''}"><span>${x.x.toLocaleDateString('default', { weekday:'narrow' })}</span><i class="${x.gym ? 'g' : ''}"></i></div>`).join('')}</div>
+    <div class="wk7-key"><span><i class="g"></i>Training completed</span></div>
 
     <div class="kicker sec-k">Today</div>
     ${pd ? `<button class="tcard red ${pdone ? 'done' : ''}" id="tdPlan"><span class="tc-ic">${PLAN_IC[pd.k]}</span><div><small>Test plan · week ${planInfo().wk} of 8</small><b>${pdone ? '✓ ' : ''}${pd.title}</b><em>${pd.what}</em></div><span class="chev">›</span></button>` : ''}
@@ -6210,7 +6211,7 @@ function leadPart(p, t, arms){
 /* ---- drawing ---- */
 const CAM = { h:6.5 };
 // the sideline camera: lower and closer than a TV gantry, nearer an AR's view of depth, same framing of ball, runner and line
-const SIDE = { x: -55, h: 8, f: 2.2 * 55 / 104.8 }; // raised sideline camera, level with the offside line
+const SIDE = { x: -44, h: 4.5, f: 2.2 * 44 / 104.8 }; // raised sideline camera, level with the offside line
 const KIT = {
   att:{ shirt:'#d62f2a', shirt2:'#a91f1b', shorts:'#f4f4f4', socks:'#d62f2a', trim:'#ffffff' },
   def:{ shirt:'#1f5fd6', shirt2:'#1747a3', shorts:'#13204a', socks:'#f4f4f4', trim:'#9fd0ff' },
@@ -6353,7 +6354,7 @@ function kickZoom(P, w, h, camX){
     const fit = (pts) => { const ys = pts.map(q => q.y), d = Math.min(...pts.map(q => Math.max(.5, q.x - camX))), span = Math.max(...ys) - Math.min(...ys) + 2.2; z = Math.min(z, .76 * w * d / (span * f0)); };
     fit([at(P.passer, 0), at(P.rec, 0), { x: at(P.rec, 0).x, y: P.yD }]);
     if (P.two) fit([at(P.rec, P.two.t2), at(P.two.rec, P.two.t2), { x: at(P.two.rec, P.two.t2).x, y: P.two.line.y }]);
-    z = Math.max(.42, z);
+    z = Math.max(.3, z);
   }
   P._kz = { k, z }; return z;
 }
@@ -6395,7 +6396,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
     }
     const C2 = P._cam, f2 = Math.max(0, Math.min(C2.N - 1.001, (t + 5) / C2.DT)), i2 = Math.floor(f2); yC = C2.sm[i2] + (C2.sm[i2 + 1] - C2.sm[i2]) * (f2 - i2);
   }
-  const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .3) : (P.throwIn ? .12 : .3)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
+  const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .36) : (P.throwIn ? .12 : .44)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * ((lawv ? CAM.h : SIDE.h) - z) / d, s: f / d, d }; };
   const quad = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); };
   const X = tex(), qpath = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
@@ -7290,7 +7291,7 @@ function bindInstall(){
 
 </script>
 <script>
-const APP_VER = 'garage-gym-v81';
+const APP_VER = 'garage-gym-v82';
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
 // coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
 (function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
