@@ -6616,7 +6616,7 @@ function markParts(ctx, P, pr){
 /* ---- session ---- */
 function openOffside(){
   const st = offState(), L = st.level;
-  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.score = 0; OFS.streak = 0; OFS.bestStreak = 0; OFS.banked = false; OFS.view = st.view || 'line';
+  OFS.plays = offSet(L); OFS.idx = 0; OFS.res = []; OFS.score = 0; OFS.streak = 0; OFS.bestStreak = 0; OFS.banked = false; OFS.view = 'line'; st.view = 'line';   // ARs read offside from the touchline: no overhead view
   const el = $('#off'); el.hidden = false; document.body.classList.add('fs-open'); audioUnlock();
   el.innerHTML = `
     <div class="fs-top"><button class="fs-x" id="ofX" aria-label="Close">✕</button>
@@ -6794,7 +6794,6 @@ function offsideSection(){
       ${(() => { const rk = rankOf(st.xp || 0); return `<div class="of-rk card-rk">${rankBadge(rk.i, 40)}<div class="of-rkbar"><div class="of-rkt"><b>${rk.r.n}</b><span>${rk.next ? `${((rk.next.xp) - (st.xp || 0)).toLocaleString()} pts to ${rk.next.n}` : 'Top rank'}</span></div><div class="of-bar"><i style="width:${Math.round(rk.pct * 100)}%"></i></div><div class="of-rkl">${RANKS.map((r, k) => `<span class="${k <= rk.i ? 'on' : ''}">${r.n}</span>`).join('')}</div></div></div>${st.best ? `<div class="tbest">Best set: <b>${st.best.toLocaleString()}</b> pts</div>` : ''}`; })()}
       <p class="muted">10 plays per set, half offside and half onside. Right calls score points. Fast calls, tight calls and streaks score more, and Hard counts double. Points build your rank from Grassroots to FIFA.</p>
       <div class="lvl-row"><span class="kicker">Level</span><div class="lvl" id="ofLv">${[1,2,3].map(n => `<button class="${n===st.level?'on':''}" data-l="${n}">${OFF_LV[n].name}</button>`).join('')}</div></div>
-      <div class="lvl-row"><span class="kicker">View</span><div class="lvl two" id="ofVw"><button class="${st.view!=='top'?'on':''}" data-w="line">Sideline view</button><button class="${st.view==='top'?'on':''}" data-w="top">Overhead</button></div></div>
       <button class="btn redbtn" id="ofGo">▶ Start 10 plays</button>
       ${typeof OFS_TITLE === 'undefined' ? '<a class="fl-link" href="../flashlag/">Share the standalone version: FlashLag ›</a>' : ''}
       ${acc != null ? `<div class="tbest">Recent accuracy at ${OFF_LV[st.level].name}: <b>${acc}%</b></div>` : ''}
@@ -6804,7 +6803,6 @@ function offsideSection(){
 function bindOffside(){
   const st = offState();
   $$('#ofLv button').forEach(b => b.onclick = () => { st.level = +b.dataset.l; save(); renderTest(); });
-  $$('#ofVw button').forEach(b => b.onclick = () => { st.view = b.dataset.w; save(); renderTest(); });
   $('#ofGo').onclick = openOffside;
 }
 
