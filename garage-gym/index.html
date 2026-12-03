@@ -6114,6 +6114,8 @@ function addMoves(P){
   return P;
 }
 function secondLastY(P, t){ return Math.min(...P.defs.map(d => at(d, t).y)) + (P.camOff || 0); }
+/* where the AR has to stand: level with the second-last opponent, or with the ball when the ball is nearer the goal line */
+function arLineY(P, t){ const opp = P.defs.concat(P.gk ? [P.gk] : []).map(d => at(d, t).y).sort((a, b) => a - b), sl = opp.length > 1 ? opp[1] : opp[0]; return Math.min(sl, ballAt(P, t).y) + (P.camOff || 0); }
 function camLineY(P, t){ let s = 0; for (let i = 0; i < 8; i++) s += secondLastY(P, t - i * .07); return s / 8; }
 /* Running pose, in metres, shared by the drawing and the offside check. ox = offset toward the goal side of the screen. */
 /* facing follows the way he is actually moving; when nearly still he keeps facing the play */
@@ -6365,7 +6367,8 @@ function kickAim(P, w, camX, f, cx){
   if (P.two){ const r2 = at(P.two.rec, P.two.t2); P._aim2 = P.hideKick ? P.two.line.y : mid(at(P.rec, P.two.t2).y, r2.y, P.two.line.y) - sh(r2); }
 }
 function drawLine(ctx, w, h, P, t, o, hide){
-  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : SIDE.f, camX = lawv ? -40 : SIDE.x, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL * (o.zoom || (live ? kickZoom(P, w, h, camX) : 1)), cx = w * (P.keeperPlay ? .34 : .58), Hc = lawv ? CAM.h * 1.9 : SIDE.h;
+  const lawv = (P.kind === 'vis' || P.kind === 'law') && !P.throwIn, live = !lawv && !P.throwIn && o.camY == null; let yC = lawv || P.throwIn ? P.camFix : (o.camY ?? camLineY(P, Math.max(-5, t - (P.L === 3 ? .3 : P.L === 2 ? .15 : .05)))); const TL = lawv ? 1 : SIDE.f, camX = lawv ? -40 : SIDE.x, f = Math.min(w, h * (w > h ? 1.05 : .74)) * (lawv ? 1.5 : w > h ? 2.7 : 3.3) * TL * (o.zoom || (live ? kickZoom(P, w, h, camX) : 1)), Hc = lawv ? CAM.h * 1.9 : SIDE.h;
+  let cx = o.cx != null ? o.cx : w * (P.keeperPlay ? .34 : .58);
   if (live){
     // An assistant referee's camera: it follows the offside line, glides to the new line on two-touch plays and is settled before the second pass.
     // It never chases the ball. Receivers are kept in frame by soft limits. The whole path is worked out once, then smoothed.
@@ -6390,6 +6393,9 @@ function drawLine(ctx, w, h, P, t, o, hide){
         if (!P.hideKick){ if (t > -1.6 && t < .4) keys.push(at(P.passer, Math.min(t, 0))); if (P.two && t > P.two.t2 - 1.2 && t < P.two.t2 + .4) keys.push(at(P.rec, Math.min(t, P.two.t2))); }
         let l2 = -1e9, h2 = 1e9; keys.forEach(k => { const d = Math.max(.5, k.x - camX), m3 = w * .07, a1 = k.y - (cx - m3) * d / f, a2 = k.y - (cx - (w - m3)) * d / f, nl = Math.max(l2, Math.min(a1, a2)), nh = Math.min(h2, Math.max(a1, a2)); if (nl <= nh){ l2 = nl; h2 = nh; } });
         raw[n] = yC; LB[n] = l2; HB[n] = h2; }
+      // the AR himself: in line with the offside line, a touch late up to the kick on Hard, never faster than he can run
+      const AR = new Float64Array(N); for (let n = 0; n < N; n++){ const t = -5 + n * DT, c1 = Math.max(0, Math.min(1, (t - .05) / .6)); AR[n] = arLineY(P, Math.max(-5, t - (P.L === 3 ? .25 : P.L === 2 ? .1 : 0) * (1 - c1))); }
+      { const VA = 8.5 * DT; for (let n = 1; n < N; n++) AR[n] = Math.max(AR[n - 1] - VA, Math.min(AR[n - 1] + VA, AR[n])); }
       const gauss = (src, sig) => { const R = Math.ceil(sig * 3), wts = Array.from({ length: 2 * R + 1 }, (_, k) => Math.exp(-((k - R) ** 2) / (2 * sig * sig))), out = new Float64Array(N);
         for (let n = 0; n < N; n++){ let a = 0, b = 0; for (let k = -R; k <= R; k++){ const m2 = Math.max(0, Math.min(N - 1, n + k)), q = wts[k + R]; a += src[m2] * q; b += q; } out[n] = a / b; } return out; };
       // limits can only move as fast as a camera operator pans
@@ -6398,9 +6404,19 @@ function drawLine(ctx, w, h, P, t, o, hide){
       for (let n = 0; n < N; n++) if (LB[n] > HB[n]) LB[n] = HB[n] = (LB[n] + HB[n]) / 2;
       let sm = raw; [.25, .2, .15, .12].forEach(sg => { sm = gauss(sm, sg / DT); for (let n = 0; n < N; n++) sm[n] = Math.max(LB[n], Math.min(HB[n], sm[n])); });
       sm = gauss(sm, .06 / DT);
-      P._cam = { k: ck, sm, DT, N };
+      const ARs = gauss(AR, .12 / DT), CX = new Float64Array(N), CL = new Float64Array(N), CH = new Float64Array(N), m4 = w * .07;
+      for (let n = 0; n < N; n++){ const t = -5 + n * DT, yA = ARs[n], sx = q => -f * (q.y - yA) / Math.max(.5, q.x - camX);
+        const two2 = P.two && t > P.two.t2 - 1.2, kick1 = t > -1.6 && t < .4 && !P.hideKick, kick2 = P.two && t > P.two.t2 - 1.2 && t < P.two.t2 + .4 && !P.hideKick;
+        const grp = [0, sx(at(P.rec, t))]; if (kick1) grp.push(sx(at(P.passer, Math.min(t, 0)))); if (two2) grp.push(sx(at(P.two.rec, t))); if (kick2) grp.push(sx(at(P.rec, Math.min(t, P.two.t2))));
+        const lo = Math.min(...grp), hi = Math.max(...grp); CX[n] = w / 2 - (lo + hi) / 2; CL[n] = m4 - lo; CH[n] = w - m4 - hi; if (CL[n] > CH[n]) CL[n] = CH[n] = (CL[n] + CH[n]) / 2; }
+      // the picture shift glides too, and never lets the kicker, runner or line drop off screen
+      const VC = w * 1.6 * DT; for (let n = 1; n < N; n++){ CL[n] = Math.max(CL[n], CL[n - 1] - VC); CH[n] = Math.min(CH[n], CH[n - 1] + VC); } for (let n = N - 2; n >= 0; n--){ CL[n] = Math.max(CL[n], CL[n + 1] - VC); CH[n] = Math.min(CH[n], CH[n + 1] + VC); }
+      let cxp = CX; [.3, .22, .15, .1].forEach(sg => { cxp = gauss(cxp, sg / DT); for (let n = 0; n < N; n++) cxp[n] = Math.max(Math.min(CL[n], CH[n]), Math.min(Math.max(CL[n], CH[n]), cxp[n])); }); cxp = gauss(cxp, .05 / DT);
+      P._cam = { k: ck, sm, DT, N, ar: ARs, cxp };
     }
     const C2 = P._cam, f2 = Math.max(0, Math.min(C2.N - 1.001, (t + 5) / C2.DT)), i2 = Math.floor(f2); yC = C2.sm[i2] + (C2.sm[i2 + 1] - C2.sm[i2]) * (f2 - i2);
+    // stand where the AR stands and shift the picture instead: the line he is judging stays square to the eye, no false slant
+    yC = C2.ar[i2] + (C2.ar[i2 + 1] - C2.ar[i2]) * (f2 - i2); cx = C2.cxp[i2] + (C2.cxp[i2 + 1] - C2.cxp[i2]) * (f2 - i2);
   }
   const hor = lawv ? h * .12 : h * (w > h ? (P.throwIn ? .16 : .36) : (P.throwIn ? .12 : .44)) - f * Hc / (34 - camX);   // far touchline sits a fixed share down the screen
   const pr = (x, y, z = 0) => { const d = Math.max(.5, x - camX); return { x: cx - f * (y - yC) / d, y: hor + f * ((lawv ? CAM.h : SIDE.h) - z) / d, s: f / d, d }; };
@@ -6721,7 +6737,7 @@ function offFinish(P, done){
   const cv = $('#ofC'), pv = OFS.view, L0 = OFS.last;
   if (P.kind || P.throwIn || !L0 || L0[1] !== P) return done();
   const S = planShot(P, L0[2]); if (!S) return done(); const tNow = S.tStart;
-  const C0 = P._cam, y0 = C0 ? C0.sm[Math.max(0, Math.min(C0.N - 1, Math.round((tNow + 5) / C0.DT)))] : camLineY(P, tNow);
+  const C0 = P._cam, i0 = C0 ? Math.max(0, Math.min(C0.N - 1, Math.round((tNow + 5) / C0.DT))) : 0, y0 = C0 ? C0.ar[i0] : camLineY(P, tNow), cx0 = C0 ? C0.cxp[i0] : null, cxB = cv.width / (cv._dpr || 1) * (P.keeperPlay ? .34 : .58);   // start exactly where the live camera was
   const tEnd = S.ts + S.d + (S.goal ? 1.25 : 1.0), start = performance.now(); let cy = y0, last = start, shown = false, over = false;
   const box = cv.parentElement, end = () => { if (over) return; over = true; cancelAnimationFrame(OFS.raf); cv.onclick = null; const b = box.querySelector('.of-goal'); if (b) setTimeout(() => b.remove(), 500); done(); };
   cv.onclick = end;
@@ -6729,7 +6745,8 @@ function offFinish(P, done){
     // pull back a little and follow the ball; it settles with the goal in shot
     const b = ballAt(P, t), aim = Math.max(b.y - 3.5, 3.2), ease = Math.min(1, (t - tNow) / .5), zk = Math.min(1, (t - tNow) / .9), z0 = P._kz ? P._kz.z : 1, zoom = z0 * (1 - Math.max(0, 1 - .6 / z0) * zk * zk * (3 - 2 * zk));
     cy += ((y0 + (aim - y0) * ease) - cy) * (1 - Math.exp(-dt / .18));
-    offDraw(cv, P, t, { view: pv, camY: cy, zoom });
+    const ck2 = Math.min(1, (t - tNow) / .6), cxe = cx0 == null ? undefined : cx0 + (cxB - cx0) * ck2 * ck2 * (3 - 2 * ck2);
+    offDraw(cv, P, t, { view: pv, camY: cy, zoom, cx: cxe });
     if (!shown && t >= S.ts + S.d){ shown = true; const d = document.createElement('div'); d.className = 'of-goal' + (S.goal ? ' in' : '');
       d.innerHTML = S.goal ? '<b>GOAL!</b>' : `<b>${S.z > 2.6 ? 'OVER THE BAR' : 'WIDE'}</b>`; box.appendChild(d);
       if (soundOn()){ try { audioUnlock(); const t0 = audioCtx.currentTime + .02; (S.goal ? [523, 659, 784, 1047] : [392, 330]).forEach((f, k) => tone(f, t0 + k * .09, .18, .2, 'triangle')); } catch(e){} } }
@@ -7297,7 +7314,7 @@ function bindInstall(){
 
 </script>
 <script>
-const APP_VER = 'garage-gym-v83';
+const APP_VER = 'garage-gym-v84';
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
 // coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
 (function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
