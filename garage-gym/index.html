@@ -6377,8 +6377,14 @@ function drawLine(ctx, w, h, P, t, o, hide){
       kickAim(P, w, camX, f, cx);
       const off1 = P.hideKick ? 0 : P._aim1 - camLineY(P, -lag);
       const tgt2 = P.two ? (P.hideKick ? P.two.line.y + (P.camOff || 0) : P._aim2) : 0;
-      for (let n = 0; n < N; n++){ const t = -5 + n * DT; let yC = camLineY(P, Math.max(-5, t - lag)) + off1;
-        if (P.two){ const u = Math.max(0, Math.min(1, (t - g0) / (g1 - g0))), e = u * u * u * (u * (u * 6 - 15) + 10); yC = yC * (1 - e) + tgt2 * e; }
+      // keep up with play: a touch late up to the kick (like an AR), then catch up and run with the runner and the line
+      const E5 = u => { u = Math.max(0, Math.min(1, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
+      const sh = q => (cx - w / 2) * Math.max(.5, q.x - camX) / f, play = (r, tt) => { const q = at(r, tt), ln = secondLastY(P, tt) + (P.camOff || 0); return (Math.min(q.y, ln) + Math.max(q.y, ln)) / 2 - sh(q); };
+      for (let n = 0; n < N; n++){ const t = -5 + n * DT, c1 = E5((t - .05) / .6);
+        let yC = camLineY(P, Math.max(-5, t - lag * (1 - c1))) + off1;
+        if (!P.two) yC = yC * (1 - c1) + play(P.rec, t) * c1;
+        else { const u = Math.max(0, Math.min(1, (t - g0) / (g1 - g0))), e = u * u * u * (u * (u * 6 - 15) + 10); yC = yC * (1 - e) + tgt2 * e;
+          const c2 = E5((t - P.two.t2 - .05) / .6); yC = yC * (1 - c2) + play(P.two.rec, t) * c2; }
         const keys = P.two && t > g0 ? [at(P.two.rec, t), at(P.rec, t)] : [at(P.rec, t)];
         // keep the kick point in shot: the passer as he shapes to play it, then the spot where it was struck (not the flying ball)
         if (!P.hideKick){ if (t > -1.6 && t < .4) keys.push(at(P.passer, Math.min(t, 0))); if (P.two && t > P.two.t2 - 1.2 && t < P.two.t2 + .4) keys.push(at(P.rec, Math.min(t, P.two.t2))); }
@@ -7291,7 +7297,7 @@ function bindInstall(){
 
 </script>
 <script>
-const APP_VER = 'garage-gym-v82';
+const APP_VER = 'garage-gym-v83';
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
 // coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
 (function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
