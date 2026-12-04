@@ -6472,11 +6472,33 @@ function offDraw(cv, P, t, o = {}){
 /* one player seen side-on. s = pixels per metre at his depth, dir = +1 / -1 screen direction he is running */
 function player(ctx, sx, sy, s, pl, kit, spd, ph, dir, acc = 0){
   const Z = pose(spd, ph, dir, acc);
-  if (pl._kick != null){ // striking leg: wind back, swing through the ball, follow through high
-    const k = Math.max(0, Math.min(1, pl._kick)), D = Math.PI / 180, th = (k < .38 ? -35 * (k / .38) : -35 + 120 * Math.min(1, (k - .38) / .4)) * D, kn = (k < .38 ? 25 + 75 * (k / .38) : Math.max(5, 100 - 190 * (k - .38))) * D;
-    const g = Z.legs[0], H = Z.hip, kx = H.x + Math.sin(th) * .47 * dir, ky = H.y - Math.cos(th) * .47, b = th - kn, fx = kx + Math.sin(b) * .47 * dir, fy = Math.max(.03, ky - Math.cos(b) * .47);
-    g.kn = { x: kx, y: ky }; g.ft = { x: fx, y: fy }; g.toe = { x: fx + Math.sin(b + Math.PI / 2 - .3) * .13 * dir, y: fy - Math.cos(b + Math.PI / 2 - .3) * .13 }; g.heel = { x: fx - .03 * dir, y: fy };
-    Z.lean += -.12 * dir * Math.sin(Math.PI * k); }
+  if (pl._kick != null){ // a real strike: plant foot beside the ball, heel up on the backswing, knee snaps straight through the ball, high follow-through, arms out for balance, body leans back
+    const k = Math.max(0, Math.min(1, pl._kick)), D = Math.PI / 180, sm = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, mix = (a, b, q) => ({ x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q });
+    const bl = sm(k / .14) * (1 - sm((k - .86) / .14)), L1 = .47, L2 = .47;
+    let th, kn;   // thigh angle from vertical (+ forward) and knee bend, degrees
+    if (k < .22){ const u = sm(k / .22); th = -5 - 30 * u; kn = 25 + 85 * u; }
+    else if (k < .4){ const u = (k - .22) / .18; th = -35 + 67 * sm(u); kn = 110 - 92 * u * u; }
+    else if (k < .74){ const u = sm((k - .4) / .34); th = 32 + 50 * u; kn = 18 - 10 * u; }
+    else { const u = sm((k - .74) / .26); th = 80 - 50 * u; kn = 8 + 40 * u; }
+    const hy = Z.hip.y + (.87 - Z.hip.y) * bl, H = { x: Z.hip.x, y: hy };
+    // kicking leg
+    const a = th * D, b = (th - kn) * D, kx = { x: H.x + Math.sin(a) * L1 * dir, y: H.y - Math.cos(a) * L1 }, fx = { x: kx.x + Math.sin(b) * L2 * dir, y: Math.max(.03, kx.y - Math.cos(b) * L2) };
+    const tb = b + Math.PI / 2 - .25, toe = { x: fx.x + Math.sin(tb) * .14 * dir, y: Math.max(.02, fx.y - Math.cos(tb) * .14) }, heel = { x: fx.x - Math.sin(tb) * .04 * dir, y: Math.max(.02, fx.y + Math.cos(tb) * .04) };
+    const g = Z.legs[0]; g.kn = mix(g.kn, kx, bl); g.ft = mix(g.ft, fx, bl); g.toe = mix(g.toe, toe, bl); g.heel = mix(g.heel, heel, bl);
+    // standing leg: foot planted beside the ball, knee soft, up on the toes after contact
+    const up = sm((k - .45) / .25) * (1 - sm((k - .85) / .15)), pf = { x: H.x + .08 * dir, y: .03 + .06 * up };
+    let dx = pf.x - H.x, dy = pf.y - H.y, d = Math.min(L1 + L2 - .02, Math.hypot(dx, dy)); const base = Math.atan2(dy, dx), al = Math.acos(Math.min(1, d / (2 * L1))), ka = base + al * dir;
+    const pk = { x: H.x + Math.cos(ka) * L1, y: H.y + Math.sin(ka) * L1 }, g2 = Z.legs[1];
+    g2.kn = mix(g2.kn, pk, bl); g2.ft = mix(g2.ft, pf, bl); g2.toe = mix(g2.toe, { x: pf.x + .13 * dir, y: .02 }, bl); g2.heel = mix(g2.heel, { x: pf.x - .04 * dir, y: .03 + .1 * up }, bl);
+    // body: a little forward on the backswing, leaning back through the follow-through
+    const back = sm((k - .3) / .25) * (1 - sm((k - .8) / .2)), fwd = Math.sin(Math.PI * Math.min(1, k / .4)), ln = Z.lean * (1 - bl) + dir * (.1 * fwd - .24 * back) * bl;
+    const dyH = H.y - Z.hip.y; Z.hip = H; Z.lean = ln;
+    const sh = { x: H.x + Math.sin(ln) * .52, y: H.y + Math.cos(ln) * .52 }, shOld = Z.sh; Z.sh = sh; Z.head = { x: sh.x + Math.sin(ln) * .2, y: sh.y + .2 };
+    // arms: the far arm swings out wide for balance, the kicking-side arm drops back
+    const lift = .12 * back;
+    const A1 = { el: { x: sh.x + .2 * dir, y: sh.y - .1 + lift }, hd: { x: sh.x + .44 * dir, y: sh.y - .06 + lift * 1.6 } }, A0 = { el: { x: sh.x - .14 * dir, y: sh.y - .24 }, hd: { x: sh.x - .3 * dir, y: sh.y - .42 } };
+    const mv = v => ({ x: v.x + sh.x - shOld.x, y: v.y + sh.y - shOld.y });
+    Z.arms = [{ el: mix(mv(Z.arms[0].el), A0.el, bl), hd: mix(mv(Z.arms[0].hd), A0.hd, bl) }, { el: mix(mv(Z.arms[1].el), A1.el, bl), hd: mix(mv(Z.arms[1].hd), A1.hd, bl) }]; }
   if (pl.throwT != null){ const k = Math.max(0, Math.min(1, pl.throwT / .3)), sh = Z.sh;
     const el = { x: sh.x + (-.08 + .3 * k) * dir, y: sh.y + .3 - .1 * k }, hd = { x: sh.x + (-.1 + .55 * k) * dir, y: sh.y + .55 - .25 * k };
     Z.arms = [{ el, hd }, { el:{ x: el.x + .02 * dir, y: el.y }, hd:{ x: hd.x + .02 * dir, y: hd.y } }]; }
@@ -6770,7 +6792,7 @@ function drawLine(ctx, w, h, P, t, o, hide){
   const KA = P.ta ? P.ta[2] : KIT.att, KD = P.td ? P.td[2] : KIT.def;
   P.defs.forEach(d => add(d, KD)); add(P.gk, KIT.gk);
   P.atts.forEach(a => add(a, KA, a === P.rec)); add(P.passer, KA); (P.extras || []).forEach(e => add(e, KA));
-  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t - (z.p.throwOff || 0) } : P.shot && z.p === P.shot.r && t > P.shot.ts - .22 && t < P.shot.ts + .35 ? { ...z.p, _kick: (t - P.shot.ts + .22) / .57 } : z.p.kickAt != null && t > z.p.kickAt - .22 && t < z.p.kickAt + .35 ? { ...z.p, _kick: (t - z.p.kickAt + .22) / .57 } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
+  all.sort((a, b) => b.q.x - a.q.x).forEach(z => { const s = pr(z.q.x, z.q.y); player(ctx, s.x, s.y, s.s, z.p.thrower ? { ...z.p, throwT: t - (z.p.throwOff || 0) } : P.shot && z.p === P.shot.r && t > P.shot.ts - .3 && t < P.shot.ts + .45 ? { ...z.p, _kick: (t - P.shot.ts + .3) / .75 } : z.p.kickAt != null && t > z.p.kickAt - .3 && t < z.p.kickAt + .45 ? { ...z.p, _kick: (t - z.p.kickAt + .3) / .75 } : z.p, z.kit, z.sp, phase(z.p, t), z.dir, z.ac); });
   if (o.lines && P.kind !== 'vis') markParts(ctx, P, pr);
   offBall(ctx, P, t, (x, y) => pr(x, y), true);
   if (!o.lines && !park && !o.push){ const min = P.min != null ? P.min : 67, sec = Math.floor(((t + 30) % 60 + 60) % 60), x0 = 10, y0 = 10, hgt = 20;
@@ -7619,7 +7641,7 @@ const OFS_BANK = {"1":[["corner|1|-|4|0",346772342],["corner|1|-|4|0",760551089]
 
 </script>
 <script>
-const APP_VER = 'garage-gym-v96';
+const APP_VER = 'garage-gym-v97';
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) { try { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch(e){} }
 // coming back to the app: if a newer version is live, load it (never in the middle of a workout timer or an offside play)
 (function(){ let busy = false; const check = () => { if (busy || document.visibilityState !== 'visible' || !location.hostname.endsWith('github.io')) return; busy = true;
